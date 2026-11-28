@@ -8,5 +8,10 @@ export default [
     route("bookings/:voucherCode", "routes/bookings.$voucherCode.tsx"),
     route("login", "routes/login.tsx"),
     route("signup", "routes/signup.tsx"),
+    route("vendor", "routes/vendor.tsx"),
+    route("vendor/dashboard", "routes/vendor.dashboard.tsx"),
+    route("vendor/bookings", "routes/vendor.bookings.tsx"),
+    route("vendor/packages/new", "routes/vendor.packages.new.tsx"),
+    route("vendor/packages/:id/edit", "routes/vendor.packages.$id.edit.tsx"),
   ]),
 ] satisfies RouteConfig;

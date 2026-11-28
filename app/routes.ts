@@ -13,5 +13,11 @@ export default [
     route("vendor/bookings", "routes/vendor.bookings.tsx"),
     route("vendor/packages/new", "routes/vendor.packages.new.tsx"),
     route("vendor/packages/:id/edit", "routes/vendor.packages.$id.edit.tsx"),
+    route("admin", "routes/admin.tsx", [
+      index("routes/admin._index.tsx"),
+      route("vendors", "routes/admin.vendors.tsx"),
+      route("packages", "routes/admin.packages.tsx"),
+      route("bookings", "routes/admin.bookings.tsx"),
+    ]),
   ]),
 ] satisfies RouteConfig;

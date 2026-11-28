@@ -1,11 +1,14 @@
 import { Hono } from "hono";
 import { getDb } from "../../app/db/client";
 import { packages, vendors } from "../../app/db/schema";
+import { getAuth } from "../../app/lib/auth.server";
 import { eq, and, desc } from "drizzle-orm";
 
 export const api = new Hono<{ Bindings: Env }>().basePath("/api");
 
 api.get("/health", (c) => c.json({ ok: true }));
+
+api.on(["GET", "POST"], "/auth/*", (c) => getAuth().handler(c.req.raw));
 
 api.get("/packages", async (c) => {
   const db = getDb();

@@ -8,6 +8,7 @@ import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { getDb } from "~/db/client";
 import { bookings } from "~/db/schema";
+import { getSession } from "~/lib/session.server";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [
@@ -15,15 +16,21 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
   const result = await getPackageBySlug(params.slug);
   if (!result) {
     throw new Response("Not found", { status: 404 });
   }
-  return result;
+  const session = await getSession(request);
+  return { ...result, user: session?.user ?? null };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  const session = await getSession(request);
+  if (!session?.user) {
+    return redirect(`/login?next=/packages/${params.slug}`);
+  }
+
   const form = await request.formData();
   const optionId = String(form.get("optionId") ?? "");
   const travelDate = String(form.get("travelDate") ?? "");
@@ -46,7 +53,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   await db.insert(bookings).values({
     id,
     voucherCode,
-    userId: "usr_demo_customer", // TODO: replace with authenticated user once auth is wired up
+    userId: session.user.id,
     packageId: result.package.id,
     packageOptionId: option.id,
     travelDate,
@@ -64,7 +71,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export default function PackageDetail({ loaderData, actionData }: Route.ComponentProps) {
-  const { package: pkg, vendor, options } = loaderData;
+  const { package: pkg, vendor, options, user } = loaderData;
   const error = (actionData as { error?: string } | undefined)?.error;
 
   return (
@@ -109,6 +116,14 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
               </CardTitle>
             </CardHeader>
             <CardContent>
+              {!user ? (
+                <p className="text-sm text-gray-600">
+                  <a href={`/login?next=/packages/${pkg.slug}`} className="font-medium underline">
+                    Sign in
+                  </a>{" "}
+                  to book this experience.
+                </p>
+              ) : null}
               <Form method="post" className="space-y-3">
                 {error ? (
                   <p className="text-sm text-red-600">{error}</p>
@@ -159,6 +174,7 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                   <input
                     id="customerName"
                     name="customerName"
+                    defaultValue={user?.name ?? ""}
                     required
                     className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
                   />
@@ -170,6 +186,7 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                     id="customerEmail"
                     name="customerEmail"
                     type="email"
+                    defaultValue={user?.email ?? ""}
                     required
                     className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
                   />

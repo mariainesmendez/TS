@@ -8,7 +8,8 @@
 	"compatibility_date": "2026-11-27",
 	"main": "./workers/app.ts",
 	"vars": {
-		"VALUE_FROM_CLOUDFLARE": "Hello from Cloudflare"
+		"VALUE_FROM_CLOUDFLARE": "Hello from Cloudflare",
+		"BASE_URL": "https://tripshor.tripshor.workers.dev"
 	},
 	"observability": {
 		"enabled": true

@@ -31,3 +31,16 @@ npm run build       # production build
 npm run deploy       # build + wrangler deploy
 npx drizzle-kit generate   # generate a new migration after schema changes
 ```
+
+## Bootstrapping an admin account
+
+There's no UI to create an admin — `role` can only move customer → vendor
+through the "become a vendor" flow. To make an existing account an admin,
+sign up normally on the site, then run:
+
+```bash
+echo "UPDATE user SET role = 'admin' WHERE email = 'you@example.com';" \
+  | npx wrangler d1 execute tripshor-db --remote --file=/dev/stdin
+```
+
+Drop `--remote` to do the same against the local dev database.

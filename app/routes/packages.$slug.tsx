@@ -1,11 +1,13 @@
 import { Form, Link, data, redirect } from "react-router";
 import type { Route } from "./+types/packages.$slug";
 import { getPackageBySlug } from "~/lib/packages.server";
+import { listReviewsForPackage, getReviewableBooking, createReview } from "~/lib/reviews.server";
 import { formatPrice } from "~/components/package-card";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
+import { Textarea } from "~/components/ui/textarea";
 import { getDb } from "~/db/client";
 import { bookings } from "~/db/schema";
 import { getSession } from "~/lib/session.server";
@@ -24,13 +26,26 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
+function splitLines(text: string | null) {
+  return (text ?? "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
 export async function loader({ request, params }: Route.LoaderArgs) {
   const result = await getPackageBySlug(params.slug);
   if (!result) {
     throw new Response("Not found", { status: 404 });
   }
   const session = await getSession(request);
-  return { ...result, user: session?.user ?? null };
+  const [reviews, reviewableBooking] = await Promise.all([
+    listReviewsForPackage(result.package.id),
+    session?.user
+      ? getReviewableBooking(session.user.id, result.package.id)
+      : Promise.resolve(null),
+  ]);
+  return { ...result, user: session?.user ?? null, reviews, reviewableBooking };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -40,14 +55,38 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   const form = await request.formData();
+  const intent = String(form.get("intent") ?? "book");
+
+  const result = await getPackageBySlug(params.slug);
+  if (!result) throw new Response("Not found", { status: 404 });
+
+  if (intent === "review") {
+    const rating = Number(form.get("rating") ?? 0);
+    const title = String(form.get("title") ?? "").trim();
+    const body = String(form.get("body") ?? "").trim();
+
+    const bookingToReview = await getReviewableBooking(session.user.id, result.package.id);
+    if (!bookingToReview || rating < 1 || rating > 5) {
+      return data({ error: "You can only review a package after a completed booking." }, { status: 400 });
+    }
+
+    await createReview({
+      packageId: result.package.id,
+      bookingId: bookingToReview.id,
+      userId: session.user.id,
+      rating,
+      title: title || undefined,
+      body: body || undefined,
+    });
+
+    return data({ reviewSuccess: true });
+  }
+
   const optionId = String(form.get("optionId") ?? "");
   const travelDate = String(form.get("travelDate") ?? "");
   const pax = Number(form.get("pax") ?? 1);
   const customerName = String(form.get("customerName") ?? "");
   const customerEmail = String(form.get("customerEmail") ?? "");
-
-  const result = await getPackageBySlug(params.slug);
-  if (!result) throw new Response("Not found", { status: 404 });
 
   const option = result.options.find((o) => o.id === optionId);
   if (!option || !customerName || !customerEmail || !travelDate) {
@@ -84,10 +123,35 @@ const TRUST_POINTS = [
   { icon: HeadsetIcon, text: "7-day local support" },
 ];
 
+const SECTIONS = [
+  { id: "overview", label: "Overview" },
+  { id: "highlights", label: "Highlights" },
+  { id: "itinerary", label: "Detailed Itinerary" },
+  { id: "cost-includes", label: "Cost Includes" },
+  { id: "cost-excludes", label: "Cost Excludes" },
+  { id: "reviews", label: "Reviews" },
+] as const;
+
 export default function PackageDetail({ loaderData, actionData }: Route.ComponentProps) {
-  const { package: pkg, vendor, options, user } = loaderData;
-  const error = (actionData as { error?: string } | undefined)?.error;
+  const { package: pkg, vendor, options, user, reviews, reviewableBooking } = loaderData;
+  const result = actionData as
+    | { error?: string; reviewSuccess?: boolean }
+    | undefined;
   const hasRating = pkg.ratingCount > 0;
+
+  const highlights = splitLines(pkg.highlights);
+  const itinerary = splitLines(pkg.itinerary);
+  const costIncludes = splitLines(pkg.costIncludes);
+  const costExcludes = splitLines(pkg.costExcludes);
+
+  const visibleSections = SECTIONS.filter((s) => {
+    if (s.id === "overview" || s.id === "reviews") return true;
+    if (s.id === "highlights") return highlights.length > 0;
+    if (s.id === "itinerary") return itinerary.length > 0;
+    if (s.id === "cost-includes") return costIncludes.length > 0;
+    if (s.id === "cost-excludes") return costExcludes.length > 0;
+    return false;
+  });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
@@ -143,34 +207,166 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
         />
       ) : null}
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-3">
-        <div className="space-y-8 lg:col-span-2">
-          {pkg.summary ? (
-            <p className="text-base leading-relaxed text-gray-800 dark:text-gray-200">
-              {pkg.summary}
-            </p>
-          ) : null}
+      <div className="mt-6 flex gap-5 overflow-x-auto border-b text-sm">
+        {visibleSections.map((s) => (
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            className="whitespace-nowrap border-b-2 border-transparent py-2.5 font-medium text-gray-500 hover:text-orange-600 hover:border-orange-300"
+          >
+            {s.label}
+          </a>
+        ))}
+      </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {TRUST_POINTS.map((t) => (
-              <div
-                key={t.text}
-                className="flex items-center gap-2 rounded-lg border bg-gray-50 px-3 py-2.5 text-sm dark:bg-gray-900/40"
-              >
-                <t.icon className="h-4 w-4 flex-shrink-0 text-orange-600" />
-                <span>{t.text}</span>
-              </div>
-            ))}
-          </div>
+      <div className="mt-6 grid gap-8 lg:grid-cols-3">
+        <div className="space-y-10 lg:col-span-2">
+          <div id="overview" className="space-y-4 scroll-mt-20">
+            {pkg.summary ? (
+              <p className="text-base leading-relaxed text-gray-800 dark:text-gray-200">
+                {pkg.summary}
+              </p>
+            ) : null}
 
-          {pkg.description ? (
-            <div className="space-y-2 border-t pt-6">
-              <h2 className="text-lg font-semibold">About this experience</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {TRUST_POINTS.map((t) => (
+                <div
+                  key={t.text}
+                  className="flex items-center gap-2 rounded-lg border bg-gray-50 px-3 py-2.5 text-sm dark:bg-gray-900/40"
+                >
+                  <t.icon className="h-4 w-4 flex-shrink-0 text-orange-600" />
+                  <span>{t.text}</span>
+                </div>
+              ))}
+            </div>
+
+            {pkg.description ? (
               <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700 dark:text-gray-300">
                 {pkg.description}
               </p>
+            ) : null}
+          </div>
+
+          {highlights.length > 0 ? (
+            <div id="highlights" className="space-y-2 border-t pt-6 scroll-mt-20">
+              <h2 className="text-lg font-semibold">Highlights</h2>
+              <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                {highlights.map((h, i) => (
+                  <li key={i}>{h}</li>
+                ))}
+              </ul>
             </div>
           ) : null}
+
+          {itinerary.length > 0 ? (
+            <div id="itinerary" className="space-y-2 border-t pt-6 scroll-mt-20">
+              <h2 className="text-lg font-semibold">Detailed Itinerary</h2>
+              <ol className="space-y-2 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                {itinerary.map((d, i) => (
+                  <li key={i} className="rounded-md border bg-gray-50 px-3 py-2 dark:bg-gray-900/40">
+                    {d}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+
+          {costIncludes.length > 0 ? (
+            <div id="cost-includes" className="space-y-2 border-t pt-6 scroll-mt-20">
+              <h2 className="text-lg font-semibold">Cost Includes</h2>
+              <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                {costIncludes.map((c, i) => (
+                  <li key={i}>{c}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {costExcludes.length > 0 ? (
+            <div id="cost-excludes" className="space-y-2 border-t pt-6 scroll-mt-20">
+              <h2 className="text-lg font-semibold">Cost Excludes</h2>
+              <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                {costExcludes.map((c, i) => (
+                  <li key={i}>{c}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <div id="reviews" className="space-y-4 border-t pt-6 scroll-mt-20">
+            <h2 className="text-lg font-semibold">
+              Reviews {reviews.length > 0 ? `(${reviews.length})` : ""}
+            </h2>
+
+            {reviews.length === 0 ? (
+              <p className="text-sm text-gray-500">No reviews yet.</p>
+            ) : (
+              <div className="space-y-4">
+                {reviews.map((r) => (
+                  <div key={r.id} className="border-b pb-4 last:border-b-0">
+                    <div className="flex items-center gap-2">
+                      <span className="flex items-center gap-0.5 text-orange-500">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <StarIcon
+                            key={i}
+                            className={`h-3.5 w-3.5 ${i < r.rating ? "fill-orange-500" : "fill-none text-gray-300"}`}
+                          />
+                        ))}
+                      </span>
+                      <span className="text-sm font-medium">{r.authorName}</span>
+                    </div>
+                    {r.title ? <p className="mt-1 text-sm font-semibold">{r.title}</p> : null}
+                    {r.body ? (
+                      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{r.body}</p>
+                    ) : null}
+                    {r.vendorReply ? (
+                      <p className="mt-2 rounded-md bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-gray-900/40 dark:text-gray-400">
+                        <span className="font-semibold">Vendor reply: </span>
+                        {r.vendorReply}
+                      </p>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {reviewableBooking ? (
+              result?.reviewSuccess ? (
+                <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-900/20 dark:text-green-400">
+                  Thanks for your review!
+                </p>
+              ) : (
+                <Form method="post" className="space-y-3 rounded-lg border p-4">
+                  <input type="hidden" name="intent" value="review" />
+                  {result?.error ? <p className="text-sm text-red-600">{result.error}</p> : null}
+                  <Label>Your rating</Label>
+                  <div className="flex gap-3">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <label key={n} className="flex items-center gap-1 text-sm">
+                        <input type="radio" name="rating" value={n} required className="accent-orange-600" />
+                        {n}
+                      </label>
+                    ))}
+                  </div>
+                  <div>
+                    <Label htmlFor="title">Title (optional)</Label>
+                    <input
+                      id="title"
+                      name="title"
+                      className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="body">Your review</Label>
+                    <Textarea id="body" name="body" rows={3} />
+                  </div>
+                  <Button type="submit" size="sm">
+                    Submit review
+                  </Button>
+                </Form>
+              )
+            ) : null}
+          </div>
         </div>
 
         <div>
@@ -196,8 +392,9 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
               ) : null}
 
               <Form method="post" className="space-y-4">
-                {error ? (
-                  <p className="text-sm text-red-600">{error}</p>
+                <input type="hidden" name="intent" value="book" />
+                {result?.error && !result?.reviewSuccess ? (
+                  <p className="text-sm text-red-600">{result.error}</p>
                 ) : null}
 
                 <div>

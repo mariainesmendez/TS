@@ -1,7 +1,8 @@
+import { useRef } from "react";
 import { Link, Form } from "react-router";
 import type { Route } from "./+types/home";
 import { listPackages } from "~/lib/packages.server";
-import { DESTINATION_HIGHLIGHTS, CATEGORIES } from "~/lib/constants";
+import { REGION_HIGHLIGHTS, CATEGORIES } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -10,6 +11,7 @@ import {
   MountainIcon,
   MountainFlagIcon,
   MapIcon,
+  HelicopterIcon,
   FootprintsIcon,
   CarIcon,
   UsersIcon,
@@ -17,15 +19,16 @@ import {
   BadgePercentIcon,
   HeadsetIcon,
   CalendarCheckIcon,
+  ChevronDownIcon,
 } from "~/components/icons";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Tripshor — Trekking, climbing & expeditions in the Himalaya" },
+    { title: "Tripshor — Explore Nepal: Trekking, climbing & expeditions" },
     {
       name: "description",
       content:
-        "Book trekking, peak climbing, expeditions, tours, and guide & porter hiring with trusted local operators across Nepal, Tibet, Bhutan, and India.",
+        "Book trekking, peak climbing, expeditions, tours, heli tours, and guide & porter hiring with trusted local operators across Nepal.",
     },
   ];
 }
@@ -40,6 +43,7 @@ const CATEGORY_ICONS = {
   MountainFlag: MountainFlagIcon,
   Compass: CompassIcon,
   Map: MapIcon,
+  Helicopter: HelicopterIcon,
   Footprints: FootprintsIcon,
   Car: CarIcon,
   Users: UsersIcon,
@@ -50,6 +54,7 @@ const CATEGORY_STYLES: Record<string, { bg: string; fg: string }> = {
   peak_climbing: { bg: "bg-red-100 dark:bg-red-900/30", fg: "text-red-600 dark:text-red-400" },
   expedition: { bg: "bg-purple-100 dark:bg-purple-900/30", fg: "text-purple-600 dark:text-purple-400" },
   tours: { bg: "bg-blue-100 dark:bg-blue-900/30", fg: "text-blue-600 dark:text-blue-400" },
+  heli_tour: { bg: "bg-sky-100 dark:bg-sky-900/30", fg: "text-sky-600 dark:text-sky-400" },
   hiking: { bg: "bg-green-100 dark:bg-green-900/30", fg: "text-green-600 dark:text-green-400" },
   vehicles: { bg: "bg-amber-100 dark:bg-amber-900/30", fg: "text-amber-600 dark:text-amber-400" },
   guide_porter: { bg: "bg-cyan-100 dark:bg-cyan-900/30", fg: "text-cyan-600 dark:text-cyan-400" },
@@ -60,28 +65,25 @@ const QUICK_CATEGORIES = CATEGORIES.map((c) => ({
   label: c.label,
   icon: CATEGORY_ICONS[c.icon],
   ...CATEGORY_STYLES[c.value],
+  href:
+    c.value === "heli_tour"
+      ? "/transport?tab=heli_tour"
+      : c.value === "vehicles"
+        ? "/transport"
+        : c.value === "guide_porter"
+          ? "/guides"
+          : `/search?category=${c.value}`,
 }));
 
-function AllCategoriesIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className}>
-      <circle cx="7" cy="7" r="3.5" fill="#ea580c" />
-      <circle cx="17" cy="7" r="3.5" fill="#fb923c" />
-      <circle cx="7" cy="17" r="3.5" fill="#fdba74" />
-      <circle cx="17" cy="17" r="3.5" fill="#ea580c" />
-    </svg>
-  );
-}
-
 const EXPLORE_LINKS = [
-  { label: "Things to do in Nepal", href: "/search?destination=Nepal" },
-  { label: "Things to do in Tibet", href: "/search?destination=Tibet" },
-  { label: "Things to do in Bhutan", href: "/search?destination=Bhutan" },
-  { label: "Things to do in India", href: "/search?destination=India" },
-  { label: "Trekking in the Himalaya", href: "/search?category=trekking" },
+  { label: "Trekking in Nepal", href: "/search?category=trekking" },
   { label: "Peak climbing", href: "/search?category=peak_climbing" },
   { label: "Expeditions", href: "/search?category=expedition" },
-  { label: "Guide & porter hiring", href: "/search?category=guide_porter" },
+  { label: "Tours in Kathmandu", href: "/search?category=tours&subcategory=Kathmandu" },
+  { label: "Tours in Pokhara", href: "/search?category=tours&subcategory=Pokhara" },
+  { label: "Heli tours", href: "/transport?tab=heli_tour" },
+  { label: "Guide & porter hiring", href: "/guides" },
+  { label: "Transport & car rental", href: "/transport" },
 ] as const;
 
 const WHY_TRIPSHOR = [
@@ -113,6 +115,11 @@ const WHY_TRIPSHOR = [
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { featured } = loaderData;
+  const carouselRef = useRef<HTMLDivElement>(null);
+
+  function scrollCarousel(dir: 1 | -1) {
+    carouselRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
+  }
 
   return (
     <div>
@@ -128,7 +135,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
         <div className="relative px-4 py-20 text-center text-white sm:py-28">
           <h1 className="text-3xl font-bold tracking-tight drop-shadow sm:text-5xl">
-            Trekking, climbing & expeditions in the Himalaya
+            Explore Nepal — trekking, climbing & expeditions in the Himalaya
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-white/90 drop-shadow">
             Book your next adventure with trusted local guides and operators.
@@ -141,7 +148,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           >
             <Input
               name="q"
-              placeholder="Where do you want to go?"
+              placeholder="Where in Nepal do you want to go?"
               className="h-11 bg-white text-black"
             />
             <Button type="submit" className="h-11">
@@ -155,7 +162,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         {QUICK_CATEGORIES.map((c) => (
           <Link
             key={c.value}
-            to={`/search?category=${c.value}`}
+            to={c.href}
             className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
           >
             <span
@@ -168,40 +175,29 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </span>
           </Link>
         ))}
-        <Link
-          to="/search"
-          className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
-        >
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
-            <AllCategoriesIcon className="h-5 w-5" />
-          </span>
-          <span className="text-xs font-medium leading-tight sm:text-sm">
-            All
-          </span>
-        </Link>
       </nav>
 
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="mb-5 text-xl font-semibold sm:text-2xl">
           Where to next?
         </h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {DESTINATION_HIGHLIGHTS.map((d) => (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {REGION_HIGHLIGHTS.map((r) => (
             <Link
-              key={d.name}
-              to={`/search?destination=${encodeURIComponent(d.name)}`}
+              key={r.name}
+              to={`/search?${r.query}`}
               className="group relative block aspect-[4/3] overflow-hidden rounded-xl"
             >
               <img
-                src={d.image}
-                alt={d.name}
+                src={r.image}
+                alt={r.name}
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-4 text-white">
-                <h3 className="text-lg font-semibold">{d.name}</h3>
-                <p className="text-sm text-white/85">{d.tagline}</p>
+              <div className="absolute bottom-0 left-0 p-3 text-white">
+                <h3 className="text-sm font-semibold sm:text-base">{r.name}</h3>
+                <p className="text-xs text-white/85 sm:text-sm">{r.tagline}</p>
               </div>
             </Link>
           ))}
@@ -209,13 +205,40 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-10">
-        <h2 className="mb-4 text-xl font-semibold">Featured packages</h2>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-semibold">Featured packages</h2>
+          {featured.length > 0 ? (
+            <div className="hidden gap-2 sm:flex">
+              <button
+                type="button"
+                aria-label="Scroll left"
+                onClick={() => scrollCarousel(-1)}
+                className="flex h-8 w-8 items-center justify-center rounded-full border hover:bg-gray-50 dark:hover:bg-gray-800"
+              >
+                <ChevronDownIcon className="h-4 w-4 rotate-90" />
+              </button>
+              <button
+                type="button"
+                aria-label="Scroll right"
+                onClick={() => scrollCarousel(1)}
+                className="flex h-8 w-8 items-center justify-center rounded-full border hover:bg-gray-50 dark:hover:bg-gray-800"
+              >
+                <ChevronDownIcon className="h-4 w-4 -rotate-90" />
+              </button>
+            </div>
+          ) : null}
+        </div>
         {featured.length === 0 ? (
           <p className="text-gray-500">No packages published yet.</p>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div
+            ref={carouselRef}
+            className="flex gap-4 overflow-x-auto scroll-smooth pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {featured.map((pkg) => (
-              <PackageCard key={pkg.id} pkg={pkg} />
+              <div key={pkg.id} className="w-44 flex-none sm:w-56">
+                <PackageCard pkg={pkg} />
+              </div>
             ))}
           </div>
         )}

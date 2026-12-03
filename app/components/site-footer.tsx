@@ -1,8 +1,16 @@
 import { Link } from "react-router";
 import { ArrowUpIcon } from "~/components/icons";
-import { DESTINATIONS, CATEGORIES } from "~/lib/constants";
+import { CATEGORIES } from "~/lib/constants";
 
 const PAYMENT_CHANNELS = ["Visa", "Mastercard", "PayPal", "Khalti", "eSewa"];
+
+const DESTINATIONS = [
+  "Everest Region Trek",
+  "Annapurna Region Trek",
+  "Kathmandu",
+  "Pokhara",
+  "Chitwan",
+] as const;
 
 export function SiteFooter() {
   return (
@@ -15,7 +23,18 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-2 text-gray-500">
             {CATEGORIES.map((c) => (
               <li key={c.value}>
-                <Link to={`/search?category=${c.value}`} className="hover:underline">
+                <Link
+                  to={
+                    c.value === "heli_tour"
+                      ? "/transport?tab=heli_tour"
+                      : c.value === "vehicles"
+                        ? "/transport"
+                        : c.value === "guide_porter"
+                          ? "/guides"
+                          : `/search?category=${c.value}`
+                  }
+                  className="hover:underline"
+                >
                   {c.label}
                 </Link>
               </li>
@@ -25,13 +44,13 @@ export function SiteFooter() {
 
         <div>
           <h3 className="font-semibold text-gray-900 dark:text-gray-100">
-            Destinations
+            Popular in Nepal
           </h3>
           <ul className="mt-3 space-y-2 text-gray-500">
             {DESTINATIONS.map((d) => (
               <li key={d}>
                 <Link
-                  to={`/search?destination=${encodeURIComponent(d)}`}
+                  to={`/search?subcategory=${encodeURIComponent(d)}`}
                   className="hover:underline"
                 >
                   {d}
@@ -57,13 +76,8 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/login" className="hover:underline">
-                Sign in
-              </Link>
-            </li>
-            <li>
-              <Link to="/signup" className="hover:underline">
-                Create account
+              <Link to="/guides/apply" className="hover:underline">
+                Become a Guide or Porter
               </Link>
             </li>
           </ul>

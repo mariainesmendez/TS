@@ -4,7 +4,7 @@ import { requireVendor, createVendorPackage, slugify } from "~/lib/vendor.server
 import { getDb } from "~/db/client";
 import { packages } from "~/db/schema";
 import { eq } from "drizzle-orm";
-import { DESTINATIONS, CATEGORIES } from "~/lib/constants";
+import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -27,11 +27,16 @@ export async function action({ request }: Route.ActionArgs) {
   const title = String(form.get("title") ?? "").trim();
   const destination = String(form.get("destination") ?? "").trim();
   const category = String(form.get("category") ?? "").trim();
+  const subcategory = String(form.get("subcategory") ?? "").trim();
   const summary = String(form.get("summary") ?? "").trim();
   const description = String(form.get("description") ?? "").trim();
   const coverImageKey = String(form.get("coverImageKey") ?? "").trim();
   const priceDollars = Number(form.get("price") ?? 0);
   const durationMinutes = Number(form.get("durationMinutes") ?? 0) || undefined;
+  const highlights = String(form.get("highlights") ?? "").trim();
+  const itinerary = String(form.get("itinerary") ?? "").trim();
+  const costIncludes = String(form.get("costIncludes") ?? "").trim();
+  const costExcludes = String(form.get("costExcludes") ?? "").trim();
 
   if (!title || !destination || !category || !priceDollars) {
     return data(
@@ -55,9 +60,14 @@ export async function action({ request }: Route.ActionArgs) {
     description: description || undefined,
     destination,
     category,
+    subcategory: subcategory || undefined,
     coverImageKey: coverImageKey || undefined,
     basePriceCents: Math.round(priceDollars * 100),
     durationMinutes,
+    highlights: highlights || undefined,
+    itinerary: itinerary || undefined,
+    costIncludes: costIncludes || undefined,
+    costExcludes: costExcludes || undefined,
   });
 
   return redirect(`/vendor/packages/${id}/edit`);
@@ -86,43 +96,7 @@ export default function NewPackage({ actionData }: Route.ComponentProps) {
               <Input id="summary" name="summary" />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="destination">Destination</Label>
-                <select
-                  id="destination"
-                  name="destination"
-                  required
-                  className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                >
-                  {DESTINATIONS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <Label htmlFor="category">Category</Label>
-                <select
-                  id="category"
-                  name="category"
-                  required
-                  className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500">
-              Vehicles: e.g. jeep, van, car, or flight booking. Guide &amp;
-              Porter Hiring: e.g. trekking guide, porter, or a guide + porter
-              package.
-            </p>
+            <CategorySubcategoryFields />
 
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -148,8 +122,34 @@ export default function NewPackage({ actionData }: Route.ComponentProps) {
             </div>
 
             <div>
-              <Label htmlFor="description">Description</Label>
-              <Textarea id="description" name="description" rows={5} />
+              <Label htmlFor="description">Overview / description</Label>
+              <Textarea id="description" name="description" rows={4} />
+            </div>
+
+            <div>
+              <Label htmlFor="highlights">Highlights (one per line)</Label>
+              <Textarea id="highlights" name="highlights" rows={3} />
+            </div>
+
+            <div>
+              <Label htmlFor="itinerary">Detailed itinerary (one day per line)</Label>
+              <Textarea
+                id="itinerary"
+                name="itinerary"
+                rows={4}
+                placeholder={"Day 1: Arrive in Kathmandu\nDay 2: Fly to Lukla, trek to Phakding"}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="costIncludes">Cost includes (one per line)</Label>
+                <Textarea id="costIncludes" name="costIncludes" rows={4} />
+              </div>
+              <div>
+                <Label htmlFor="costExcludes">Cost excludes (one per line)</Label>
+                <Textarea id="costExcludes" name="costExcludes" rows={4} />
+              </div>
             </div>
 
             <Button type="submit" className="w-full">

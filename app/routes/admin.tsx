@@ -13,6 +13,7 @@ const NAV = [
   { to: "/admin/vendors", label: "Vendors" },
   { to: "/admin/packages", label: "Packages" },
   { to: "/admin/bookings", label: "Bookings" },
+  { to: "/admin/guides", label: "Guides" },
 ];
 
 export default function AdminLayout() {

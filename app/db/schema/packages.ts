@@ -13,11 +13,16 @@ export const packages = sqliteTable(
     summary: text("summary"),
     description: text("description"),
     destination: text("destination").notNull(),
-    category: text("category").notNull(), // e.g. "tour", "activity", "transport", "stay"
+    category: text("category").notNull(), // e.g. "trekking", "peak_climbing", "tours", "vehicles"
+    subcategory: text("subcategory"), // e.g. region (trek) or city (tour) — see SUBCATEGORIES in constants.ts
     coverImageKey: text("cover_image_key"), // R2 object key
     basePriceCents: integer("base_price_cents").notNull(),
     currency: text("currency").notNull().default("USD"),
     durationMinutes: integer("duration_minutes"),
+    highlights: text("highlights"), // one bullet per line
+    itinerary: text("itinerary"), // one day/entry per line
+    costIncludes: text("cost_includes"), // one bullet per line
+    costExcludes: text("cost_excludes"), // one bullet per line
     status: text("status", {
       enum: ["draft", "published", "archived"],
     })
@@ -31,6 +36,7 @@ export const packages = sqliteTable(
   (table) => [
     index("packages_destination_idx").on(table.destination),
     index("packages_category_idx").on(table.category),
+    index("packages_subcategory_idx").on(table.subcategory),
     index("packages_vendor_idx").on(table.vendorId),
     index("packages_status_idx").on(table.status),
   ],

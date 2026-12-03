@@ -5,7 +5,7 @@ import {
   getVendorPackage,
   updateVendorPackage,
 } from "~/lib/vendor.server";
-import { DESTINATIONS, CATEGORIES } from "~/lib/constants";
+import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -39,11 +39,16 @@ export async function action({ request, params }: Route.ActionArgs) {
   const title = String(form.get("title") ?? "").trim();
   const destination = String(form.get("destination") ?? "").trim();
   const category = String(form.get("category") ?? "").trim();
+  const subcategory = String(form.get("subcategory") ?? "").trim();
   const summary = String(form.get("summary") ?? "").trim();
   const description = String(form.get("description") ?? "").trim();
   const coverImageKey = String(form.get("coverImageKey") ?? "").trim();
   const priceDollars = Number(form.get("price") ?? 0);
   const durationMinutes = Number(form.get("durationMinutes") ?? 0) || undefined;
+  const highlights = String(form.get("highlights") ?? "").trim();
+  const itinerary = String(form.get("itinerary") ?? "").trim();
+  const costIncludes = String(form.get("costIncludes") ?? "").trim();
+  const costExcludes = String(form.get("costExcludes") ?? "").trim();
 
   if (!title || !destination || !category || !priceDollars) {
     return data(
@@ -56,11 +61,16 @@ export async function action({ request, params }: Route.ActionArgs) {
     title,
     destination,
     category,
+    subcategory: subcategory || undefined,
     summary,
     description,
     coverImageKey,
     basePriceCents: Math.round(priceDollars * 100),
     durationMinutes,
+    highlights: highlights || undefined,
+    itinerary: itinerary || undefined,
+    costIncludes: costIncludes || undefined,
+    costExcludes: costExcludes || undefined,
   });
 
   return redirect(`/vendor/packages/${params.id}/edit`);
@@ -106,40 +116,10 @@ export default function EditPackage({ loaderData, actionData }: Route.ComponentP
               <Input id="summary" name="summary" defaultValue={pkg.summary ?? ""} />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="destination">Destination</Label>
-                <select
-                  id="destination"
-                  name="destination"
-                  defaultValue={pkg.destination}
-                  required
-                  className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                >
-                  {DESTINATIONS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <Label htmlFor="category">Category</Label>
-                <select
-                  id="category"
-                  name="category"
-                  defaultValue={pkg.category}
-                  required
-                  className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            <CategorySubcategoryFields
+              defaultCategory={pkg.category}
+              defaultSubcategory={pkg.subcategory ?? undefined}
+            />
 
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -177,13 +157,54 @@ export default function EditPackage({ loaderData, actionData }: Route.ComponentP
             </div>
 
             <div>
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">Overview / description</Label>
               <Textarea
                 id="description"
                 name="description"
-                rows={5}
+                rows={4}
                 defaultValue={pkg.description ?? ""}
               />
+            </div>
+
+            <div>
+              <Label htmlFor="highlights">Highlights (one per line)</Label>
+              <Textarea
+                id="highlights"
+                name="highlights"
+                rows={3}
+                defaultValue={pkg.highlights ?? ""}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="itinerary">Detailed itinerary (one day per line)</Label>
+              <Textarea
+                id="itinerary"
+                name="itinerary"
+                rows={4}
+                defaultValue={pkg.itinerary ?? ""}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="costIncludes">Cost includes (one per line)</Label>
+                <Textarea
+                  id="costIncludes"
+                  name="costIncludes"
+                  rows={4}
+                  defaultValue={pkg.costIncludes ?? ""}
+                />
+              </div>
+              <div>
+                <Label htmlFor="costExcludes">Cost excludes (one per line)</Label>
+                <Textarea
+                  id="costExcludes"
+                  name="costExcludes"
+                  rows={4}
+                  defaultValue={pkg.costExcludes ?? ""}
+                />
+              </div>
             </div>
 
             <Button type="submit" className="w-full">

@@ -9,12 +9,19 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "~/components/ui/sheet";
 import { authClient } from "~/lib/auth-client";
-import { DESTINATIONS } from "~/lib/constants";
 import { ChevronDownIcon, MenuIcon, XCircleIcon } from "~/components/icons";
 
 type SessionUser = { name: string } | null;
 
-const REGIONS = ["Nepal"] as const;
+const REGIONS = [
+  "Everest Region Trek",
+  "Annapurna Region Trek",
+  "Manaslu Region Trek",
+  "Mustang Region Trek",
+  "Langtang Region Trek",
+] as const;
+
+const DESTINATIONS = ["Kathmandu", "Pokhara", "Chitwan", "Lumbini"] as const;
 
 function RegionsDropdown() {
   return (
@@ -28,7 +35,7 @@ function RegionsDropdown() {
       <DropdownMenuContent align="start">
         {REGIONS.map((r) => (
           <DropdownMenuItem key={r} asChild>
-            <Link to="/search">{r}</Link>
+            <Link to={`/search?subcategory=${encodeURIComponent(r)}`}>{r}</Link>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
@@ -48,7 +55,7 @@ function DestinationsDropdown() {
       <DropdownMenuContent align="start">
         {DESTINATIONS.map((d) => (
           <DropdownMenuItem key={d} asChild>
-            <Link to={`/search?destination=${encodeURIComponent(d)}`}>
+            <Link to={`/search?subcategory=${encodeURIComponent(d)}`}>
               {d}
             </Link>
           </DropdownMenuItem>
@@ -90,9 +97,14 @@ function AuthActions({
   }
 
   return (
-    <Button asChild variant="outline" size="sm">
-      <Link to="/login">Sign in</Link>
-    </Button>
+    <>
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/login">Sign in</Link>
+      </Button>
+      <Button asChild size="sm" className="bg-orange-600 hover:bg-orange-700">
+        <Link to="/signup">Sign up</Link>
+      </Button>
+    </>
   );
 }
 
@@ -136,9 +148,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 text-sm md:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/vendor">Become a vendor</Link>
-          </Button>
           <AuthActions user={user} loaded={loaded} />
         </div>
 
@@ -174,7 +183,7 @@ export function SiteHeader() {
               {REGIONS.map((r) => (
                 <Link
                   key={r}
-                  to="/search"
+                  to={`/search?subcategory=${encodeURIComponent(r)}`}
                   onClick={() => setMobileOpen(false)}
                   className="rounded-md px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800"
                 >
@@ -188,7 +197,7 @@ export function SiteHeader() {
               {DESTINATIONS.map((d) => (
                 <Link
                   key={d}
-                  to={`/search?destination=${encodeURIComponent(d)}`}
+                  to={`/search?subcategory=${encodeURIComponent(d)}`}
                   onClick={() => setMobileOpen(false)}
                   className="rounded-md px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800"
                 >
@@ -203,15 +212,8 @@ export function SiteHeader() {
               >
                 About
               </Link>
-              <Link
-                to="/vendor"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-md px-2 py-2 font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
-              >
-                Become a vendor
-              </Link>
 
-              <div className="mt-4 border-t pt-4">
+              <div className="mt-4 flex flex-col gap-2 border-t pt-4">
                 <AuthActions user={user} loaded={loaded} variant="mobile" />
               </div>
             </nav>

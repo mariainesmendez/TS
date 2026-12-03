@@ -5,6 +5,7 @@ import { packages, vendors, packageOptions, availability } from "~/db/schema";
 export type PackageFilters = {
   destination?: string;
   category?: string;
+  subcategory?: string;
 };
 
 export async function listPackages(filters: PackageFilters = {}) {
@@ -15,6 +16,9 @@ export async function listPackages(filters: PackageFilters = {}) {
   }
   if (filters.category) {
     conditions.push(eq(packages.category, filters.category));
+  }
+  if (filters.subcategory) {
+    conditions.push(eq(packages.subcategory, filters.subcategory));
   }
 
   return db

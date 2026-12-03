@@ -94,10 +94,15 @@ export async function createVendorPackage(input: {
   description?: string;
   destination: string;
   category: string;
+  subcategory?: string;
   coverImageKey?: string;
   basePriceCents: number;
   currency?: string;
   durationMinutes?: number;
+  highlights?: string;
+  itinerary?: string;
+  costIncludes?: string;
+  costExcludes?: string;
 }) {
   const db = getDb();
   const id = crypto.randomUUID();
@@ -113,10 +118,15 @@ export async function createVendorPackage(input: {
     description: input.description,
     destination: input.destination,
     category: input.category,
+    subcategory: input.subcategory,
     coverImageKey: input.coverImageKey,
     basePriceCents: input.basePriceCents,
     currency,
     durationMinutes: input.durationMinutes,
+    highlights: input.highlights,
+    itinerary: input.itinerary,
+    costIncludes: input.costIncludes,
+    costExcludes: input.costExcludes,
     status: "draft",
     createdAt: now,
     updatedAt: now,
@@ -146,9 +156,14 @@ export async function updateVendorPackage(
     description: string;
     destination: string;
     category: string;
+    subcategory: string;
     coverImageKey: string;
     basePriceCents: number;
     durationMinutes: number;
+    highlights: string;
+    itinerary: string;
+    costIncludes: string;
+    costExcludes: string;
     status: "draft" | "published" | "archived";
   }>,
 ) {

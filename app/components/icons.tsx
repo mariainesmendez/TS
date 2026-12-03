@@ -244,6 +244,21 @@ export function CarIcon(props: IconProps) {
   );
 }
 
+export function HelicopterIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M2 11h10" />
+      <path d="M7 5v6" />
+      <path d="M12 11c0-1.5-1-5-4-5" />
+      <path d="M9 17h5.5a2.5 2.5 0 0 0 0-5h-7A2.5 2.5 0 0 1 5 9.5" />
+      <path d="M13 17v3" />
+      <path d="M8 20h10" />
+      <path d="M18.5 12.5 22 11" />
+    </>,
+    props,
+  );
+}
+
 export function HeadsetIcon(props: IconProps) {
   return base(
     <>

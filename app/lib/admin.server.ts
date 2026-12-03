@@ -1,6 +1,6 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { getDb } from "~/db/client";
-import { vendors, packages, bookings, user } from "~/db/schema";
+import { vendors, packages, bookings, user, guides } from "~/db/schema";
 import { requireUserOrRedirect } from "~/lib/session.server";
 
 export async function requireAdmin(request: Request) {
@@ -120,6 +120,22 @@ export async function listAllBookings() {
     .innerJoin(vendors, eq(vendors.id, packages.vendorId))
     .orderBy(desc(bookings.createdAt))
     .limit(200);
+}
+
+export async function listGuidesForModeration() {
+  const db = getDb();
+  return db.select().from(guides).orderBy(desc(guides.createdAt));
+}
+
+export async function adminSetGuideStatus(
+  guideId: string,
+  status: "pending" | "approved" | "rejected",
+) {
+  const db = getDb();
+  await db
+    .update(guides)
+    .set({ status, updatedAt: new Date() })
+    .where(eq(guides.id, guideId));
 }
 
 export async function adminSetBookingStatus(

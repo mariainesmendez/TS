@@ -110,8 +110,8 @@ export default function Login() {
 
         <div className="relative hidden md:block">
           <img
-            src="https://images.unsplash.com/photo-1686650195382-14f66757a69c?w=1200&q=80&auto=format&fit=crop"
-            alt="Phewa Lake, Pokhara at dusk"
+            src="/auth-hero.jpg"
+            alt="Trekker overlooking the Annapurna range"
             className="h-full w-full object-cover"
           />
         </div>

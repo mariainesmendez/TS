@@ -125,8 +125,8 @@ export default function Signup() {
 
         <div className="relative hidden md:block">
           <img
-            src="https://images.unsplash.com/photo-1710705198309-d616d0b7abff?w=1200&q=80&auto=format&fit=crop"
-            alt="Himalayan mountain range at sunrise"
+            src="/auth-hero.jpg"
+            alt="Trekker overlooking the Annapurna range"
             className="h-full w-full object-cover"
           />
         </div>

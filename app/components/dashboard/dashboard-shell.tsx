@@ -9,9 +9,10 @@ export type DashboardNavItem = {
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   end?: boolean;
+  children?: { to: string; label: string }[];
 };
 
-function isActive(pathname: string, item: DashboardNavItem) {
+function isActive(pathname: string, item: { to: string; end?: boolean }) {
   return item.end ? pathname === item.to : pathname.startsWith(item.to);
 }
 
@@ -48,19 +49,41 @@ export function DashboardShell({
             const active = isActive(location.pathname, item);
             const Icon = item.icon;
             return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-orange-50 text-orange-600 dark:bg-orange-950/40"
-                    : "text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-gray-800",
-                )}
-              >
-                <Icon className="h-[18px] w-[18px]" />
-                {item.label}
-              </Link>
+              <div key={item.to}>
+                <Link
+                  to={item.to}
+                  className={cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-orange-50 text-orange-600 dark:bg-orange-950/40"
+                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-gray-800",
+                  )}
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                  {item.label}
+                </Link>
+                {item.children ? (
+                  <div className="mt-1 ml-[21px] space-y-0.5 border-l pl-4">
+                    {item.children.map((child) => {
+                      const childActive = isActive(location.pathname, child);
+                      return (
+                        <Link
+                          key={child.to}
+                          to={child.to}
+                          className={cn(
+                            "block rounded-md px-2 py-1.5 text-sm transition-colors",
+                            childActive
+                              ? "font-medium text-orange-600"
+                              : "text-gray-500 hover:text-gray-900 dark:hover:text-gray-200",
+                          )}
+                        >
+                          {child.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
             );
           })}
         </nav>

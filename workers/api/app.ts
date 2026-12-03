@@ -29,7 +29,9 @@ api.get("/packages", async (c) => {
   return c.json({ packages: rows });
 });
 
-api.post("/upload/guide-photo", async (c) => {
+const UPLOAD_FOLDERS = new Set(["guides", "pages", "packages"]);
+
+api.post("/upload/image", async (c) => {
   const uploads = (c.env as Env & { UPLOADS?: R2Bucket }).UPLOADS;
   if (!uploads) {
     return c.json({ error: "uploads_not_configured" }, 503);
@@ -47,8 +49,11 @@ api.post("/upload/guide-photo", async (c) => {
     return c.json({ error: "too_large" }, 400);
   }
 
+  const requestedFolder = String(form.get("folder") ?? "misc");
+  const folder = UPLOAD_FOLDERS.has(requestedFolder) ? requestedFolder : "misc";
+
   const ext = file.type.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
-  const key = `guides/${crypto.randomUUID()}.${ext}`;
+  const key = `${folder}/${crypto.randomUUID()}.${ext}`;
   await uploads.put(key, await file.arrayBuffer(), {
     httpMetadata: { contentType: file.type },
   });

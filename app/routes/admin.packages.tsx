@@ -42,7 +42,12 @@ export default function AdminPackages({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="rounded-2xl border bg-white p-5 dark:bg-gray-900">
-    <h1 className="mb-4 text-lg font-semibold">Packages</h1>
+    <div className="mb-4 flex items-center justify-between">
+      <h1 className="text-lg font-semibold">Packages</h1>
+      <Button asChild size="sm">
+        <Link to="/admin/packages/new">Add New</Link>
+      </Button>
+    </div>
     <Table>
       <TableHeader>
         <TableRow>

@@ -1,0 +1,81 @@
+import { Form } from "react-router";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
+
+type TaxonomyItem = { id: string; name: string; description: string | null };
+
+export function TaxonomyListPage({
+  title,
+  items,
+  error,
+}: {
+  title: string;
+  items: TaxonomyItem[];
+  error?: string;
+}) {
+  return (
+    <div className="space-y-6">
+      <div className="rounded-2xl border bg-white p-5 dark:bg-gray-900">
+        <h1 className="mb-4 text-lg font-semibold">Add new {title.toLowerCase()}</h1>
+        {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
+        <Form method="post" className="flex flex-wrap items-end gap-3">
+          <input type="hidden" name="intent" value="create" />
+          <div className="min-w-[180px] flex-1">
+            <Label htmlFor="name">Name</Label>
+            <Input id="name" name="name" required />
+          </div>
+          <div className="min-w-[240px] flex-[2]">
+            <Label htmlFor="description">Description (optional)</Label>
+            <Input id="description" name="description" />
+          </div>
+          <Button type="submit">Add new</Button>
+        </Form>
+      </div>
+
+      <div className="rounded-2xl border bg-white p-5 dark:bg-gray-900">
+        <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+        {items.length === 0 ? (
+          <p className="text-sm text-gray-500">No {title.toLowerCase()} yet.</p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="font-medium">{item.name}</TableCell>
+                  <TableCell className="text-sm text-gray-500">
+                    {item.description ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Form method="post">
+                      <input type="hidden" name="intent" value="delete" />
+                      <input type="hidden" name="id" value={item.id} />
+                      <Button type="submit" size="sm" variant="outline">
+                        Delete
+                      </Button>
+                    </Form>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+    </div>
+  );
+}

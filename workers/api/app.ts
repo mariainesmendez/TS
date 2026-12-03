@@ -29,6 +29,33 @@ api.get("/packages", async (c) => {
   return c.json({ packages: rows });
 });
 
+api.post("/upload/guide-photo", async (c) => {
+  const uploads = (c.env as Env & { UPLOADS?: R2Bucket }).UPLOADS;
+  if (!uploads) {
+    return c.json({ error: "uploads_not_configured" }, 503);
+  }
+
+  const form = await c.req.formData();
+  const file = form.get("photo");
+  if (!(file instanceof File)) {
+    return c.json({ error: "missing_file" }, 400);
+  }
+  if (!file.type.startsWith("image/")) {
+    return c.json({ error: "invalid_type" }, 400);
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return c.json({ error: "too_large" }, 400);
+  }
+
+  const ext = file.type.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+  const key = `guides/${crypto.randomUUID()}.${ext}`;
+  await uploads.put(key, await file.arrayBuffer(), {
+    httpMetadata: { contentType: file.type },
+  });
+
+  return c.json({ key });
+});
+
 api.get("/packages/:slug", async (c) => {
   const db = getDb();
   const row = await db.query.packages.findFirst({

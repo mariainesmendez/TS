@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/guides";
 import { listApprovedGuides } from "~/lib/guides.server";
+import { r2PublicUrl } from "~/lib/images.server";
 import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -18,7 +19,9 @@ export function meta() {
 
 export async function loader() {
   const guides = await listApprovedGuides();
-  return { guides };
+  return {
+    guides: guides.map((g) => ({ ...g, photoUrl: r2PublicUrl(g.photoKey) })),
+  };
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -61,9 +64,9 @@ export default function Guides({ loaderData }: Route.ComponentProps) {
             <Link key={g.id} to={`/guides/${g.id}`}>
               <Card className="h-full overflow-hidden transition-shadow hover:shadow-lg">
                 <div className="aspect-square w-full overflow-hidden bg-gray-100">
-                  {g.photoKey ? (
+                  {g.photoUrl ? (
                     <img
-                      src={g.photoKey}
+                      src={g.photoUrl}
                       alt={g.name}
                       className="h-full w-full object-cover"
                       loading="lazy"

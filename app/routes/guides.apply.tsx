@@ -6,6 +6,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { Button } from "~/components/ui/button";
+import { ImageUploadField } from "~/components/image-upload-field";
 
 export function meta() {
   return [{ title: "Become a Guide or Porter — Tripshor" }];
@@ -19,6 +20,7 @@ export async function action({ request }: Route.ActionArgs) {
   const languages = String(form.get("languages") ?? "").trim();
   const expertise = String(form.get("expertise") ?? "").trim();
   const yearsExperience = Number(form.get("yearsExperience") ?? 0) || undefined;
+  const photoKey = String(form.get("photoKey") ?? "").trim();
   const contactEmail = String(form.get("contactEmail") ?? "").trim();
   const contactPhone = String(form.get("contactPhone") ?? "").trim();
 
@@ -43,6 +45,7 @@ export async function action({ request }: Route.ActionArgs) {
     languages,
     expertise,
     yearsExperience,
+    photoKey: photoKey || undefined,
     contactEmail,
     contactPhone: contactPhone || undefined,
   });
@@ -66,6 +69,8 @@ export default function GuidesApply({ actionData }: Route.ComponentProps) {
           </p>
           <Form method="post" className="space-y-4">
             {error ? <p className="text-sm text-red-600">{error}</p> : null}
+
+            <ImageUploadField name="photoKey" label="Profile photo (optional)" />
 
             <div>
               <Label htmlFor="name">Full name</Label>

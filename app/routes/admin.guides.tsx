@@ -1,8 +1,10 @@
-import { Form, data } from "react-router";
+import { Form, Link, data } from "react-router";
 import type { Route } from "./+types/admin.guides";
 import { listGuidesForModeration, adminSetGuideStatus } from "~/lib/admin.server";
+import { r2PublicUrl } from "~/lib/images.server";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { UsersIcon } from "~/components/icons";
 import {
   Table,
   TableBody,
@@ -18,7 +20,9 @@ export function meta() {
 
 export async function loader() {
   const guides = await listGuidesForModeration();
-  return { guides };
+  return {
+    guides: guides.map((g) => ({ ...g, photoUrl: r2PublicUrl(g.photoKey) })),
+  };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -48,6 +52,8 @@ export default function AdminGuides({ loaderData }: Route.ComponentProps) {
   const { guides } = loaderData;
 
   return (
+    <div className="rounded-2xl border bg-white p-5 dark:bg-gray-900">
+    <h1 className="mb-4 text-lg font-semibold">Guides &amp; Porters</h1>
     <Table>
       <TableHeader>
         <TableRow>
@@ -59,9 +65,23 @@ export default function AdminGuides({ loaderData }: Route.ComponentProps) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {guides.map((g) => (
+        {guides.map((g) => {
+          return (
           <TableRow key={g.id}>
-            <TableCell className="font-medium">{g.name}</TableCell>
+            <TableCell className="font-medium">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 flex-none overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                  {g.photoUrl ? (
+                    <img src={g.photoUrl} alt={g.name} className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <UsersIcon className="h-4 w-4 text-gray-300" />
+                    </div>
+                  )}
+                </div>
+                {g.name}
+              </div>
+            </TableCell>
             <TableCell>{TYPE_LABELS[g.type]}</TableCell>
             <TableCell className="text-sm text-gray-500">{g.contactEmail}</TableCell>
             <TableCell>
@@ -79,6 +99,9 @@ export default function AdminGuides({ loaderData }: Route.ComponentProps) {
             </TableCell>
             <TableCell className="text-right">
               <div className="flex justify-end gap-1">
+                <Button asChild size="sm" variant="ghost">
+                  <Link to={`/admin/guides/${g.id}/edit`}>Edit</Link>
+                </Button>
                 <Form method="post">
                   <input type="hidden" name="intent" value="approve" />
                   <input type="hidden" name="guideId" value={g.id} />
@@ -96,8 +119,10 @@ export default function AdminGuides({ loaderData }: Route.ComponentProps) {
               </div>
             </TableCell>
           </TableRow>
-        ))}
+          );
+        })}
       </TableBody>
     </Table>
+    </div>
   );
 }

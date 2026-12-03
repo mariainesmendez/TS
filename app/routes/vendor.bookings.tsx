@@ -26,7 +26,6 @@ export default function VendorBookings({ loaderData }: Route.ComponentProps) {
   const { bookings } = loaderData;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
       <Card>
         <CardHeader>
           <CardTitle>Bookings</CardTitle>
@@ -73,6 +72,5 @@ export default function VendorBookings({ loaderData }: Route.ComponentProps) {
           )}
         </CardContent>
       </Card>
-    </div>
   );
 }

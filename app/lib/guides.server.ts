@@ -25,6 +25,7 @@ export async function createGuideApplication(input: {
   languages: string;
   expertise: string;
   yearsExperience?: number;
+  photoKey?: string;
   contactEmail: string;
   contactPhone?: string;
 }) {
@@ -40,6 +41,7 @@ export async function createGuideApplication(input: {
     languages: input.languages,
     expertise: input.expertise,
     yearsExperience: input.yearsExperience,
+    photoKey: input.photoKey,
     contactEmail: input.contactEmail,
     contactPhone: input.contactPhone,
     status: "pending",

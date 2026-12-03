@@ -294,3 +294,141 @@ export function TiktokIcon(props: IconProps) {
     props,
   );
 }
+
+export function LayoutDashboardIcon(props: IconProps) {
+  return base(
+    <>
+      <rect width="7" height="9" x="3" y="3" rx="1" />
+      <rect width="7" height="5" x="14" y="3" rx="1" />
+      <rect width="7" height="9" x="14" y="12" rx="1" />
+      <rect width="7" height="5" x="3" y="16" rx="1" />
+    </>,
+    props,
+  );
+}
+
+export function StoreIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M2 7l1.5-4h17L22 7" />
+      <path d="M2 7h20v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z" />
+      <path d="M9 12a2 2 0 1 1-4 0" />
+      <path d="M19 12a2 2 0 1 1-4 0" />
+      <path d="M13 12a2 2 0 1 1-4 0" />
+    </>,
+    props,
+  );
+}
+
+export function TicketIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M2 9a3 3 0 1 0 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z" />
+      <path d="M9 5v14" strokeDasharray="2 2" />
+    </>,
+    props,
+  );
+}
+
+export function DollarSignIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M12 2v20" />
+      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+    </>,
+    props,
+  );
+}
+
+export function TrendingUpIcon(props: IconProps) {
+  return base(
+    <>
+      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+      <polyline points="16 7 22 7 22 13" />
+    </>,
+    props,
+  );
+}
+
+export function SearchIcon(props: IconProps) {
+  return base(
+    <>
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </>,
+    props,
+  );
+}
+
+export function LogOutIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <path d="M21 12H9" />
+    </>,
+    props,
+  );
+}
+
+export function SettingsIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </>,
+    props,
+  );
+}
+
+export function PencilIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      <path d="m15 5 4 4" />
+    </>,
+    props,
+  );
+}
+
+export function PlusIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M5 12h14" />
+      <path d="M12 5v14" />
+    </>,
+    props,
+  );
+}
+
+export function CameraIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>,
+    props,
+  );
+}
+
+export function UploadIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M12 3v12" />
+      <path d="m7 8 5-5 5 5" />
+      <path d="M5 21h14" />
+    </>,
+    props,
+  );
+}
+
+export function PackageBoxIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+      <path d="M3.3 7 12 12l8.7-5" />
+      <path d="M12 22V12" />
+    </>,
+    props,
+  );
+}

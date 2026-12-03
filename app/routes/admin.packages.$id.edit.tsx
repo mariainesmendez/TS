@@ -1,0 +1,212 @@
+import { Form, Link, redirect, data } from "react-router";
+import type { Route } from "./+types/admin.packages.$id.edit";
+import { getPackageById, adminUpdatePackage } from "~/lib/admin.server";
+import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import { Textarea } from "~/components/ui/textarea";
+import { Button } from "~/components/ui/button";
+import { Badge } from "~/components/ui/badge";
+
+export function meta({ loaderData }: Route.MetaArgs) {
+  return [{ title: loaderData ? `Edit ${loaderData.package.title} — Tripshor Admin` : "Tripshor" }];
+}
+
+export async function loader({ params }: Route.LoaderArgs) {
+  const result = await getPackageById(params.id);
+  if (!result) throw new Response("Not found", { status: 404 });
+  return result;
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  const form = await request.formData();
+  const intent = String(form.get("intent") ?? "save");
+
+  if (intent === "publish" || intent === "unpublish" || intent === "archive") {
+    const status = intent === "publish" ? "published" : intent === "unpublish" ? "draft" : "archived";
+    await adminUpdatePackage(params.id, { status });
+    return redirect(`/admin/packages/${params.id}/edit`);
+  }
+
+  const title = String(form.get("title") ?? "").trim();
+  const destination = String(form.get("destination") ?? "").trim();
+  const category = String(form.get("category") ?? "").trim();
+  const subcategory = String(form.get("subcategory") ?? "").trim();
+  const summary = String(form.get("summary") ?? "").trim();
+  const description = String(form.get("description") ?? "").trim();
+  const coverImageKey = String(form.get("coverImageKey") ?? "").trim();
+  const priceDollars = Number(form.get("price") ?? 0);
+  const durationMinutes = Number(form.get("durationMinutes") ?? 0) || undefined;
+  const highlights = String(form.get("highlights") ?? "").trim();
+  const itinerary = String(form.get("itinerary") ?? "").trim();
+  const costIncludes = String(form.get("costIncludes") ?? "").trim();
+  const costExcludes = String(form.get("costExcludes") ?? "").trim();
+
+  if (!title || !destination || !category || !priceDollars) {
+    return data(
+      { error: "Title, destination, category, and price are required." },
+      { status: 400 },
+    );
+  }
+
+  await adminUpdatePackage(params.id, {
+    title,
+    destination,
+    category,
+    subcategory: subcategory || undefined,
+    summary,
+    description,
+    coverImageKey,
+    basePriceCents: Math.round(priceDollars * 100),
+    durationMinutes,
+    highlights: highlights || undefined,
+    itinerary: itinerary || undefined,
+    costIncludes: costIncludes || undefined,
+    costExcludes: costExcludes || undefined,
+  });
+
+  return redirect(`/admin/packages/${params.id}/edit`);
+}
+
+export default function AdminPackageEdit({ loaderData, actionData }: Route.ComponentProps) {
+  const { package: pkg } = loaderData;
+  const error = (actionData as { error?: string } | undefined)?.error;
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <Link to="/admin/packages" className="mb-4 inline-block text-sm text-gray-500 hover:underline">
+        &larr; Back to packages
+      </Link>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>Edit package</CardTitle>
+          <div className="flex items-center gap-2">
+            <Badge variant={pkg.status === "published" ? "default" : "secondary"}>
+              {pkg.status}
+            </Badge>
+            <Form method="post">
+              <input
+                type="hidden"
+                name="intent"
+                value={pkg.status === "published" ? "unpublish" : "publish"}
+              />
+              <Button type="submit" size="sm" variant="outline">
+                {pkg.status === "published" ? "Unpublish" : "Publish"}
+              </Button>
+            </Form>
+            {pkg.status !== "archived" ? (
+              <Form method="post">
+                <input type="hidden" name="intent" value="archive" />
+                <Button type="submit" size="sm" variant="outline">
+                  Archive
+                </Button>
+              </Form>
+            ) : null}
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Form method="post" className="space-y-4">
+            <input type="hidden" name="intent" value="save" />
+            {error ? <p className="text-sm text-red-600">{error}</p> : null}
+
+            <div>
+              <Label htmlFor="title">Title</Label>
+              <Input id="title" name="title" defaultValue={pkg.title} required />
+            </div>
+
+            <div>
+              <Label htmlFor="summary">Short summary</Label>
+              <Input id="summary" name="summary" defaultValue={pkg.summary ?? ""} />
+            </div>
+
+            <CategorySubcategoryFields
+              defaultCategory={pkg.category}
+              defaultSubcategory={pkg.subcategory ?? undefined}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="price">Base price (USD)</Label>
+                <Input
+                  id="price"
+                  name="price"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  defaultValue={(pkg.basePriceCents / 100).toString()}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="durationMinutes">Duration (minutes)</Label>
+                <Input
+                  id="durationMinutes"
+                  name="durationMinutes"
+                  type="number"
+                  min={0}
+                  defaultValue={pkg.durationMinutes ?? ""}
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="coverImageKey">Cover image URL</Label>
+              <Input
+                id="coverImageKey"
+                name="coverImageKey"
+                defaultValue={pkg.coverImageKey ?? ""}
+                placeholder="https://..."
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="description">Overview / description</Label>
+              <Textarea
+                id="description"
+                name="description"
+                rows={4}
+                defaultValue={pkg.description ?? ""}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="highlights">Highlights (one per line)</Label>
+              <Textarea id="highlights" name="highlights" rows={3} defaultValue={pkg.highlights ?? ""} />
+            </div>
+
+            <div>
+              <Label htmlFor="itinerary">Detailed itinerary (one day per line)</Label>
+              <Textarea id="itinerary" name="itinerary" rows={4} defaultValue={pkg.itinerary ?? ""} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="costIncludes">Cost includes (one per line)</Label>
+                <Textarea
+                  id="costIncludes"
+                  name="costIncludes"
+                  rows={4}
+                  defaultValue={pkg.costIncludes ?? ""}
+                />
+              </div>
+              <div>
+                <Label htmlFor="costExcludes">Cost excludes (one per line)</Label>
+                <Textarea
+                  id="costExcludes"
+                  name="costExcludes"
+                  rows={4}
+                  defaultValue={pkg.costExcludes ?? ""}
+                />
+              </div>
+            </div>
+
+            <Button type="submit" className="w-full">
+              Save changes
+            </Button>
+          </Form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

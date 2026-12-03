@@ -44,6 +44,8 @@ export default function AdminBookings({ loaderData }: Route.ComponentProps) {
   const { bookings } = loaderData;
 
   return (
+    <div className="rounded-2xl border bg-white p-5 dark:bg-gray-900">
+    <h1 className="mb-4 text-lg font-semibold">Bookings</h1>
     <Table>
       <TableHeader>
         <TableRow>
@@ -93,5 +95,6 @@ export default function AdminBookings({ loaderData }: Route.ComponentProps) {
         ))}
       </TableBody>
     </Table>
+    </div>
   );
 }

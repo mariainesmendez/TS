@@ -1,6 +1,7 @@
 import { Form, Link, data } from "react-router";
 import type { Route } from "./+types/guides.$id";
 import { getApprovedGuideById, createGuideInquiry } from "~/lib/guides.server";
+import { r2PublicUrl } from "~/lib/images.server";
 import { getSession } from "~/lib/session.server";
 import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
@@ -27,7 +28,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const guide = await getApprovedGuideById(params.id);
   if (!guide) throw new Response("Not found", { status: 404 });
   const session = await getSession(request);
-  return { guide, user: session?.user ?? null };
+  return {
+    guide: { ...guide, photoUrl: r2PublicUrl(guide.photoKey) },
+    user: session?.user ?? null,
+  };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -66,6 +70,7 @@ export default function GuideDetail({ loaderData, actionData }: Route.ComponentP
 
   const languages = guide.languages.split(",").map((s) => s.trim()).filter(Boolean);
   const expertise = guide.expertise.split(",").map((s) => s.trim()).filter(Boolean);
+  const photoUrl = guide.photoUrl;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -81,9 +86,9 @@ export default function GuideDetail({ loaderData, actionData }: Route.ComponentP
         <div className="space-y-6 lg:col-span-2">
           <div className="flex items-start gap-4">
             <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-gray-100">
-              {guide.photoKey ? (
+              {photoUrl ? (
                 <img
-                  src={guide.photoKey}
+                  src={photoUrl}
                   alt={guide.name}
                   className="h-full w-full object-cover"
                 />

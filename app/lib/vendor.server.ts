@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { redirect } from "react-router";
 import { getDb } from "~/db/client";
 import {
@@ -195,6 +195,79 @@ export async function listVendorBookings(vendorId: string) {
     .where(eq(packages.vendorId, vendorId))
     .orderBy(desc(bookings.createdAt))
     .limit(100);
+}
+
+export async function getVendorStats(vendorId: string) {
+  const db = getDb();
+  const [[packageCount], [publishedCount], [bookingCount], [pendingBookingCount], [revenue]] =
+    await Promise.all([
+      db.select({ count: sql<number>`count(*)` }).from(packages).where(eq(packages.vendorId, vendorId)),
+      db
+        .select({ count: sql<number>`count(*)` })
+        .from(packages)
+        .where(and(eq(packages.vendorId, vendorId), eq(packages.status, "published"))),
+      db
+        .select({ count: sql<number>`count(*)` })
+        .from(bookings)
+        .innerJoin(packages, eq(packages.id, bookings.packageId))
+        .where(eq(packages.vendorId, vendorId)),
+      db
+        .select({ count: sql<number>`count(*)` })
+        .from(bookings)
+        .innerJoin(packages, eq(packages.id, bookings.packageId))
+        .where(and(eq(packages.vendorId, vendorId), eq(bookings.status, "pending"))),
+      db
+        .select({ total: sql<number>`coalesce(sum(${bookings.totalCents}), 0)` })
+        .from(bookings)
+        .innerJoin(packages, eq(packages.id, bookings.packageId))
+        .where(
+          and(
+            eq(packages.vendorId, vendorId),
+            sql`${bookings.status} in ('confirmed', 'completed')`,
+          ),
+        ),
+    ]);
+
+  return {
+    packageCount: packageCount.count,
+    publishedCount: publishedCount.count,
+    bookingCount: bookingCount.count,
+    pendingBookingCount: pendingBookingCount.count,
+    totalRevenueCents: revenue.total,
+  };
+}
+
+/** Confirmed/completed booking revenue for this vendor for each of the last 6 calendar months. */
+export async function getVendorRevenueSeries(vendorId: string) {
+  const db = getDb();
+  const rows = await db
+    .select({ createdAt: bookings.createdAt, totalCents: bookings.totalCents })
+    .from(bookings)
+    .innerJoin(packages, eq(packages.id, bookings.packageId))
+    .where(
+      and(eq(packages.vendorId, vendorId), sql`${bookings.status} in ('confirmed', 'completed')`),
+    );
+
+  const months: { key: string; label: string }[] = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({
+      key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+      label: d.toLocaleString("en-US", { month: "short" }),
+    });
+  }
+
+  const totals = new Map(months.map((m) => [m.key, 0]));
+  for (const row of rows) {
+    const d = row.createdAt;
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    if (totals.has(key)) {
+      totals.set(key, (totals.get(key) ?? 0) + row.totalCents);
+    }
+  }
+
+  return months.map((m) => ({ label: m.label, value: (totals.get(m.key) ?? 0) / 100 }));
 }
 
 export function slugify(input: string) {

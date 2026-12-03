@@ -13,15 +13,76 @@ import { ChevronDownIcon, MenuIcon, XCircleIcon } from "~/components/icons";
 
 type SessionUser = { name: string } | null;
 
-const REGIONS = [
-  "Everest Region Trek",
-  "Annapurna Region Trek",
-  "Manaslu Region Trek",
-  "Mustang Region Trek",
-  "Langtang Region Trek",
-] as const;
+type MenuItem = { name: string; image: string };
 
-const DESTINATIONS = ["Kathmandu", "Pokhara", "Chitwan", "Lumbini"] as const;
+const REGIONS: MenuItem[] = [
+  {
+    name: "Everest Region Trek",
+    image: "https://images.unsplash.com/photo-1693717671076-374d59bc2ff2?w=400&q=80&auto=format&fit=crop",
+  },
+  {
+    name: "Annapurna Region Trek",
+    image: "https://images.unsplash.com/photo-1516939884455-1445c8652f83?w=400&q=80&auto=format&fit=crop",
+  },
+  {
+    name: "Manaslu Region Trek",
+    image: "https://images.unsplash.com/photo-1610912335893-b996d1743610?w=400&q=80&auto=format&fit=crop",
+  },
+  {
+    name: "Mustang Region Trek",
+    image: "https://images.unsplash.com/photo-1513614835783-51537729c8ba?w=400&q=80&auto=format&fit=crop",
+  },
+  {
+    name: "Langtang Region Trek",
+    image: "https://images.unsplash.com/photo-1657857051629-dac459639676?w=400&q=80&auto=format&fit=crop",
+  },
+];
+
+const DESTINATIONS: MenuItem[] = [
+  {
+    name: "Kathmandu",
+    image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=400&q=80&auto=format&fit=crop",
+  },
+  {
+    name: "Pokhara",
+    image: "https://images.unsplash.com/photo-1686650195382-14f66757a69c?w=400&q=80&auto=format&fit=crop",
+  },
+  {
+    name: "Chitwan",
+    image: "https://images.unsplash.com/photo-1700366776973-20bda63d5b1a?w=400&q=80&auto=format&fit=crop",
+  },
+  {
+    name: "Lumbini",
+    image: "https://images.unsplash.com/photo-1553243173-a022fcf96e44?w=400&q=80&auto=format&fit=crop",
+  },
+];
+
+function MenuItemGrid({ items, columns }: { items: MenuItem[]; columns: 2 | 3 }) {
+  return (
+    <div className={columns === 3 ? "grid w-[420px] grid-cols-3 gap-2 p-2" : "grid w-[300px] grid-cols-2 gap-2 p-2"}>
+      {items.map((item) => (
+        <DropdownMenuItem key={item.name} asChild className="rounded-lg p-1.5">
+          <Link
+            to={`/search?subcategory=${encodeURIComponent(item.name)}`}
+            className="flex flex-col gap-1.5"
+          >
+            <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-gray-100">
+              <img
+                src={item.image}
+                alt={item.name}
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
+            </div>
+            <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+              {item.name}
+            </span>
+          </Link>
+        </DropdownMenuItem>
+      ))}
+    </div>
+  );
+}
 
 function RegionsDropdown() {
   return (
@@ -32,12 +93,8 @@ function RegionsDropdown() {
           <ChevronDownIcon className="h-3.5 w-3.5" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        {REGIONS.map((r) => (
-          <DropdownMenuItem key={r} asChild>
-            <Link to={`/search?subcategory=${encodeURIComponent(r)}`}>{r}</Link>
-          </DropdownMenuItem>
-        ))}
+      <DropdownMenuContent align="start" className="w-auto">
+        <MenuItemGrid items={REGIONS} columns={3} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -52,14 +109,8 @@ function DestinationsDropdown() {
           <ChevronDownIcon className="h-3.5 w-3.5" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        {DESTINATIONS.map((d) => (
-          <DropdownMenuItem key={d} asChild>
-            <Link to={`/search?subcategory=${encodeURIComponent(d)}`}>
-              {d}
-            </Link>
-          </DropdownMenuItem>
-        ))}
+      <DropdownMenuContent align="start" className="w-auto">
+        <MenuItemGrid items={DESTINATIONS} columns={2} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -180,30 +231,50 @@ export function SiteHeader() {
               <p className="mt-2 mb-1 text-xs font-semibold uppercase text-gray-400">
                 Popular regions
               </p>
-              {REGIONS.map((r) => (
-                <Link
-                  key={r}
-                  to={`/search?subcategory=${encodeURIComponent(r)}`}
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-md px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800"
-                >
-                  {r}
-                </Link>
-              ))}
+              <div className="grid grid-cols-2 gap-2">
+                {REGIONS.map((r) => (
+                  <Link
+                    key={r.name}
+                    to={`/search?subcategory=${encodeURIComponent(r.name)}`}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex flex-col gap-1.5 rounded-md p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800"
+                  >
+                    <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-gray-100">
+                      <img
+                        src={r.image}
+                        alt={r.name}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="text-xs font-medium">{r.name}</span>
+                  </Link>
+                ))}
+              </div>
 
               <p className="mt-4 mb-1 text-xs font-semibold uppercase text-gray-400">
                 Popular destinations
               </p>
-              {DESTINATIONS.map((d) => (
-                <Link
-                  key={d}
-                  to={`/search?subcategory=${encodeURIComponent(d)}`}
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-md px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800"
-                >
-                  {d}
-                </Link>
-              ))}
+              <div className="grid grid-cols-2 gap-2">
+                {DESTINATIONS.map((d) => (
+                  <Link
+                    key={d.name}
+                    to={`/search?subcategory=${encodeURIComponent(d.name)}`}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex flex-col gap-1.5 rounded-md p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800"
+                  >
+                    <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-gray-100">
+                      <img
+                        src={d.image}
+                        alt={d.name}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="text-xs font-medium">{d.name}</span>
+                  </Link>
+                ))}
+              </div>
 
               <Link
                 to="/about"

@@ -1,4 +1,4 @@
-import { Form, data } from "react-router";
+import { Form, Link, data } from "react-router";
 import type { Route } from "./+types/admin.packages";
 import { listAllPackagesForModeration, adminSetPackageStatus } from "~/lib/admin.server";
 import { formatPrice } from "~/components/package-card";
@@ -41,6 +41,8 @@ export default function AdminPackages({ loaderData }: Route.ComponentProps) {
   const { packages } = loaderData;
 
   return (
+    <div className="rounded-2xl border bg-white p-5 dark:bg-gray-900">
+    <h1 className="mb-4 text-lg font-semibold">Packages</h1>
     <Table>
       <TableHeader>
         <TableRow>
@@ -66,6 +68,9 @@ export default function AdminPackages({ loaderData }: Route.ComponentProps) {
             </TableCell>
             <TableCell className="text-right">
               <div className="flex justify-end gap-1">
+                <Button asChild size="sm" variant="ghost">
+                  <Link to={`/admin/packages/${p.id}/edit`}>Edit</Link>
+                </Button>
                 {p.status !== "archived" ? (
                   <Form method="post">
                     <input type="hidden" name="packageId" value={p.id} />
@@ -90,5 +95,6 @@ export default function AdminPackages({ loaderData }: Route.ComponentProps) {
         ))}
       </TableBody>
     </Table>
+    </div>
   );
 }

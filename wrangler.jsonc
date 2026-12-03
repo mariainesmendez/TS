@@ -9,7 +9,7 @@
 	"main": "./workers/app.ts",
 	"vars": {
 		"VALUE_FROM_CLOUDFLARE": "Hello from Cloudflare",
-		"BASE_URL": "https://tripshor.tripshor.workers.dev"
+		"BASE_URL": "https://tripshor.com"
 	},
 	"observability": {
 		"enabled": true

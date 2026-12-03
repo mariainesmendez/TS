@@ -197,6 +197,53 @@ export function ArrowUpIcon(props: IconProps) {
   );
 }
 
+export function MountainFlagIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M3 20h18L12 4 3 20Z" />
+      <path d="M12 4v6" />
+      <path d="M12 4 16 6 12 8" />
+    </>,
+    props,
+  );
+}
+
+export function MapIcon(props: IconProps) {
+  return base(
+    <>
+      <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+      <path d="M9 3v15" />
+      <path d="M15 6v15" />
+    </>,
+    props,
+  );
+}
+
+export function FootprintsIcon(props: IconProps) {
+  return base(
+    <>
+      <circle cx="12" cy="4.5" r="2" />
+      <path d="M12 6.5v5" />
+      <path d="m12 11.5-4.5 8.5" />
+      <path d="m12 11.5 4.5 8.5" />
+      <path d="m12 8.5-5 2" />
+      <path d="m12 8.5 5 2" />
+    </>,
+    props,
+  );
+}
+
+export function CarIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L19 11l-2-3.4a1 1 0 0 0-.86-.5H6.76a2 2 0 0 0-1.79 1.11L4 10.5 2.26 11.9a1 1 0 0 0-.26.68V16h2" />
+      <circle cx="6.5" cy="16.5" r="2.5" />
+      <circle cx="16.5" cy="16.5" r="2.5" />
+    </>,
+    props,
+  );
+}
+
 export function HeadsetIcon(props: IconProps) {
   return base(
     <>

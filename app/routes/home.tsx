@@ -1,15 +1,18 @@
 import { Link, Form } from "react-router";
 import type { Route } from "./+types/home";
 import { listPackages } from "~/lib/packages.server";
-import { DESTINATION_HIGHLIGHTS } from "~/lib/constants";
+import { DESTINATION_HIGHLIGHTS, CATEGORIES } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {
   CompassIcon,
   MountainIcon,
-  BusIcon,
-  HomeIcon,
+  MountainFlagIcon,
+  MapIcon,
+  FootprintsIcon,
+  CarIcon,
+  UsersIcon,
   ShieldCheckIcon,
   BadgePercentIcon,
   HeadsetIcon,
@@ -18,11 +21,11 @@ import {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Tripshor — Tours, activities & experiences in Nepal" },
+    { title: "Tripshor — Trekking, climbing & expeditions in the Himalaya" },
     {
       name: "description",
       content:
-        "Book tours, activities, and experiences from trusted local operators on Tripshor.",
+        "Book trekking, peak climbing, expeditions, tours, and guide & porter hiring with trusted local operators across Nepal, Tibet, Bhutan, and India.",
     },
   ];
 }
@@ -32,36 +35,32 @@ export async function loader() {
   return { featured };
 }
 
-const QUICK_CATEGORIES = [
-  {
-    value: "tour",
-    label: "Tours & experiences",
-    icon: CompassIcon,
-    bg: "bg-orange-100 dark:bg-orange-900/30",
-    fg: "text-orange-600 dark:text-orange-400",
-  },
-  {
-    value: "activity",
-    label: "Activities",
-    icon: MountainIcon,
-    bg: "bg-purple-100 dark:bg-purple-900/30",
-    fg: "text-purple-600 dark:text-purple-400",
-  },
-  {
-    value: "transport",
-    label: "Transport",
-    icon: BusIcon,
-    bg: "bg-blue-100 dark:bg-blue-900/30",
-    fg: "text-blue-600 dark:text-blue-400",
-  },
-  {
-    value: "stay",
-    label: "Stays",
-    icon: HomeIcon,
-    bg: "bg-amber-100 dark:bg-amber-900/30",
-    fg: "text-amber-600 dark:text-amber-400",
-  },
-] as const;
+const CATEGORY_ICONS = {
+  Mountain: MountainIcon,
+  MountainFlag: MountainFlagIcon,
+  Compass: CompassIcon,
+  Map: MapIcon,
+  Footprints: FootprintsIcon,
+  Car: CarIcon,
+  Users: UsersIcon,
+} as const;
+
+const CATEGORY_STYLES: Record<string, { bg: string; fg: string }> = {
+  trekking: { bg: "bg-orange-100 dark:bg-orange-900/30", fg: "text-orange-600 dark:text-orange-400" },
+  peak_climbing: { bg: "bg-red-100 dark:bg-red-900/30", fg: "text-red-600 dark:text-red-400" },
+  expedition: { bg: "bg-purple-100 dark:bg-purple-900/30", fg: "text-purple-600 dark:text-purple-400" },
+  tours: { bg: "bg-blue-100 dark:bg-blue-900/30", fg: "text-blue-600 dark:text-blue-400" },
+  hiking: { bg: "bg-green-100 dark:bg-green-900/30", fg: "text-green-600 dark:text-green-400" },
+  vehicles: { bg: "bg-amber-100 dark:bg-amber-900/30", fg: "text-amber-600 dark:text-amber-400" },
+  guide_porter: { bg: "bg-cyan-100 dark:bg-cyan-900/30", fg: "text-cyan-600 dark:text-cyan-400" },
+};
+
+const QUICK_CATEGORIES = CATEGORIES.map((c) => ({
+  value: c.value,
+  label: c.label,
+  icon: CATEGORY_ICONS[c.icon],
+  ...CATEGORY_STYLES[c.value],
+}));
 
 function AllCategoriesIcon({ className }: { className?: string }) {
   return (
@@ -75,13 +74,14 @@ function AllCategoriesIcon({ className }: { className?: string }) {
 }
 
 const EXPLORE_LINKS = [
-  { label: "Things to do in Kathmandu", href: "/search?destination=Kathmandu" },
-  { label: "Things to do in Pokhara", href: "/search?destination=Pokhara" },
-  { label: "Things to do in Chitwan", href: "/search?destination=Chitwan" },
-  { label: "Tours & experiences in Nepal", href: "/search?category=tour" },
-  { label: "Activities in Nepal", href: "/search?category=activity" },
-  { label: "Transport in Nepal", href: "/search?category=transport" },
-  { label: "Stays in Nepal", href: "/search?category=stay" },
+  { label: "Things to do in Nepal", href: "/search?destination=Nepal" },
+  { label: "Things to do in Tibet", href: "/search?destination=Tibet" },
+  { label: "Things to do in Bhutan", href: "/search?destination=Bhutan" },
+  { label: "Things to do in India", href: "/search?destination=India" },
+  { label: "Trekking in the Himalaya", href: "/search?category=trekking" },
+  { label: "Peak climbing", href: "/search?category=peak_climbing" },
+  { label: "Expeditions", href: "/search?category=expedition" },
+  { label: "Guide & porter hiring", href: "/search?category=guide_porter" },
 ] as const;
 
 const WHY_TRIPSHOR = [
@@ -128,10 +128,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
         <div className="relative px-4 py-20 text-center text-white sm:py-28">
           <h1 className="text-3xl font-bold tracking-tight drop-shadow sm:text-5xl">
-            Tours, activities & experiences in Nepal
+            Trekking, climbing & expeditions in the Himalaya
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-white/90 drop-shadow">
-            Book your next adventure with trusted local operators.
+            Book your next adventure with trusted local guides and operators.
           </p>
 
           <Form
@@ -151,7 +151,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <nav className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 py-6 sm:grid-cols-5">
+      <nav className="mx-auto grid max-w-6xl grid-cols-4 gap-3 px-4 py-6 md:grid-cols-8">
         {QUICK_CATEGORIES.map((c) => (
           <Link
             key={c.value}

@@ -118,6 +118,11 @@ export default function NewPackage({ actionData }: Route.ComponentProps) {
                 </select>
               </div>
             </div>
+            <p className="text-xs text-gray-500">
+              Vehicles: e.g. jeep, van, car, or flight booking. Guide &amp;
+              Porter Hiring: e.g. trekking guide, porter, or a guide + porter
+              package.
+            </p>
 
             <div className="grid grid-cols-2 gap-4">
               <div>

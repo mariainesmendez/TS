@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "~/components/ui/sheet";
 import { authClient } from "~/lib/auth-client";
 import { ChevronDownIcon, MenuIcon, XCircleIcon } from "~/components/icons";
@@ -57,62 +51,36 @@ const DESTINATIONS: MenuItem[] = [
   },
 ];
 
-function MenuItemGrid({ items, columns }: { items: MenuItem[]; columns: 2 | 3 }) {
+function MegaMenuPanel({ heading, items }: { heading: string; items: MenuItem[] }) {
   return (
-    <div className={columns === 3 ? "grid w-[420px] grid-cols-3 gap-2 p-2" : "grid w-[300px] grid-cols-2 gap-2 p-2"}>
-      {items.map((item) => (
-        <DropdownMenuItem key={item.name} asChild className="rounded-lg p-1.5">
-          <Link
-            to={`/search?subcategory=${encodeURIComponent(item.name)}`}
-            className="flex flex-col gap-1.5"
-          >
-            <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-gray-100">
-              <img
-                src={item.image}
-                alt={item.name}
-                className="h-full w-full object-cover"
-                loading="lazy"
-              />
-            </div>
-            <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-              {item.name}
-            </span>
-          </Link>
-        </DropdownMenuItem>
-      ))}
+    <div className="absolute inset-x-0 top-full border-t bg-white shadow-lg dark:border-gray-800 dark:bg-gray-950">
+      <div className="mx-auto max-w-6xl px-4 py-6">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-gray-400">
+          {heading}
+        </p>
+        <div className="grid grid-cols-5 gap-4">
+          {items.map((item) => (
+            <Link
+              key={item.name}
+              to={`/search?subcategory=${encodeURIComponent(item.name)}`}
+              className="group flex flex-col gap-2"
+            >
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-gray-100">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                  loading="lazy"
+                />
+              </div>
+              <span className="text-sm font-medium text-gray-700 group-hover:text-orange-600 dark:text-gray-300">
+                {item.name}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
     </div>
-  );
-}
-
-function RegionsDropdown() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-orange-600 dark:text-gray-300">
-          Popular regions
-          <ChevronDownIcon className="h-3.5 w-3.5" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-auto">
-        <MenuItemGrid items={REGIONS} columns={3} />
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-function DestinationsDropdown() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-orange-600 dark:text-gray-300">
-          Popular destinations
-          <ChevronDownIcon className="h-3.5 w-3.5" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-auto">
-        <MenuItemGrid items={DESTINATIONS} columns={2} />
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }
 
@@ -152,7 +120,7 @@ function AuthActions({
       <Button asChild variant="ghost" size="sm">
         <Link to="/login">Sign in</Link>
       </Button>
-      <Button asChild size="sm" className="bg-orange-600 hover:bg-orange-700">
+      <Button asChild size="sm">
         <Link to="/signup">Sign up</Link>
       </Button>
     </>
@@ -163,6 +131,7 @@ export function SiteHeader() {
   const [user, setUser] = useState<SessionUser>(null);
   const [loaded, setLoaded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<"regions" | "destinations" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -181,17 +150,39 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-white/90 backdrop-blur dark:bg-gray-950/90">
+    <header
+      className="sticky top-0 z-40 border-b bg-white/90 backdrop-blur dark:bg-gray-950/90"
+      onMouseLeave={() => setActiveMenu(null)}
+    >
       <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
         <Link to="/" className="text-xl font-bold tracking-tight text-orange-600">
           Tripshor
         </Link>
 
         <nav className="hidden flex-1 items-center gap-6 md:flex">
-          <RegionsDropdown />
-          <DestinationsDropdown />
+          <button
+            onMouseEnter={() => setActiveMenu("regions")}
+            aria-expanded={activeMenu === "regions"}
+            className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-orange-600 dark:text-gray-300"
+          >
+            Popular regions
+            <ChevronDownIcon
+              className={`h-3.5 w-3.5 transition-transform ${activeMenu === "regions" ? "rotate-180" : ""}`}
+            />
+          </button>
+          <button
+            onMouseEnter={() => setActiveMenu("destinations")}
+            aria-expanded={activeMenu === "destinations"}
+            className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-orange-600 dark:text-gray-300"
+          >
+            Popular destinations
+            <ChevronDownIcon
+              className={`h-3.5 w-3.5 transition-transform ${activeMenu === "destinations" ? "rotate-180" : ""}`}
+            />
+          </button>
           <Link
             to="/about"
+            onMouseEnter={() => setActiveMenu(null)}
             className="text-sm font-medium text-gray-700 hover:text-orange-600 dark:text-gray-300"
           >
             About
@@ -291,6 +282,13 @@ export function SiteHeader() {
           </SheetContent>
         </Sheet>
       </div>
+
+      {activeMenu === "regions" ? (
+        <MegaMenuPanel heading="Popular regions" items={REGIONS} />
+      ) : null}
+      {activeMenu === "destinations" ? (
+        <MegaMenuPanel heading="Popular destinations" items={DESTINATIONS} />
+      ) : null}
     </header>
   );
 }

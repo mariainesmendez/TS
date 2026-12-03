@@ -33,14 +33,9 @@ export const SUBCATEGORIES: Record<string, readonly string[]> = {
 
 export const TRANSPORT_TABS = [
   { value: "heli_tour", label: "Heli Tour", category: "heli_tour", subcategory: undefined },
-  { value: "buses", label: "Buses", category: "vehicles", subcategory: "Buses" },
-  { value: "car_rental", label: "Car Rental", category: "vehicles", subcategory: "Car Rental" },
-  {
-    value: "airport_transfers",
-    label: "Airport Transfers",
-    category: "vehicles",
-    subcategory: "Airport Transfers",
-  },
+  { value: "transfers", label: "Transfers", tripType: "transfer" },
+  { value: "day_tours", label: "Day Tours", tripType: "day_tour" },
+  { value: "tour_packages", label: "Tour Packages", tripType: "tour_package" },
 ] as const;
 
 export const REGION_HIGHLIGHTS = [

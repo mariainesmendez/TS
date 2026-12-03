@@ -1,0 +1,196 @@
+import { Form, Link, data } from "react-router";
+import type { Route } from "./+types/hotels.$slug";
+import { getPublishedHotelBySlug, createHotelInquiry } from "~/lib/hotels.server";
+import { r2PublicUrl } from "~/lib/images.server";
+import { getSession } from "~/lib/session.server";
+import { Card, CardContent } from "~/components/ui/card";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Label } from "~/components/ui/label";
+
+export function meta({ loaderData }: Route.MetaArgs) {
+  return [{ title: loaderData ? `${loaderData.hotel.name} — Tripshor Hotels` : "Tripshor" }];
+}
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const hotel = await getPublishedHotelBySlug(params.slug);
+  if (!hotel) throw new Response("Not found", { status: 404 });
+  const session = await getSession(request);
+  return {
+    hotel: { ...hotel, coverImageUrl: r2PublicUrl(hotel.coverImageKey) },
+    user: session?.user ?? null,
+  };
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  const hotel = await getPublishedHotelBySlug(params.slug);
+  if (!hotel) throw new Response("Not found", { status: 404 });
+
+  const form = await request.formData();
+  const customerName = String(form.get("customerName") ?? "").trim();
+  const customerEmail = String(form.get("customerEmail") ?? "").trim();
+  const customerPhone = String(form.get("customerPhone") ?? "").trim();
+  const checkIn = String(form.get("checkIn") ?? "").trim();
+  const checkOut = String(form.get("checkOut") ?? "").trim();
+  const guests = Number(form.get("guests") ?? "") || undefined;
+  const message = String(form.get("message") ?? "").trim();
+
+  if (!customerName || !customerEmail) {
+    return data({ error: "Name and email are required." }, { status: 400 });
+  }
+
+  await createHotelInquiry({
+    hotelId: hotel.id,
+    customerName,
+    customerEmail,
+    customerPhone: customerPhone || undefined,
+    checkIn: checkIn || undefined,
+    checkOut: checkOut || undefined,
+    guests,
+    message: message || undefined,
+  });
+
+  return data({ success: true });
+}
+
+export default function HotelDetail({ loaderData, actionData }: Route.ComponentProps) {
+  const { hotel, user } = loaderData;
+  const result = actionData as { error?: string; success?: boolean } | undefined;
+  const amenities = (hotel.amenities ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <nav className="mb-4 flex items-center gap-1.5 text-xs text-gray-500">
+        <Link to="/hotels" className="hover:underline">
+          Hotels
+        </Link>
+        <span>/</span>
+        <span className="text-gray-700 dark:text-gray-300">{hotel.name}</span>
+      </nav>
+
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <div>
+            {hotel.coverImageUrl ? (
+              <img
+                src={hotel.coverImageUrl}
+                alt={hotel.name}
+                className="aspect-[16/9] w-full rounded-xl object-cover"
+              />
+            ) : null}
+            <div className="mt-4 flex items-start justify-between gap-4">
+              <div>
+                <h1 className="text-2xl font-bold">{hotel.name}</h1>
+                <p className="text-sm text-gray-500">
+                  {hotel.destination}
+                  {hotel.address ? ` · ${hotel.address}` : ""}
+                </p>
+              </div>
+              {hotel.starRating ? <Badge variant="secondary">{"★".repeat(hotel.starRating)}</Badge> : null}
+            </div>
+          </div>
+
+          {hotel.description ? (
+            <div>
+              <h2 className="mb-2 text-lg font-semibold">About</h2>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                {hotel.description}
+              </p>
+            </div>
+          ) : null}
+
+          {amenities.length > 0 ? (
+            <div>
+              <h2 className="mb-2 text-lg font-semibold">Amenities</h2>
+              <div className="flex flex-wrap gap-2">
+                {amenities.map((a) => (
+                  <Badge key={a} variant="outline">
+                    {a}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <div>
+          <Card className="lg:sticky lg:top-24">
+            <CardContent className="space-y-4">
+              <p className="text-2xl font-bold text-orange-600">
+                ${(hotel.pricePerNightCents / 100).toLocaleString()}
+                <span className="text-sm font-normal text-gray-500"> / night</span>
+              </p>
+
+              {result?.success ? (
+                <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-900/20 dark:text-green-400">
+                  Request sent — we'll confirm availability by email soon.
+                </p>
+              ) : (
+                <Form method="post" className="space-y-3">
+                  {result?.error ? <p className="text-sm text-red-600">{result.error}</p> : null}
+                  <div>
+                    <Label htmlFor="customerName">Full name</Label>
+                    <input
+                      id="customerName"
+                      name="customerName"
+                      defaultValue={user?.name ?? ""}
+                      required
+                      className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="customerEmail">Email</Label>
+                    <input
+                      id="customerEmail"
+                      name="customerEmail"
+                      type="email"
+                      defaultValue={user?.email ?? ""}
+                      required
+                      className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="checkIn">Check-in</Label>
+                      <input
+                        id="checkIn"
+                        name="checkIn"
+                        type="date"
+                        className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="checkOut">Check-out</Label>
+                      <input
+                        id="checkOut"
+                        name="checkOut"
+                        type="date"
+                        className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="guests">Guests</Label>
+                    <input
+                      id="guests"
+                      name="guests"
+                      type="number"
+                      min={1}
+                      className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <Button type="submit" className="w-full">
+                    Request booking
+                  </Button>
+                  <p className="text-center text-xs text-gray-400">
+                    Payment is not collected yet — this creates a pending booking request for the demo.
+                  </p>
+                </Form>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

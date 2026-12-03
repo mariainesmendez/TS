@@ -1,0 +1,113 @@
+import { Link } from "react-router";
+import type { Route } from "./+types/hotels";
+import { listPublishedHotels } from "~/lib/hotels.server";
+import { r2PublicUrl } from "~/lib/images.server";
+import { cn } from "~/lib/utils";
+
+const FAMOUS_DESTINATIONS = ["Kathmandu", "Pokhara", "Chitwan", "Lumbini", "Nagarkot"] as const;
+
+export function meta() {
+  return [
+    { title: "Hotels in Nepal — Tripshor" },
+    { name: "description", content: "Find and book hotels in Kathmandu, Pokhara, Chitwan, Lumbini, and more." },
+  ];
+}
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const url = new URL(request.url);
+  const destination = url.searchParams.get("destination") ?? undefined;
+  const hotels = await listPublishedHotels(destination);
+  return {
+    hotels: hotels.map((h) => ({ ...h, coverImageUrl: r2PublicUrl(h.coverImageKey) })),
+    destination: destination ?? null,
+  };
+}
+
+export default function Hotels({ loaderData }: Route.ComponentProps) {
+  const { hotels, destination } = loaderData;
+
+  return (
+    <div>
+      <section className="relative overflow-hidden border-b">
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=2000&q=80&auto=format&fit=crop"
+            alt="Hotel room with a mountain view"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60" />
+        </div>
+
+        <div className="relative px-4 py-16 text-center text-white sm:py-20">
+          <h1 className="text-3xl font-bold tracking-tight drop-shadow sm:text-4xl">
+            Hotels in Nepal
+          </h1>
+          <p className="mx-auto mt-2 max-w-xl text-white/90 drop-shadow">
+            Find a place to stay before or after your trek, tour, or adventure.
+          </p>
+
+          <div className="mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-2 rounded-xl bg-white p-2 shadow-lg">
+            <Link
+              to="/hotels"
+              className={cn(
+                "flex-1 rounded-lg px-3 py-2.5 text-center text-sm font-medium transition-colors",
+                !destination ? "bg-orange-600 text-white" : "text-gray-700 hover:bg-gray-100",
+              )}
+            >
+              All
+            </Link>
+            {FAMOUS_DESTINATIONS.map((d) => (
+              <Link
+                key={d}
+                to={`/hotels?destination=${encodeURIComponent(d)}`}
+                className={cn(
+                  "flex-1 rounded-lg px-3 py-2.5 text-center text-sm font-medium transition-colors",
+                  destination === d ? "bg-orange-600 text-white" : "text-gray-700 hover:bg-gray-100",
+                )}
+              >
+                {d}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 py-8">
+        <p className="mb-4 text-sm text-gray-500">
+          {hotels.length} hotel{hotels.length === 1 ? "" : "s"} found
+        </p>
+
+        {hotels.length === 0 ? (
+          <p className="text-gray-500">No hotels published yet{destination ? ` in ${destination}` : ""}.</p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {hotels.map((h) => (
+              <Link
+                key={h.id}
+                to={`/hotels/${h.slug}`}
+                className="overflow-hidden rounded-xl border bg-white dark:bg-gray-900"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-gray-100 dark:bg-gray-800">
+                  {h.coverImageUrl ? (
+                    <img src={h.coverImageUrl} alt={h.name} className="h-full w-full object-cover" />
+                  ) : null}
+                </div>
+                <div className="p-4">
+                  <p className="font-semibold">{h.name}</p>
+                  <p className="text-xs text-gray-500">
+                    {h.destination}
+                    {h.starRating ? ` · ${"★".repeat(h.starRating)}` : ""}
+                  </p>
+                  <p className="mt-2 text-sm font-bold text-orange-600">
+                    ${(h.pricePerNightCents / 100).toLocaleString()}
+                    <span className="text-xs font-normal text-gray-500"> / night</span>
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

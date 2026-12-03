@@ -18,6 +18,9 @@ import {
   ShieldCheckIcon,
   CalendarCheckIcon,
   HeadsetIcon,
+  CheckIcon,
+  XCircleIcon,
+  TicketIcon,
 } from "~/components/icons";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -128,8 +131,9 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 const TRUST_POINTS = [
+  { icon: CalendarCheckIcon, text: "Free cancellation" },
+  { icon: TicketIcon, text: "Reserve now & pay later" },
   { icon: ShieldCheckIcon, text: "Verified local operator" },
-  { icon: CalendarCheckIcon, text: "Free cancellation available" },
   { icon: HeadsetIcon, text: "7-day local support" },
 ];
 
@@ -174,9 +178,16 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
     return false;
   });
 
+  const heroImage = gallery[0]?.objectKey ?? pkg.coverImageKey;
+  const sideThumbs = (pkg.coverImageKey ? gallery : gallery.slice(1)).slice(0, 4);
+  const extraPhotoCount = Math.max(
+    0,
+    (pkg.coverImageKey ? gallery.length : gallery.length - 1) - 4,
+  );
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <nav className="mb-3 flex items-center gap-1.5 text-xs text-gray-500">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+      <nav className="mb-3 flex items-center gap-1.5 text-sm text-gray-500">
         <Link to="/" className="hover:underline">
           Home
         </Link>
@@ -193,18 +204,23 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
         </span>
       </nav>
 
-      <h1 className="text-2xl font-bold leading-tight sm:text-3xl">
+      <h1 className="text-[28px] font-bold leading-tight text-gray-900 sm:text-[34px] dark:text-gray-50">
         {pkg.title}
       </h1>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-gray-600 dark:text-gray-400">
         {hasRating ? (
-          <span className="flex items-center gap-1 font-medium text-gray-900 dark:text-gray-100">
-            <StarIcon className="h-4 w-4 fill-orange-500 text-orange-500" />
-            {(pkg.ratingAvg / 100).toFixed(1)}
-            <span className="font-normal text-gray-500">
-              ({pkg.ratingCount} reviews)
+          <span className="flex items-center gap-2">
+            <span
+              className="flex items-center gap-1 rounded-md px-2 py-1 text-sm font-semibold text-white"
+              style={{ backgroundColor: "#1A2B49" }}
+            >
+              <StarIcon className="h-3.5 w-3.5 fill-white text-white" />
+              {(pkg.ratingAvg / 100).toFixed(1)}
             </span>
+            <a href="#reviews" className="font-medium text-gray-700 underline hover:text-gray-900 dark:text-gray-300">
+              {pkg.ratingCount} reviews
+            </a>
           </span>
         ) : null}
         <span className="flex items-center gap-1">
@@ -220,59 +236,73 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
         {vendor ? <span>Operated by {vendor.businessName}</span> : null}
       </div>
 
-      {pkg.coverImageKey ? (
-        <img
-          src={pkg.coverImageKey}
-          alt={pkg.title}
-          className="mt-4 aspect-[16/9] w-full rounded-xl object-cover sm:aspect-[21/9]"
-        />
-      ) : null}
-
-      {gallery.length > 0 ? (
-        <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
-          {gallery.map((img) => (
-            <img
-              key={img.id}
-              src={img.objectKey}
-              alt={img.alt ?? pkg.title}
-              className="aspect-square w-full rounded-md object-cover"
-            />
+      {heroImage ? (
+        <div className="mt-4 grid grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl sm:h-[420px]">
+          <img
+            src={heroImage}
+            alt={pkg.title}
+            className="col-span-4 row-span-2 aspect-[16/10] w-full object-cover sm:col-span-2 sm:aspect-auto sm:h-full"
+          />
+          {sideThumbs.map((img, i) => (
+            <div key={img.id} className="relative col-span-2 hidden sm:block">
+              <img
+                src={img.objectKey}
+                alt={img.alt ?? pkg.title}
+                className="h-full w-full object-cover"
+              />
+              {i === sideThumbs.length - 1 && extraPhotoCount > 0 ? (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white">
+                  +{extraPhotoCount} photos
+                </div>
+              ) : null}
+            </div>
           ))}
         </div>
       ) : null}
 
-      <div className="mt-6 flex gap-5 overflow-x-auto border-b text-sm">
+      <div className="mt-5 flex flex-wrap gap-2.5">
+        {TRUST_POINTS.map((t) => (
+          <span
+            key={t.text}
+            className="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300"
+          >
+            <t.icon className="h-4 w-4 flex-shrink-0 text-orange-600" />
+            {t.text}
+          </span>
+        ))}
+      </div>
+
+      <div className="sticky top-16 z-10 mt-6 flex gap-6 overflow-x-auto border-b bg-white/95 backdrop-blur dark:bg-gray-950/95">
         {visibleSections.map((s) => (
           <a
             key={s.id}
             href={`#${s.id}`}
-            className="whitespace-nowrap border-b-2 border-transparent py-2.5 font-medium text-gray-500 hover:text-orange-600 hover:border-orange-300"
+            className="whitespace-nowrap border-b-2 border-transparent py-3 text-sm font-semibold text-gray-500 hover:border-gray-900 hover:text-gray-900 dark:hover:border-gray-100 dark:hover:text-gray-100"
           >
             {s.label}
           </a>
         ))}
       </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-3">
+      <div className="mt-8 grid gap-10 lg:grid-cols-3">
         <div className="space-y-10 lg:col-span-2">
-          <div id="overview" className="space-y-4 scroll-mt-20">
+          <div id="overview" className="space-y-5 scroll-mt-32">
             {pkg.summary ? (
               <p className="text-base leading-relaxed text-gray-800 dark:text-gray-200">
                 {pkg.summary}
               </p>
             ) : null}
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {TRUST_POINTS.map((t) => (
-                <div
-                  key={t.text}
-                  className="flex items-center gap-2 rounded-lg border bg-gray-50 px-3 py-2.5 text-sm dark:bg-gray-900/40"
-                >
-                  <t.icon className="h-4 w-4 flex-shrink-0 text-orange-600" />
-                  <span>{t.text}</span>
-                </div>
-              ))}
-            </div>
+            {highlights.length > 0 ? (
+              <ul id="highlights" className="scroll-mt-32 space-y-2.5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                {highlights.map((h, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <CheckIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-600" />
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
 
             {pkg.description ? (
               <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700 dark:text-gray-300">
@@ -283,32 +313,27 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
             {overviewFacts.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {overviewFacts.map((f, i) => (
-                  <div key={i} className="rounded-lg border px-3 py-2">
+                  <div key={i} className="rounded-xl bg-gray-50 px-3 py-2.5 dark:bg-gray-900/40">
                     <p className="text-xs text-gray-500">{f.label}</p>
-                    <p className="text-sm font-medium">{f.value}</p>
+                    <p className="text-sm font-semibold">{f.value}</p>
                   </div>
                 ))}
               </div>
             ) : null}
           </div>
 
-          {highlights.length > 0 ? (
-            <div id="highlights" className="space-y-2 border-t pt-6 scroll-mt-20">
-              <h2 className="text-lg font-semibold">Highlights</h2>
-              <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
-                {highlights.map((h, i) => (
-                  <li key={i}>{h}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
           {itinerary.length > 0 ? (
-            <div id="itinerary" className="space-y-2 border-t pt-6 scroll-mt-20">
-              <h2 className="text-lg font-semibold">Detailed Itinerary</h2>
-              <ol className="space-y-2 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+            <div id="itinerary" className="border-t pt-8 scroll-mt-32">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">Detailed Itinerary</h2>
+              <ol className="mt-5 space-y-6 border-l-2 pl-6 dark:border-gray-800">
                 {itinerary.map((d, i) => (
-                  <li key={i} className="rounded-md border bg-gray-50 px-3 py-2 dark:bg-gray-900/40">
+                  <li key={i} className="relative text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                    <span
+                      className="absolute -left-[29px] flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                      style={{ backgroundColor: "#1A2B49" }}
+                    >
+                      {i + 1}
+                    </span>
                     {d}
                   </li>
                 ))}
@@ -316,68 +341,105 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
             </div>
           ) : null}
 
-          {costIncludes.length > 0 ? (
-            <div id="cost-includes" className="space-y-2 border-t pt-6 scroll-mt-20">
-              <h2 className="text-lg font-semibold">Cost Includes</h2>
-              <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
-                {costIncludes.map((c, i) => (
-                  <li key={i}>{c}</li>
-                ))}
-              </ul>
+          {costIncludes.length > 0 || costExcludes.length > 0 ? (
+            <div className="grid gap-8 border-t pt-8 sm:grid-cols-2">
+              {costIncludes.length > 0 ? (
+                <div id="cost-includes" className="space-y-3 scroll-mt-32">
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">
+                    What&apos;s included
+                  </h2>
+                  <ul className="space-y-2.5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                    {costIncludes.map((c, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <CheckIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-600" />
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {costExcludes.length > 0 ? (
+                <div id="cost-excludes" className="space-y-3 scroll-mt-32">
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">
+                    What&apos;s not included
+                  </h2>
+                  <ul className="space-y-2.5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                    {costExcludes.map((c, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <XCircleIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-500" />
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           ) : null}
 
-          {costExcludes.length > 0 ? (
-            <div id="cost-excludes" className="space-y-2 border-t pt-6 scroll-mt-20">
-              <h2 className="text-lg font-semibold">Cost Excludes</h2>
-              <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
-                {costExcludes.map((c, i) => (
-                  <li key={i}>{c}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {faqs.length > 0 ? (
-            <div id="faqs" className="space-y-2 border-t pt-6 scroll-mt-20">
-              <h2 className="text-lg font-semibold">Frequently Asked Questions</h2>
-              <div className="space-y-3">
-                {faqs.map((f, i) => (
-                  <div key={i} className="rounded-md border px-3 py-2.5">
-                    <p className="text-sm font-medium">{f.question}</p>
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{f.answer}</p>
+          {extraServices.length > 0 ? (
+            <div id="extra-services" className="space-y-3 border-t pt-8 scroll-mt-32">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">Extra Services</h2>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {extraServices.map((s, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between rounded-xl border px-3.5 py-3 text-sm"
+                  >
+                    <span>{s.name}</span>
+                    {s.price ? (
+                      <span className="font-semibold text-gray-700 dark:text-gray-300">
+                        +${s.price}
+                        {s.suffix ? `/${s.suffix}` : ""}
+                      </span>
+                    ) : null}
                   </div>
                 ))}
               </div>
             </div>
           ) : null}
 
-          {extraServices.length > 0 ? (
-            <div id="extra-services" className="space-y-2 border-t pt-6 scroll-mt-20">
-              <h2 className="text-lg font-semibold">Extra Services</h2>
-              <ul className="space-y-1.5 text-sm">
-                {extraServices.map((s, i) => (
-                  <li
-                    key={i}
-                    className="flex items-center justify-between rounded-md border px-3 py-2"
-                  >
-                    <span>{s.name}</span>
-                    {s.price ? (
-                      <span className="font-medium text-gray-700 dark:text-gray-300">
-                        +${s.price}
-                        {s.suffix ? `/${s.suffix}` : ""}
-                      </span>
-                    ) : null}
-                  </li>
+          {faqs.length > 0 ? (
+            <div id="faqs" className="space-y-3 border-t pt-8 scroll-mt-32">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">
+                Frequently Asked Questions
+              </h2>
+              <div className="divide-y rounded-xl border">
+                {faqs.map((f, i) => (
+                  <details key={i} className="group px-4 py-3 open:pb-3.5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      {f.question}
+                      <span className="text-gray-400 transition-transform group-open:rotate-45">+</span>
+                    </summary>
+                    <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                      {f.answer}
+                    </p>
+                  </details>
                 ))}
-              </ul>
+              </div>
             </div>
           ) : null}
 
-          <div id="reviews" className="space-y-4 border-t pt-6 scroll-mt-20">
-            <h2 className="text-lg font-semibold">
-              Reviews {reviews.length > 0 ? `(${reviews.length})` : ""}
-            </h2>
+          <div id="reviews" className="space-y-5 border-t pt-8 scroll-mt-32">
+            <div className="flex items-center gap-4">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">Reviews</h2>
+              {hasRating ? (
+                <span className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400">
+                  <span className="flex items-center gap-0.5 text-orange-500">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <StarIcon
+                        key={i}
+                        className={`h-4 w-4 ${i < Math.round(pkg.ratingAvg / 100) ? "fill-orange-500" : "fill-none text-gray-300"}`}
+                      />
+                    ))}
+                  </span>
+                  <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    {(pkg.ratingAvg / 100).toFixed(1)}
+                  </span>
+                  ({pkg.ratingCount} reviews)
+                </span>
+              ) : null}
+            </div>
 
             {reviews.length === 0 ? (
               <p className="text-sm text-gray-500">No reviews yet.</p>
@@ -417,7 +479,7 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                   Thanks for your review!
                 </p>
               ) : (
-                <Form method="post" className="space-y-3 rounded-lg border p-4">
+                <Form method="post" className="space-y-3 rounded-xl border p-4">
                   <input type="hidden" name="intent" value="review" />
                   {result?.error ? <p className="text-sm text-red-600">{result.error}</p> : null}
                   <Label>Your rating</Label>
@@ -451,12 +513,13 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
         </div>
 
         <div>
-          <Card className="lg:sticky lg:top-24">
+          <Card className="rounded-2xl shadow-lg lg:sticky lg:top-32">
             <CardContent className="space-y-4">
               <div>
                 <p className="text-xs text-gray-500">From</p>
-                <p className="text-2xl font-bold">
+                <p className="text-3xl font-bold">
                   {formatPrice(pkg.basePriceCents, pkg.currency)}
+                  <span className="text-sm font-normal text-gray-500"> / person</span>
                 </p>
               </div>
 
@@ -553,8 +616,19 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                 </div>
 
                 <Button type="submit" className="w-full" size="lg">
-                  Book now
+                  Check availability
                 </Button>
+
+                <ul className="space-y-1.5 text-xs text-gray-500">
+                  <li className="flex items-center gap-1.5">
+                    <CheckIcon className="h-3.5 w-3.5 flex-shrink-0 text-green-600" />
+                    Free cancellation available
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckIcon className="h-3.5 w-3.5 flex-shrink-0 text-green-600" />
+                    Reserve now & pay later
+                  </li>
+                </ul>
                 <p className="text-center text-xs text-gray-400">
                   Payment is not collected yet — this creates a pending
                   booking for the demo.

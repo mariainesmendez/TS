@@ -27,6 +27,13 @@ export async function action({ request }: Route.ActionArgs) {
   if (!name) {
     return data({ error: "Name is required." }, { status: 400 });
   }
+
+  if (intent === "update") {
+    const id = String(form.get("id") ?? "");
+    if (id) await pricingCategoriesApi.update(id, { name, description: description || undefined });
+    return null;
+  }
+
   await pricingCategoriesApi.create({ name, description: description || undefined });
   return null;
 }

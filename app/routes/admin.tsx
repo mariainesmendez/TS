@@ -9,6 +9,8 @@ import {
   TicketIcon,
   UsersIcon,
   FileTextIcon,
+  BusIcon,
+  HomeIcon,
 } from "~/components/icons";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -34,6 +36,19 @@ const NAV: DashboardNavItem[] = [
   { to: "/admin/bookings", label: "Bookings", icon: TicketIcon },
   { to: "/admin/guides", label: "Guides", icon: UsersIcon },
   { to: "/admin/pages", label: "Pages", icon: FileTextIcon },
+  {
+    to: "/admin/vehicles",
+    label: "Transport",
+    icon: BusIcon,
+    children: [{ to: "/admin/vehicle-categories", label: "Vehicle Categories" }],
+  },
+  {
+    to: "/admin/journal",
+    label: "Journal",
+    icon: FileTextIcon,
+    children: [{ to: "/admin/journal-categories", label: "Journal Categories" }],
+  },
+  { to: "/admin/hotels", label: "Hotels", icon: HomeIcon },
 ];
 
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {

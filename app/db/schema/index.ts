@@ -5,3 +5,6 @@ export * from "./bookings";
 export * from "./guides";
 export * from "./taxonomies";
 export * from "./pages";
+export * from "./transport";
+export * from "./journal";
+export * from "./hotels";

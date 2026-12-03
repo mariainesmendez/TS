@@ -28,7 +28,7 @@ export function PackageCard({ pkg }: { pkg: Package }) {
           ) : null}
         </div>
         <CardContent className="space-y-1.5 p-3">
-          <Badge variant="secondary" className="text-xs">
+          <Badge className="bg-orange-600 text-xs text-white hover:bg-orange-600">
             {pkg.destination}
           </Badge>
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug">

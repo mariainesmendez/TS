@@ -33,6 +33,16 @@ function splitLines(text: string | null) {
     .filter(Boolean);
 }
 
+function parseJsonArray<T>(json: string | null): T[] {
+  if (!json) return [];
+  try {
+    const parsed = JSON.parse(json);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function loader({ request, params }: Route.LoaderArgs) {
   const result = await getPackageBySlug(params.slug);
   if (!result) {
@@ -129,11 +139,17 @@ const SECTIONS = [
   { id: "itinerary", label: "Detailed Itinerary" },
   { id: "cost-includes", label: "Cost Includes" },
   { id: "cost-excludes", label: "Cost Excludes" },
+  { id: "faqs", label: "FAQs" },
+  { id: "extra-services", label: "Extra Services" },
   { id: "reviews", label: "Reviews" },
 ] as const;
 
+type OverviewFact = { label: string; value: string };
+type Faq = { question: string; answer: string };
+type ExtraService = { name: string; price?: string; suffix?: string };
+
 export default function PackageDetail({ loaderData, actionData }: Route.ComponentProps) {
-  const { package: pkg, vendor, options, user, reviews, reviewableBooking } = loaderData;
+  const { package: pkg, vendor, options, user, reviews, reviewableBooking, gallery } = loaderData;
   const result = actionData as
     | { error?: string; reviewSuccess?: boolean }
     | undefined;
@@ -143,6 +159,9 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
   const itinerary = splitLines(pkg.itinerary);
   const costIncludes = splitLines(pkg.costIncludes);
   const costExcludes = splitLines(pkg.costExcludes);
+  const overviewFacts = parseJsonArray<OverviewFact>(pkg.overviewFacts);
+  const faqs = parseJsonArray<Faq>(pkg.faqs);
+  const extraServices = parseJsonArray<ExtraService>(pkg.extraServices);
 
   const visibleSections = SECTIONS.filter((s) => {
     if (s.id === "overview" || s.id === "reviews") return true;
@@ -150,6 +169,8 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
     if (s.id === "itinerary") return itinerary.length > 0;
     if (s.id === "cost-includes") return costIncludes.length > 0;
     if (s.id === "cost-excludes") return costExcludes.length > 0;
+    if (s.id === "faqs") return faqs.length > 0;
+    if (s.id === "extra-services") return extraServices.length > 0;
     return false;
   });
 
@@ -207,6 +228,19 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
         />
       ) : null}
 
+      {gallery.length > 0 ? (
+        <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
+          {gallery.map((img) => (
+            <img
+              key={img.id}
+              src={img.objectKey}
+              alt={img.alt ?? pkg.title}
+              className="aspect-square w-full rounded-md object-cover"
+            />
+          ))}
+        </div>
+      ) : null}
+
       <div className="mt-6 flex gap-5 overflow-x-auto border-b text-sm">
         {visibleSections.map((s) => (
           <a
@@ -244,6 +278,17 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
               <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700 dark:text-gray-300">
                 {pkg.description}
               </p>
+            ) : null}
+
+            {overviewFacts.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {overviewFacts.map((f, i) => (
+                  <div key={i} className="rounded-lg border px-3 py-2">
+                    <p className="text-xs text-gray-500">{f.label}</p>
+                    <p className="text-sm font-medium">{f.value}</p>
+                  </div>
+                ))}
+              </div>
             ) : null}
           </div>
 
@@ -288,6 +333,42 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
               <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
                 {costExcludes.map((c, i) => (
                   <li key={i}>{c}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {faqs.length > 0 ? (
+            <div id="faqs" className="space-y-2 border-t pt-6 scroll-mt-20">
+              <h2 className="text-lg font-semibold">Frequently Asked Questions</h2>
+              <div className="space-y-3">
+                {faqs.map((f, i) => (
+                  <div key={i} className="rounded-md border px-3 py-2.5">
+                    <p className="text-sm font-medium">{f.question}</p>
+                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{f.answer}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {extraServices.length > 0 ? (
+            <div id="extra-services" className="space-y-2 border-t pt-6 scroll-mt-20">
+              <h2 className="text-lg font-semibold">Extra Services</h2>
+              <ul className="space-y-1.5 text-sm">
+                {extraServices.map((s, i) => (
+                  <li
+                    key={i}
+                    className="flex items-center justify-between rounded-md border px-3 py-2"
+                  >
+                    <span>{s.name}</span>
+                    {s.price ? (
+                      <span className="font-medium text-gray-700 dark:text-gray-300">
+                        +${s.price}
+                        {s.suffix ? `/${s.suffix}` : ""}
+                      </span>
+                    ) : null}
+                  </li>
                 ))}
               </ul>
             </div>

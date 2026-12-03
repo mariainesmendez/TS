@@ -103,6 +103,9 @@ export async function createVendorPackage(input: {
   itinerary?: string;
   costIncludes?: string;
   costExcludes?: string;
+  overviewFacts?: string;
+  faqs?: string;
+  extraServices?: string;
 }) {
   const db = getDb();
   const id = crypto.randomUUID();
@@ -127,6 +130,9 @@ export async function createVendorPackage(input: {
     itinerary: input.itinerary,
     costIncludes: input.costIncludes,
     costExcludes: input.costExcludes,
+    overviewFacts: input.overviewFacts,
+    faqs: input.faqs,
+    extraServices: input.extraServices,
     status: "draft",
     createdAt: now,
     updatedAt: now,
@@ -164,6 +170,9 @@ export async function updateVendorPackage(
     itinerary: string;
     costIncludes: string;
     costExcludes: string;
+    overviewFacts: string;
+    faqs: string;
+    extraServices: string;
     status: "draft" | "published" | "archived";
   }>,
 ) {

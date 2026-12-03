@@ -13,6 +13,34 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData ? `Edit ${loaderData.package.title} — Tripshor Admin` : "Tripshor" }];
 }
 
+function linesToJson(text: string, fields: string[]): string | undefined {
+  const lines = text
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length === 0) return undefined;
+  return JSON.stringify(
+    lines.map((line) => {
+      const parts = line.split("::").map((p) => p.trim());
+      const entry: Record<string, string> = {};
+      fields.forEach((f, i) => {
+        if (parts[i]) entry[f] = parts[i];
+      });
+      return entry;
+    }),
+  );
+}
+
+function jsonToLines(json: string | null, fields: string[]): string {
+  if (!json) return "";
+  try {
+    const items = JSON.parse(json) as Record<string, string>[];
+    return items.map((item) => fields.map((f) => item[f] ?? "").join(" :: ")).join("\n");
+  } catch {
+    return "";
+  }
+}
+
 export async function loader({ params }: Route.LoaderArgs) {
   const result = await getPackageById(params.id);
   if (!result) throw new Response("Not found", { status: 404 });
@@ -42,6 +70,13 @@ export async function action({ request, params }: Route.ActionArgs) {
   const itinerary = String(form.get("itinerary") ?? "").trim();
   const costIncludes = String(form.get("costIncludes") ?? "").trim();
   const costExcludes = String(form.get("costExcludes") ?? "").trim();
+  const overviewFacts = linesToJson(String(form.get("overviewFacts") ?? ""), ["label", "value"]);
+  const faqs = linesToJson(String(form.get("faqs") ?? ""), ["question", "answer"]);
+  const extraServices = linesToJson(String(form.get("extraServices") ?? ""), [
+    "name",
+    "price",
+    "suffix",
+  ]);
 
   if (!title || !destination || !category || !priceDollars) {
     return data(
@@ -64,6 +99,9 @@ export async function action({ request, params }: Route.ActionArgs) {
     itinerary: itinerary || undefined,
     costIncludes: costIncludes || undefined,
     costExcludes: costExcludes || undefined,
+    overviewFacts,
+    faqs,
+    extraServices,
   });
 
   return redirect(`/admin/packages/${params.id}/edit`);
@@ -199,6 +237,45 @@ export default function AdminPackageEdit({ loaderData, actionData }: Route.Compo
                   defaultValue={pkg.costExcludes ?? ""}
                 />
               </div>
+            </div>
+
+            <div>
+              <Label htmlFor="overviewFacts">
+                Overview facts (one per line, "Label :: Value")
+              </Label>
+              <Textarea
+                id="overviewFacts"
+                name="overviewFacts"
+                rows={3}
+                placeholder={"Trip Grade :: Easy\nBest Season :: All Season"}
+                defaultValue={jsonToLines(pkg.overviewFacts, ["label", "value"])}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="faqs">
+                Frequently asked questions (one per line, "Question :: Answer")
+              </Label>
+              <Textarea
+                id="faqs"
+                name="faqs"
+                rows={4}
+                placeholder={"Is it guaranteed to encounter wildlife? :: Not for some specific species."}
+                defaultValue={jsonToLines(pkg.faqs, ["question", "answer"])}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="extraServices">
+                Extra services / addons (one per line, "Name :: Price :: Suffix")
+              </Label>
+              <Textarea
+                id="extraServices"
+                name="extraServices"
+                rows={4}
+                placeholder={"Airport transfers :: 25 :: person"}
+                defaultValue={jsonToLines(pkg.extraServices, ["name", "price", "suffix"])}
+              />
             </div>
 
             <Button type="submit" className="w-full">

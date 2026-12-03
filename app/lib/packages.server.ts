@@ -1,6 +1,6 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb } from "~/db/client";
-import { packages, vendors, packageOptions, availability } from "~/db/schema";
+import { packages, vendors, packageOptions, availability, packageImages } from "~/db/schema";
 
 export type PackageFilters = {
   destination?: string;
@@ -36,7 +36,7 @@ export async function getPackageBySlug(slug: string) {
   });
   if (!pkg) return null;
 
-  const [vendor, options] = await Promise.all([
+  const [vendor, options, gallery] = await Promise.all([
     db.query.vendors.findFirst({ where: eq(vendors.id, pkg.vendorId) }),
     db
       .select()
@@ -47,6 +47,11 @@ export async function getPackageBySlug(slug: string) {
           eq(packageOptions.isActive, true),
         ),
       ),
+    db
+      .select()
+      .from(packageImages)
+      .where(eq(packageImages.packageId, pkg.id))
+      .orderBy(asc(packageImages.position)),
   ]);
 
   const optionIds = options.map((o) => o.id);
@@ -56,5 +61,5 @@ export async function getPackageBySlug(slug: string) {
       })
     : [];
 
-  return { package: pkg, vendor, options, availability: slots };
+  return { package: pkg, vendor, options, availability: slots, gallery };
 }

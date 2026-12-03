@@ -23,6 +23,9 @@ export const packages = sqliteTable(
     itinerary: text("itinerary"), // one day/entry per line
     costIncludes: text("cost_includes"), // one bullet per line
     costExcludes: text("cost_excludes"), // one bullet per line
+    overviewFacts: text("overview_facts"), // JSON: [{ label, value, icon? }]
+    faqs: text("faqs"), // JSON: [{ question, answer }]
+    extraServices: text("extra_services"), // JSON: [{ name, priceCents, suffix?, icon? }]
     status: text("status", {
       enum: ["draft", "published", "archived"],
     })

@@ -275,6 +275,9 @@ export async function adminUpdatePackage(
     itinerary: string;
     costIncludes: string;
     costExcludes: string;
+    overviewFacts: string;
+    faqs: string;
+    extraServices: string;
     status: "draft" | "published" | "archived";
   }>,
 ) {

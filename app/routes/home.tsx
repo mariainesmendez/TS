@@ -1,7 +1,7 @@
 import { Link, Form } from "react-router";
 import type { Route } from "./+types/home";
 import { listPackages } from "~/lib/packages.server";
-import { DESTINATION_HIGHLIGHTS, CATEGORIES } from "~/lib/constants";
+import { DESTINATION_HIGHLIGHTS } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -32,12 +32,47 @@ export async function loader() {
   return { featured };
 }
 
-const CATEGORY_ICONS = {
-  Compass: CompassIcon,
-  Mountain: MountainIcon,
-  Bus: BusIcon,
-  Home: HomeIcon,
-} as const;
+const QUICK_CATEGORIES = [
+  {
+    value: "tour",
+    label: "Tours & experiences",
+    icon: CompassIcon,
+    bg: "bg-orange-100 dark:bg-orange-900/30",
+    fg: "text-orange-600 dark:text-orange-400",
+  },
+  {
+    value: "activity",
+    label: "Activities",
+    icon: MountainIcon,
+    bg: "bg-purple-100 dark:bg-purple-900/30",
+    fg: "text-purple-600 dark:text-purple-400",
+  },
+  {
+    value: "transport",
+    label: "Transport",
+    icon: BusIcon,
+    bg: "bg-blue-100 dark:bg-blue-900/30",
+    fg: "text-blue-600 dark:text-blue-400",
+  },
+  {
+    value: "stay",
+    label: "Stays",
+    icon: HomeIcon,
+    bg: "bg-amber-100 dark:bg-amber-900/30",
+    fg: "text-amber-600 dark:text-amber-400",
+  },
+] as const;
+
+function AllCategoriesIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className}>
+      <circle cx="7" cy="7" r="3.5" fill="#ea580c" />
+      <circle cx="17" cy="7" r="3.5" fill="#fb923c" />
+      <circle cx="7" cy="17" r="3.5" fill="#fdba74" />
+      <circle cx="17" cy="17" r="3.5" fill="#ea580c" />
+    </svg>
+  );
+}
 
 const WHY_TRIPSHOR = [
   {
@@ -71,6 +106,36 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <div>
+      <nav className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 py-4 sm:grid-cols-5">
+        {QUICK_CATEGORIES.map((c) => (
+          <Link
+            key={c.value}
+            to={`/search?category=${c.value}`}
+            className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
+          >
+            <span
+              className={`flex h-11 w-11 items-center justify-center rounded-full ${c.bg}`}
+            >
+              <c.icon className={`h-5 w-5 ${c.fg}`} />
+            </span>
+            <span className="text-xs font-medium leading-tight sm:text-sm">
+              {c.label}
+            </span>
+          </Link>
+        ))}
+        <Link
+          to="/search"
+          className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
+        >
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+            <AllCategoriesIcon className="h-5 w-5" />
+          </span>
+          <span className="text-xs font-medium leading-tight sm:text-sm">
+            All
+          </span>
+        </Link>
+      </nav>
+
       <section className="relative overflow-hidden border-b">
         <div className="absolute inset-0">
           <img
@@ -130,24 +195,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </div>
             </Link>
           ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-6">
-        <div className="flex flex-wrap gap-3">
-          {CATEGORIES.map((c) => {
-            const Icon = CATEGORY_ICONS[c.icon];
-            return (
-              <Link
-                key={c.value}
-                to={`/search?category=${c.value}`}
-                className="flex items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm font-medium transition-colors hover:border-orange-300 hover:bg-orange-50 dark:bg-gray-900 dark:hover:bg-gray-800"
-              >
-                <Icon className="h-4 w-4 text-orange-600" />
-                {c.label}
-              </Link>
-            );
-          })}
         </div>
       </section>
 

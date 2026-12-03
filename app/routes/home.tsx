@@ -74,6 +74,16 @@ function AllCategoriesIcon({ className }: { className?: string }) {
   );
 }
 
+const EXPLORE_LINKS = [
+  { label: "Things to do in Kathmandu", href: "/search?destination=Kathmandu" },
+  { label: "Things to do in Pokhara", href: "/search?destination=Pokhara" },
+  { label: "Things to do in Chitwan", href: "/search?destination=Chitwan" },
+  { label: "Tours & experiences in Nepal", href: "/search?category=tour" },
+  { label: "Activities in Nepal", href: "/search?category=activity" },
+  { label: "Transport in Nepal", href: "/search?category=transport" },
+  { label: "Stays in Nepal", href: "/search?category=stay" },
+] as const;
+
 const WHY_TRIPSHOR = [
   {
     icon: ShieldCheckIcon,
@@ -106,36 +116,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <div>
-      <nav className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 py-4 sm:grid-cols-5">
-        {QUICK_CATEGORIES.map((c) => (
-          <Link
-            key={c.value}
-            to={`/search?category=${c.value}`}
-            className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
-          >
-            <span
-              className={`flex h-11 w-11 items-center justify-center rounded-full ${c.bg}`}
-            >
-              <c.icon className={`h-5 w-5 ${c.fg}`} />
-            </span>
-            <span className="text-xs font-medium leading-tight sm:text-sm">
-              {c.label}
-            </span>
-          </Link>
-        ))}
-        <Link
-          to="/search"
-          className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
-        >
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
-            <AllCategoriesIcon className="h-5 w-5" />
-          </span>
-          <span className="text-xs font-medium leading-tight sm:text-sm">
-            All
-          </span>
-        </Link>
-      </nav>
-
       <section className="relative overflow-hidden border-b">
         <div className="absolute inset-0">
           <img
@@ -170,6 +150,36 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </Form>
         </div>
       </section>
+
+      <nav className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 py-6 sm:grid-cols-5">
+        {QUICK_CATEGORIES.map((c) => (
+          <Link
+            key={c.value}
+            to={`/search?category=${c.value}`}
+            className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
+          >
+            <span
+              className={`flex h-11 w-11 items-center justify-center rounded-full ${c.bg}`}
+            >
+              <c.icon className={`h-5 w-5 ${c.fg}`} />
+            </span>
+            <span className="text-xs font-medium leading-tight sm:text-sm">
+              {c.label}
+            </span>
+          </Link>
+        ))}
+        <Link
+          to="/search"
+          className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
+        >
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+            <AllCategoriesIcon className="h-5 w-5" />
+          </span>
+          <span className="text-xs font-medium leading-tight sm:text-sm">
+            All
+          </span>
+        </Link>
+      </nav>
 
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="mb-5 text-xl font-semibold sm:text-2xl">
@@ -229,6 +239,29 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <h2 className="text-xl font-semibold sm:text-2xl">
+          Explore more on Tripshor
+        </h2>
+        <h3 className="mt-6 mb-3 text-sm font-semibold text-gray-500">
+          Things to do
+        </h3>
+        <div className="flex flex-wrap gap-3">
+          {EXPLORE_LINKS.map((item, i) => (
+            <Link
+              key={item.href}
+              to={item.href}
+              className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors hover:border-orange-300 hover:bg-orange-50 dark:hover:bg-gray-800"
+            >
+              <span className="rounded border border-orange-300 bg-orange-50 px-1.5 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-900/20 dark:text-orange-400">
+                {i + 1}
+              </span>
+              {item.label}
+            </Link>
+          ))}
         </div>
       </section>
     </div>

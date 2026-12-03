@@ -150,6 +150,31 @@ export function CheckIcon(props: IconProps) {
   return base(<path d="M20 6 9 17l-5-5" />, props);
 }
 
+export function ChevronDownIcon(props: IconProps) {
+  return base(<path d="m6 9 6 6 6-6" />, props);
+}
+
+export function MenuIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M4 6h16" />
+      <path d="M4 12h16" />
+      <path d="M4 18h16" />
+    </>,
+    props,
+  );
+}
+
+export function ArrowUpIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M12 19V5" />
+      <path d="m5 12 7-7 7 7" />
+    </>,
+    props,
+  );
+}
+
 export function HeadsetIcon(props: IconProps) {
   return base(
     <>

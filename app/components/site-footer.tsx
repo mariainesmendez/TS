@@ -1,6 +1,58 @@
 import { Link } from "react-router";
-import { ArrowUpIcon } from "~/components/icons";
+import {
+  ArrowUpIcon,
+  FacebookIcon,
+  InstagramIcon,
+  TiktokIcon,
+} from "~/components/icons";
 import { CATEGORIES } from "~/lib/constants";
+
+const SOCIAL_LINKS = [
+  { label: "Facebook", href: "https://facebook.com", icon: FacebookIcon },
+  { label: "Instagram", href: "https://instagram.com", icon: InstagramIcon },
+  { label: "TikTok", href: "https://tiktok.com", icon: TiktokIcon },
+] as const;
+
+function PaymentLogo({ name }: { name: string }) {
+  switch (name) {
+    case "Visa":
+      return (
+        <span className="flex h-7 w-11 items-center justify-center rounded border bg-white text-[11px] font-black italic tracking-tight text-blue-700 dark:bg-gray-950">
+          VISA
+        </span>
+      );
+    case "Mastercard":
+      return (
+        <span className="flex h-7 w-11 items-center justify-center rounded border bg-white dark:bg-gray-950">
+          <svg viewBox="0 0 32 20" className="h-4 w-7">
+            <circle cx="12" cy="10" r="8" fill="#EB001B" />
+            <circle cx="20" cy="10" r="8" fill="#F79E1B" fillOpacity="0.9" />
+          </svg>
+        </span>
+      );
+    case "PayPal":
+      return (
+        <span className="flex h-7 w-11 items-center justify-center rounded border bg-white text-[10px] font-bold dark:bg-gray-950">
+          <span className="text-blue-800">Pay</span>
+          <span className="text-sky-500">Pal</span>
+        </span>
+      );
+    case "Khalti":
+      return (
+        <span className="flex h-7 w-16 items-center justify-center rounded border bg-purple-700 text-[11px] font-bold text-white">
+          Khalti
+        </span>
+      );
+    case "eSewa":
+      return (
+        <span className="flex h-7 w-16 items-center justify-center rounded border bg-green-600 text-[11px] font-bold text-white">
+          eSewa
+        </span>
+      );
+    default:
+      return null;
+  }
+}
 
 const PAYMENT_CHANNELS = ["Visa", "Mastercard", "PayPal", "Khalti", "eSewa"];
 
@@ -89,12 +141,7 @@ export function SiteFooter() {
           </h3>
           <div className="mt-3 flex flex-wrap gap-2">
             {PAYMENT_CHANNELS.map((p) => (
-              <span
-                key={p}
-                className="rounded border bg-white px-2 py-1 text-xs font-medium text-gray-600 dark:bg-gray-950 dark:text-gray-300"
-              >
-                {p}
-              </span>
+              <PaymentLogo key={p} name={p} />
             ))}
           </div>
         </div>
@@ -103,6 +150,20 @@ export function SiteFooter() {
       <div className="border-t">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 text-xs text-gray-500">
           <p>&copy; {new Date().getFullYear()} Tripshor. All rights reserved.</p>
+          <div className="flex items-center gap-3">
+            {SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+              >
+                <Icon className="h-4 w-4" />
+              </a>
+            ))}
+          </div>
         </div>
       </div>
 

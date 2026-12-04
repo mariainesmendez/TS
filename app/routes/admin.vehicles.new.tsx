@@ -2,6 +2,7 @@ import { redirect, data } from "react-router";
 import { eq } from "drizzle-orm";
 import type { Route } from "./+types/admin.vehicles.new";
 import { vehicleCategoriesApi, createVehicle } from "~/lib/transport.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { VehicleForm } from "~/components/admin/vehicle-form";
 import { slugify } from "~/lib/vendor.server";
 import { getDb } from "~/db/client";
@@ -17,6 +18,7 @@ export async function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const title = String(form.get("title") ?? "").trim();
   const vehicleTypeLabel = String(form.get("vehicleTypeLabel") ?? "").trim();

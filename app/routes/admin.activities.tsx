@@ -1,6 +1,7 @@
 import { data } from "react-router";
 import type { Route } from "./+types/admin.activities";
 import { activitiesApi } from "~/lib/taxonomies.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { TaxonomyListPage } from "~/components/admin/taxonomy-list";
 
 export function meta() {
@@ -13,6 +14,7 @@ export async function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");
 

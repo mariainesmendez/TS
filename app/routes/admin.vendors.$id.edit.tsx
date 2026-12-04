@@ -1,6 +1,6 @@
 import { Form, Link, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.vendors.$id.edit";
-import { getVendorById, adminUpdateVendor } from "~/lib/admin.server";
+import { getVendorById, adminUpdateVendor, requireAdmin } from "~/lib/admin.server";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -18,6 +18,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const businessName = String(form.get("businessName") ?? "").trim();
   const contactEmail = String(form.get("contactEmail") ?? "").trim();

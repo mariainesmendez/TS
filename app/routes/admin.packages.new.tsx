@@ -1,6 +1,6 @@
 import { Form, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.packages.new";
-import { listAllVendors } from "~/lib/admin.server";
+import { listAllVendors, requireAdmin } from "~/lib/admin.server";
 import { createVendorPackage, slugify } from "~/lib/vendor.server";
 import { getDb } from "~/db/client";
 import { packages } from "~/db/schema";
@@ -22,6 +22,7 @@ export async function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
 
   const vendorId = String(form.get("vendorId") ?? "").trim();

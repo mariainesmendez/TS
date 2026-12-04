@@ -1,6 +1,6 @@
 import { Form, Link, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.packages.$id.edit";
-import { getPackageById, adminUpdatePackage } from "~/lib/admin.server";
+import { getPackageById, adminUpdatePackage, requireAdmin } from "~/lib/admin.server";
 import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -48,6 +48,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "save");
 

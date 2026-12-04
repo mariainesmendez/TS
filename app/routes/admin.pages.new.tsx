@@ -1,6 +1,7 @@
 import { Form, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.pages.new";
 import { createPage } from "~/lib/pages.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { slugify } from "~/lib/vendor.server";
 import { getDb } from "~/db/client";
 import { pages } from "~/db/schema";
@@ -17,6 +18,7 @@ export function meta() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const title = String(form.get("title") ?? "").trim();
   const content = String(form.get("content") ?? "").trim();

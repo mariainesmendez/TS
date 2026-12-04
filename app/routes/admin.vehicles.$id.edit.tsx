@@ -1,6 +1,7 @@
 import { data } from "react-router";
 import type { Route } from "./+types/admin.vehicles.$id.edit";
 import { vehicleCategoriesApi, getVehicleById, updateVehicle } from "~/lib/transport.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { r2PublicUrl } from "~/lib/images.server";
 import { VehicleForm } from "~/components/admin/vehicle-form";
 
@@ -18,6 +19,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const title = String(form.get("title") ?? "").trim();
   const vehicleTypeLabel = String(form.get("vehicleTypeLabel") ?? "").trim();

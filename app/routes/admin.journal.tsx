@@ -1,6 +1,7 @@
 import { Form, Link, data } from "react-router";
 import type { Route } from "./+types/admin.journal";
 import { listPostsForAdmin, deletePost } from "~/lib/journal.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -22,6 +23,7 @@ export async function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const id = String(form.get("id") ?? "");
   if (!id) {

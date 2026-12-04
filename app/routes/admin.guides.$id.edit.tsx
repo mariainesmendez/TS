@@ -1,6 +1,6 @@
 import { Form, Link, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.guides.$id.edit";
-import { getGuideById, adminUpdateGuide } from "~/lib/admin.server";
+import { getGuideById, adminUpdateGuide, requireAdmin } from "~/lib/admin.server";
 import { r2PublicUrl } from "~/lib/images.server";
 import { ImageUploadField } from "~/components/image-upload-field";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -22,6 +22,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const name = String(form.get("name") ?? "").trim();
   const type = String(form.get("type") ?? "").trim();

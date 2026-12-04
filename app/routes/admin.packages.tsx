@@ -1,6 +1,6 @@
 import { Form, Link, data } from "react-router";
 import type { Route } from "./+types/admin.packages";
-import { listAllPackagesForModeration, adminSetPackageStatus } from "~/lib/admin.server";
+import { listAllPackagesForModeration, adminSetPackageStatus, requireAdmin } from "~/lib/admin.server";
 import { formatPrice } from "~/components/package-card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -23,6 +23,7 @@ export async function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const packageId = String(form.get("packageId") ?? "");
   const status = String(form.get("status") ?? "") as

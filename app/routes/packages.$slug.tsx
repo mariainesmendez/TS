@@ -108,7 +108,12 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   const db = getDb();
   const id = crypto.randomUUID();
-  const voucherCode = `TS-${id.slice(0, 8).toUpperCase()}`;
+  // /bookings/:voucherCode is a public, unauthenticated lookup (confirmation
+  // links get emailed/shared), so the code itself is the only thing guarding
+  // a booking's name/date/package details — give it real entropy rather than
+  // reusing a slice of the booking id (8 hex chars was only 32 bits, brute-
+  // forceable). This isn't user-typed anywhere, only linked, so length is free.
+  const voucherCode = `TS-${crypto.randomUUID().replace(/-/g, "").toUpperCase()}`;
 
   await db.insert(bookings).values({
     id,

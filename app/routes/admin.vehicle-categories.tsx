@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Form, data } from "react-router";
 import type { Route } from "./+types/admin.vehicle-categories";
 import { vehicleCategoriesApi } from "~/lib/transport.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -29,6 +30,7 @@ function toCents(v: FormDataEntryValue | null) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");
 

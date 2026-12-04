@@ -2,6 +2,7 @@ import { data } from "react-router";
 import type { Route } from "./+types/admin.journal-categories";
 import { journalCategoriesApi } from "~/lib/journal.server";
 import { slugify } from "~/lib/vendor.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { TaxonomyListPage } from "~/components/admin/taxonomy-list";
 
 export function meta() {
@@ -14,6 +15,7 @@ export async function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");
 

@@ -1,6 +1,6 @@
 import { Form, Link, data } from "react-router";
 import type { Route } from "./+types/admin.guides";
-import { listGuidesForModeration, adminSetGuideStatus } from "~/lib/admin.server";
+import { listGuidesForModeration, adminSetGuideStatus, requireAdmin } from "~/lib/admin.server";
 import { r2PublicUrl } from "~/lib/images.server";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -26,6 +26,7 @@ export async function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");
   const guideId = String(form.get("guideId") ?? "");

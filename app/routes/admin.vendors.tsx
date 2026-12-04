@@ -4,6 +4,7 @@ import {
   listAllVendors,
   updateVendorStatus,
   updateVendorCommission,
+  requireAdmin,
 } from "~/lib/admin.server";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -27,6 +28,7 @@ export async function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");
   const vendorId = String(form.get("vendorId") ?? "");

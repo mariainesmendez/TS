@@ -1,6 +1,7 @@
 import { Form, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.journal.new";
 import { journalCategoriesApi, createPost } from "~/lib/journal.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { slugify } from "~/lib/vendor.server";
 import { getDb } from "~/db/client";
 import { journalPosts } from "~/db/schema";
@@ -23,6 +24,7 @@ export async function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const title = String(form.get("title") ?? "").trim();
   const excerpt = String(form.get("excerpt") ?? "").trim();

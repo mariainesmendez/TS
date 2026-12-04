@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "~/db/client";
 import { journalCategories, journalPosts } from "~/db/schema";
+import { sanitizeHtml } from "~/lib/sanitize-html.server";
 
 export const journalCategoriesApi = {
   list: () => getDb().select().from(journalCategories).orderBy(journalCategories.name),
@@ -61,6 +62,7 @@ export async function createPost(input: {
     .values({
       id,
       ...input,
+      content: input.content ? await sanitizeHtml(input.content) : input.content,
       publishedAt: input.status === "published" ? now : null,
       createdAt: now,
       updatedAt: now,
@@ -84,6 +86,7 @@ export async function updatePost(
   const db = getDb();
   const patch: typeof input & { updatedAt: Date; publishedAt?: Date } = {
     ...input,
+    content: input.content ? await sanitizeHtml(input.content) : input.content,
     updatedAt: new Date(),
   };
   if (input.status === "published") {

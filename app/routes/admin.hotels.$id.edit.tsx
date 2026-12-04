@@ -1,6 +1,7 @@
 import { Link, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.hotels.$id.edit";
 import { getHotelById, updateHotel } from "~/lib/hotels.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { r2PublicUrl } from "~/lib/images.server";
 import { HotelForm } from "~/components/admin/hotel-form";
 
@@ -15,6 +16,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const name = String(form.get("name") ?? "").trim();
   const destination = String(form.get("destination") ?? "").trim();

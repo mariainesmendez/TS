@@ -1,6 +1,7 @@
 import { redirect, data } from "react-router";
 import type { Route } from "./+types/admin.hotels.new";
 import { createHotel } from "~/lib/hotels.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { slugify } from "~/lib/vendor.server";
 import { getDb } from "~/db/client";
 import { hotels } from "~/db/schema";
@@ -12,6 +13,7 @@ export function meta() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const name = String(form.get("name") ?? "").trim();
   const destination = String(form.get("destination") ?? "").trim();

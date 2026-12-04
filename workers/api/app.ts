@@ -29,7 +29,24 @@ api.get("/packages", async (c) => {
   return c.json({ packages: rows });
 });
 
-const UPLOAD_FOLDERS = new Set(["guides", "pages", "packages"]);
+// "guides" stays open with no session required — the public guide/porter
+// application form (app/routes/guides.apply.tsx) uploads a photo before the
+// applicant has an account. Every other folder is admin-authored content, so
+// it requires an admin session; otherwise anyone could use this endpoint as
+// free, unmetered file storage against tripshor's R2 bucket and bill.
+const PUBLIC_UPLOAD_FOLDERS = new Set(["guides"]);
+const ADMIN_UPLOAD_FOLDERS = new Set(["pages", "packages", "journal", "hotels", "vehicles"]);
+
+// Raster types only — image/svg+xml is deliberately excluded. An SVG can
+// carry a <script>, and browsers execute it when the file is opened as a
+// top-level document (e.g. the raw R2 URL shared or linked directly), which
+// would be a stored-XSS vector scoped to the uploads origin.
+const ALLOWED_IMAGE_TYPES: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
 
 api.post("/upload/image", async (c) => {
   const uploads = (c.env as Env & { UPLOADS?: R2Bucket }).UPLOADS;
@@ -42,7 +59,8 @@ api.post("/upload/image", async (c) => {
   if (!(file instanceof File)) {
     return c.json({ error: "missing_file" }, 400);
   }
-  if (!file.type.startsWith("image/")) {
+  const ext = ALLOWED_IMAGE_TYPES[file.type];
+  if (!ext) {
     return c.json({ error: "invalid_type" }, 400);
   }
   if (file.size > 5 * 1024 * 1024) {
@@ -50,9 +68,19 @@ api.post("/upload/image", async (c) => {
   }
 
   const requestedFolder = String(form.get("folder") ?? "misc");
-  const folder = UPLOAD_FOLDERS.has(requestedFolder) ? requestedFolder : "misc";
+  const folder = PUBLIC_UPLOAD_FOLDERS.has(requestedFolder)
+    ? requestedFolder
+    : ADMIN_UPLOAD_FOLDERS.has(requestedFolder)
+      ? requestedFolder
+      : "misc";
 
-  const ext = file.type.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+  if (!PUBLIC_UPLOAD_FOLDERS.has(folder)) {
+    const session = await getAuth().api.getSession({ headers: c.req.raw.headers });
+    if ((session?.user as { role?: string } | undefined)?.role !== "admin") {
+      return c.json({ error: "unauthorized" }, 401);
+    }
+  }
+
   const key = `${folder}/${crypto.randomUUID()}.${ext}`;
   await uploads.put(key, await file.arrayBuffer(), {
     httpMetadata: { contentType: file.type },

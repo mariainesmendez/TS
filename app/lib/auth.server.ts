@@ -33,6 +33,14 @@ function buildAuth() {
         generateId: () => crypto.randomUUID(),
       },
     },
+    // Better Auth's "enabled by default in production" check reads
+    // `process.env.NODE_ENV`, which Workers (workerd) never sets — so the
+    // auto-detection silently resolves to "off" here, in dev AND in the
+    // deployed Worker. Force it on explicitly so login/signup/password
+    // endpoints actually get brute-force rate limiting.
+    rateLimit: {
+      enabled: true,
+    },
   });
 }
 

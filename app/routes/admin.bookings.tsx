@@ -1,6 +1,6 @@
 import { Form, data } from "react-router";
 import type { Route } from "./+types/admin.bookings";
-import { listAllBookings, adminSetBookingStatus } from "~/lib/admin.server";
+import { listAllBookings, adminSetBookingStatus, requireAdmin } from "~/lib/admin.server";
 import { formatPrice } from "~/components/package-card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -23,6 +23,7 @@ export async function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const bookingId = String(form.get("bookingId") ?? "");
   const status = String(form.get("status") ?? "") as

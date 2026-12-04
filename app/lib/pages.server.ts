@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "~/db/client";
 import { pages } from "~/db/schema";
+import { sanitizeHtml } from "~/lib/sanitize-html.server";
 
 export async function listPages() {
   const db = getDb();
@@ -33,7 +34,7 @@ export async function createPage(input: {
     id,
     title: input.title,
     slug: input.slug,
-    content: input.content,
+    content: input.content ? await sanitizeHtml(input.content) : input.content,
     featuredImageKey: input.featuredImageKey,
     status: input.status,
     createdAt: now,
@@ -55,7 +56,11 @@ export async function updatePage(
   const db = getDb();
   await db
     .update(pages)
-    .set({ ...input, updatedAt: new Date() })
+    .set({
+      ...input,
+      content: input.content ? await sanitizeHtml(input.content) : input.content,
+      updatedAt: new Date(),
+    })
     .where(eq(pages.id, id));
 }
 

@@ -1,6 +1,7 @@
 import { Form, Link, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.journal.$id.edit";
 import { journalCategoriesApi, getPostById, updatePost } from "~/lib/journal.server";
+import { requireAdmin } from "~/lib/admin.server";
 import { r2PublicUrl } from "~/lib/images.server";
 import { ImageUploadField } from "~/components/image-upload-field";
 import { RichTextEditor } from "~/components/rich-text-editor";
@@ -27,6 +28,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  await requireAdmin(request);
   const form = await request.formData();
   const title = String(form.get("title") ?? "").trim();
   const excerpt = String(form.get("excerpt") ?? "").trim();

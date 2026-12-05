@@ -23,7 +23,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const { vendor } = await requireVendor(request);
   const result = await getVendorPackage(vendor.id, params.id);
   if (!result) throw new Response("Not found", { status: 404 });
-  return result;
+  return {
+    ...result,
+    coverImageUrl: r2PublicUrl(result.package.coverImageKey),
+  };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -79,7 +82,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export default function EditPackage({ loaderData, actionData }: Route.ComponentProps) {
-  const { package: pkg } = loaderData;
+  const { package: pkg, coverImageUrl } = loaderData;
   const error = (actionData as { error?: string } | undefined)?.error;
 
   return (
@@ -147,11 +150,11 @@ export default function EditPackage({ loaderData, actionData }: Route.ComponentP
               </div>
             </div>
 
-            {pkg.coverImageKey && r2PublicUrl(pkg.coverImageKey) ? (
+            {coverImageUrl ? (
               <div>
                 <Label className="mb-1 block">Current cover image</Label>
                 <img
-                  src={r2PublicUrl(pkg.coverImageKey)!}
+                  src={coverImageUrl}
                   alt={pkg.title}
                   className="h-32 w-full rounded-lg object-cover"
                 />

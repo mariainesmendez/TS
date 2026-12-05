@@ -4,6 +4,7 @@ import type { Route } from "./+types/home";
 import { listPackages } from "~/lib/packages.server";
 import { REGION_HIGHLIGHTS, CATEGORIES } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
+import { HeroMedia } from "~/components/hero-media";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {
@@ -125,8 +126,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <div>
       <section className="relative overflow-hidden border-b">
         <div className="absolute inset-0">
-          <img
-            src="https://images.unsplash.com/photo-1710705198309-d616d0b7abff?w=2000&q=80&auto=format&fit=crop"
+          <HeroMedia
+            videoSrc="/hero.mp4"
+            fallbackSrc="/hero-fallback.jpg"
             alt="Himalayan mountain range at sunrise"
             className="h-full w-full object-cover"
           />

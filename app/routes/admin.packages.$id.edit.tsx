@@ -46,7 +46,10 @@ function jsonToLines(json: string | null, fields: string[]): string {
 export async function loader({ params }: Route.LoaderArgs) {
   const result = await getPackageById(params.id);
   if (!result) throw new Response("Not found", { status: 404 });
-  return result;
+  return {
+    ...result,
+    coverImageUrl: r2PublicUrl(result.package.coverImageKey),
+  };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -111,7 +114,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export default function AdminPackageEdit({ loaderData, actionData }: Route.ComponentProps) {
-  const { package: pkg } = loaderData;
+  const { package: pkg, coverImageUrl } = loaderData;
   const error = (actionData as { error?: string } | undefined)?.error;
 
   return (
@@ -190,11 +193,11 @@ export default function AdminPackageEdit({ loaderData, actionData }: Route.Compo
               </div>
             </div>
 
-            {pkg.coverImageKey && r2PublicUrl(pkg.coverImageKey) ? (
+            {coverImageUrl ? (
               <div>
                 <Label className="mb-1 block">Current cover image</Label>
                 <img
-                  src={r2PublicUrl(pkg.coverImageKey)!}
+                  src={coverImageUrl}
                   alt={pkg.title}
                   className="h-32 w-full rounded-lg object-cover"
                 />

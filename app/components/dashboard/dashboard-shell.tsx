@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode, SVGProps } from "react";
 import { cn } from "~/lib/utils";
 import { SearchIcon, LogOutIcon } from "~/components/icons";
 import { authClient } from "~/lib/auth-client";
+import { Logo } from "~/components/logo";
 
 export type DashboardNavItem = {
   to: string;
@@ -41,7 +42,7 @@ export function DashboardShell({
     <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950">
       <aside className="hidden w-60 flex-none flex-col border-r bg-white dark:bg-gray-900 lg:flex">
         <div className="flex h-16 items-center gap-2 border-b px-6">
-          <span className="text-lg font-bold text-orange-600">Tripshor</span>
+          <Logo className="h-6" />
           <span className="text-xs text-gray-400">{title}</span>
         </div>
         <nav className="flex-1 space-y-1 px-3 py-4">

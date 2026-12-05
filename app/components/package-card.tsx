@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
+import { ImagePlaceholder } from "~/components/image-placeholder";
 import type { packages } from "~/db/schema";
 
 type Package = typeof packages.$inferSelect;
@@ -25,7 +26,9 @@ export function PackageCard({ pkg }: { pkg: Package }) {
               className="h-full w-full object-cover"
               loading="lazy"
             />
-          ) : null}
+          ) : (
+            <ImagePlaceholder logoClassName="h-10" />
+          )}
         </div>
         <CardContent className="space-y-1.5 p-3">
           <Badge className="bg-orange-600 text-xs text-white hover:bg-orange-600">

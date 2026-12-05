@@ -6,6 +6,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { UsersIcon } from "~/components/icons";
+import { ImagePlaceholder } from "~/components/image-placeholder";
 
 export function meta() {
   return [
@@ -72,9 +73,7 @@ export default function Guides({ loaderData }: Route.ComponentProps) {
                       loading="lazy"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <UsersIcon className="h-10 w-10 text-gray-300" />
-                    </div>
+                    <ImagePlaceholder logoClassName="h-8" />
                   )}
                 </div>
                 <CardContent className="space-y-1.5 p-3">

@@ -62,7 +62,7 @@ const CATEGORY_STYLES: Record<string, { bg: string; fg: string }> = {
 
 const QUICK_CATEGORIES = CATEGORIES.map((c) => ({
   value: c.value,
-  label: c.label,
+  label: c.value === "guide_porter" ? "Guide & Porter" : c.label,
   icon: CATEGORY_ICONS[c.icon],
   ...CATEGORY_STYLES[c.value],
   href:

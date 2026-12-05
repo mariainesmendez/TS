@@ -8,6 +8,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
+import { ImagePlaceholder } from "~/components/image-placeholder";
 import { getDb } from "~/db/client";
 import { bookings } from "~/db/schema";
 import { getSession } from "~/lib/session.server";
@@ -263,7 +264,11 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
             </div>
           ))}
         </div>
-      ) : null}
+      ) : (
+        <div className="mt-4 aspect-[16/9] w-full overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 sm:h-[420px] sm:aspect-auto">
+          <ImagePlaceholder logoClassName="h-16" />
+        </div>
+      )}
 
       <div className="mt-5 flex flex-wrap gap-2.5">
         {TRUST_POINTS.map((t) => (

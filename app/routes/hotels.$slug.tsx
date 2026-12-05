@@ -7,6 +7,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
+import { ImagePlaceholder } from "~/components/image-placeholder";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData ? `${loaderData.hotel.name} — Tripshor Hotels` : "Tripshor" }];
@@ -77,7 +78,11 @@ export default function HotelDetail({ loaderData, actionData }: Route.ComponentP
                 alt={hotel.name}
                 className="aspect-[16/9] w-full rounded-xl object-cover"
               />
-            ) : null}
+            ) : (
+              <div className="aspect-[16/9] w-full overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
+                <ImagePlaceholder logoClassName="h-14" />
+              </div>
+            )}
             <div className="mt-4 flex items-start justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-bold">{hotel.name}</h1>

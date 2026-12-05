@@ -4,6 +4,7 @@ import { Button } from "~/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "~/components/ui/sheet";
 import { authClient } from "~/lib/auth-client";
 import { ChevronDownIcon, MenuIcon, XCircleIcon } from "~/components/icons";
+import { Logo } from "~/components/logo";
 
 type SessionUser = { name: string } | null;
 
@@ -155,8 +156,8 @@ export function SiteHeader() {
       onMouseLeave={() => setActiveMenu(null)}
     >
       <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-        <Link to="/" className="text-xl font-bold tracking-tight text-orange-600">
-          Tripshor
+        <Link to="/" className="flex items-center">
+          <Logo className="h-7" />
         </Link>
 
         <nav className="hidden flex-1 items-center gap-6 md:flex">
@@ -207,9 +208,7 @@ export function SiteHeader() {
           <SheetContent side="right" showCloseButton={false} className="p-0">
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <div className="flex items-center justify-between border-b p-4">
-              <span className="text-lg font-bold text-orange-600">
-                Tripshor
-              </span>
+              <Logo className="h-6" />
               <button
                 aria-label="Close menu"
                 onClick={() => setMobileOpen(false)}

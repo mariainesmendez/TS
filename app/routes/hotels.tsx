@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { Route } from "./+types/hotels";
 import { listPublishedHotels } from "~/lib/hotels.server";
 import { r2PublicUrl } from "~/lib/images.server";
+import { ImagePlaceholder } from "~/components/image-placeholder";
 import { cn } from "~/lib/utils";
 
 const FAMOUS_DESTINATIONS = ["Kathmandu", "Pokhara", "Chitwan", "Lumbini", "Nagarkot"] as const;
@@ -90,7 +91,9 @@ export default function Hotels({ loaderData }: Route.ComponentProps) {
                 <div className="aspect-[4/3] w-full overflow-hidden bg-gray-100 dark:bg-gray-800">
                   {h.coverImageUrl ? (
                     <img src={h.coverImageUrl} alt={h.name} className="h-full w-full object-cover" />
-                  ) : null}
+                  ) : (
+                    <ImagePlaceholder logoClassName="h-10" />
+                  )}
                 </div>
                 <div className="p-4">
                   <p className="font-semibold">{h.name}</p>

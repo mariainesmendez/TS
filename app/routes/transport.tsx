@@ -6,6 +6,7 @@ import { r2PublicUrl } from "~/lib/images.server";
 import { TRANSPORT_TABS } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
 import { Card, CardContent } from "~/components/ui/card";
+import { ImagePlaceholder } from "~/components/image-placeholder";
 import { cn } from "~/lib/utils";
 import { HelicopterIcon, BusIcon, CarIcon, MapPinIcon } from "~/components/icons";
 
@@ -111,7 +112,9 @@ function VehicleCard({
         <div className="aspect-[4/3] w-full overflow-hidden bg-gray-100 dark:bg-gray-800">
           {v.coverImageUrl ? (
             <img src={v.coverImageUrl} alt={routeLabel} className="h-full w-full object-cover" loading="lazy" />
-          ) : null}
+          ) : (
+            <ImagePlaceholder logoClassName="h-10" />
+          )}
         </div>
         <CardContent className="space-y-1.5 p-3">
           <p className="line-clamp-2 text-sm font-semibold leading-snug">{routeLabel}</p>

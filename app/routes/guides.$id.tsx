@@ -8,7 +8,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
-import { UsersIcon } from "~/components/icons";
+import { ImagePlaceholder } from "~/components/image-placeholder";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [
@@ -93,9 +93,7 @@ export default function GuideDetail({ loaderData, actionData }: Route.ComponentP
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <UsersIcon className="h-8 w-8 text-gray-300" />
-                </div>
+                <ImagePlaceholder logoClassName="h-5" />
               )}
             </div>
             <div>

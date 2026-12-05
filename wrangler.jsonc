@@ -39,6 +39,12 @@
 			"binding": "KV",
 			"id": "263153068d8f40868e74b28f7baa0fd6"
 		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "UPLOADS",
+			"bucket_name": "tripshor-uploads"
+		}
 	]
 	/**
 	 * Static Assets

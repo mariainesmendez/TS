@@ -11,23 +11,23 @@ type MenuItem = { name: string; image: string };
 
 const REGIONS: MenuItem[] = [
   {
-    name: "Everest Region Trek",
+    name: "Everest Region",
     image: "https://images.unsplash.com/photo-1693717671076-374d59bc2ff2?w=400&q=80&auto=format&fit=crop",
   },
   {
-    name: "Annapurna Region Trek",
+    name: "Annapurna Region",
     image: "https://images.unsplash.com/photo-1516939884455-1445c8652f83?w=400&q=80&auto=format&fit=crop",
   },
   {
-    name: "Manaslu Region Trek",
+    name: "Manaslu Region",
     image: "https://images.unsplash.com/photo-1610912335893-b996d1743610?w=400&q=80&auto=format&fit=crop",
   },
   {
-    name: "Mustang Region Trek",
+    name: "Mustang Region",
     image: "https://images.unsplash.com/photo-1513614835783-51537729c8ba?w=400&q=80&auto=format&fit=crop",
   },
   {
-    name: "Langtang Region Trek",
+    name: "Langtang Region",
     image: "https://images.unsplash.com/photo-1657857051629-dac459639676?w=400&q=80&auto=format&fit=crop",
   },
 ];

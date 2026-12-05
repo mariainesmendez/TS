@@ -6,6 +6,8 @@ import {
   updateVendorPackage,
 } from "~/lib/vendor.server";
 import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
+import { ImageUploadField } from "~/components/image-upload-field";
+import { r2PublicUrl } from "~/lib/images.server";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -44,7 +46,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const description = String(form.get("description") ?? "").trim();
   const coverImageKey = String(form.get("coverImageKey") ?? "").trim();
   const priceDollars = Number(form.get("price") ?? 0);
-  const durationMinutes = Number(form.get("durationMinutes") ?? 0) || undefined;
+  const duration = String(form.get("duration") ?? "").trim() || undefined;
   const highlights = String(form.get("highlights") ?? "").trim();
   const itinerary = String(form.get("itinerary") ?? "").trim();
   const costIncludes = String(form.get("costIncludes") ?? "").trim();
@@ -66,7 +68,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     description,
     coverImageKey,
     basePriceCents: Math.round(priceDollars * 100),
-    durationMinutes,
+    duration,
     highlights: highlights || undefined,
     itinerary: itinerary || undefined,
     costIncludes: costIncludes || undefined,
@@ -135,26 +137,34 @@ export default function EditPackage({ loaderData, actionData }: Route.ComponentP
                 />
               </div>
               <div>
-                <Label htmlFor="durationMinutes">Duration (minutes)</Label>
+                <Label htmlFor="duration">Duration</Label>
                 <Input
-                  id="durationMinutes"
-                  name="durationMinutes"
-                  type="number"
-                  min={0}
-                  defaultValue={pkg.durationMinutes ?? ""}
+                  id="duration"
+                  name="duration"
+                  placeholder="e.g. 1 Day, 5 Hours, 15 Days"
+                  defaultValue={pkg.duration ?? ""}
                 />
               </div>
             </div>
 
-            <div>
-              <Label htmlFor="coverImageKey">Cover image URL</Label>
-              <Input
-                id="coverImageKey"
-                name="coverImageKey"
-                defaultValue={pkg.coverImageKey ?? ""}
-                placeholder="https://..."
-              />
-            </div>
+            {pkg.coverImageKey && r2PublicUrl(pkg.coverImageKey) ? (
+              <div>
+                <Label className="mb-1 block">Current cover image</Label>
+                <img
+                  src={r2PublicUrl(pkg.coverImageKey)!}
+                  alt={pkg.title}
+                  className="h-32 w-full rounded-lg object-cover"
+                />
+              </div>
+            ) : null}
+
+            <ImageUploadField
+              name="coverImageKey"
+              label={pkg.coverImageKey ? "Replace cover image" : "Cover image"}
+              folder="packages"
+              shape="rect"
+              defaultKey={pkg.coverImageKey ?? undefined}
+            />
 
             <div>
               <Label htmlFor="description">Overview / description</Label>

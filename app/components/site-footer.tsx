@@ -45,8 +45,8 @@ function PaymentLogo({ name }: { name: string }) {
 const PAYMENT_CHANNELS = ["Visa", "Mastercard", "PayPal"];
 
 const DESTINATIONS = [
-  "Everest Region Trek",
-  "Annapurna Region Trek",
+  "Everest Region",
+  "Annapurna Region",
   "Kathmandu",
   "Pokhara",
   "Chitwan",

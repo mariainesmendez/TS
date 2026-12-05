@@ -12,11 +12,11 @@ export const CATEGORIES = [
 ] as const;
 
 const TREK_REGIONS = [
-  "Everest Region Trek",
-  "Annapurna Region Trek",
-  "Manaslu Region Trek",
-  "Mustang Region Trek",
-  "Langtang Region Trek",
+  "Everest Region",
+  "Annapurna Region",
+  "Manaslu Region",
+  "Mustang Region",
+  "Langtang Region",
   "Off the Beaten Trails",
 ] as const;
 
@@ -44,14 +44,14 @@ export const REGION_HIGHLIGHTS = [
     tagline: "Everest Base Camp & Sherpa villages",
     image:
       "https://images.unsplash.com/photo-1544984243-ec57ea16fe25?w=800&q=80&auto=format&fit=crop",
-    query: "subcategory=Everest+Region+Trek",
+    query: "subcategory=Everest+Region",
   },
   {
     name: "Annapurna Region",
     tagline: "Poon Hill, ABC & the Annapurna Circuit",
     image:
       "https://images.unsplash.com/photo-1516939884455-1445c8652f83?w=800&q=80&auto=format&fit=crop",
-    query: "subcategory=Annapurna+Region+Trek",
+    query: "subcategory=Annapurna+Region",
   },
   {
     name: "Pokhara",

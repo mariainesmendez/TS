@@ -232,10 +232,10 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
           <MapPinIcon className="h-4 w-4" />
           {pkg.destination}
         </span>
-        {pkg.durationMinutes ? (
+        {pkg.duration ? (
           <span className="flex items-center gap-1">
             <ClockIcon className="h-4 w-4" />
-            {Math.round(pkg.durationMinutes / 60)} hour(s)
+            {pkg.duration}
           </span>
         ) : null}
         {vendor ? <span>Operated by {vendor.businessName}</span> : null}

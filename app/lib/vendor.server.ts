@@ -98,7 +98,7 @@ export async function createVendorPackage(input: {
   coverImageKey?: string;
   basePriceCents: number;
   currency?: string;
-  durationMinutes?: number;
+  duration?: string;
   highlights?: string;
   itinerary?: string;
   costIncludes?: string;
@@ -125,7 +125,7 @@ export async function createVendorPackage(input: {
     coverImageKey: input.coverImageKey,
     basePriceCents: input.basePriceCents,
     currency,
-    durationMinutes: input.durationMinutes,
+    duration: input.duration,
     highlights: input.highlights,
     itinerary: input.itinerary,
     costIncludes: input.costIncludes,
@@ -165,7 +165,7 @@ export async function updateVendorPackage(
     subcategory: string;
     coverImageKey: string;
     basePriceCents: number;
-    durationMinutes: number;
+    duration: string;
     highlights: string;
     itinerary: string;
     costIncludes: string;

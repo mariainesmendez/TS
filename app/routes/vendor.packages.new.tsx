@@ -5,6 +5,7 @@ import { getDb } from "~/db/client";
 import { packages } from "~/db/schema";
 import { eq } from "drizzle-orm";
 import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
+import { ImageUploadField } from "~/components/image-upload-field";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -32,7 +33,7 @@ export async function action({ request }: Route.ActionArgs) {
   const description = String(form.get("description") ?? "").trim();
   const coverImageKey = String(form.get("coverImageKey") ?? "").trim();
   const priceDollars = Number(form.get("price") ?? 0);
-  const durationMinutes = Number(form.get("durationMinutes") ?? 0) || undefined;
+  const duration = String(form.get("duration") ?? "").trim() || undefined;
   const highlights = String(form.get("highlights") ?? "").trim();
   const itinerary = String(form.get("itinerary") ?? "").trim();
   const costIncludes = String(form.get("costIncludes") ?? "").trim();
@@ -63,7 +64,7 @@ export async function action({ request }: Route.ActionArgs) {
     subcategory: subcategory || undefined,
     coverImageKey: coverImageKey || undefined,
     basePriceCents: Math.round(priceDollars * 100),
-    durationMinutes,
+    duration,
     highlights: highlights || undefined,
     itinerary: itinerary || undefined,
     costIncludes: costIncludes || undefined,
@@ -104,22 +105,12 @@ export default function NewPackage({ actionData }: Route.ComponentProps) {
                 <Input id="price" name="price" type="number" min={0} step="0.01" required />
               </div>
               <div>
-                <Label htmlFor="durationMinutes">Duration (minutes)</Label>
-                <Input id="durationMinutes" name="durationMinutes" type="number" min={0} />
+                <Label htmlFor="duration">Duration</Label>
+                <Input id="duration" name="duration" placeholder="e.g. 1 Day, 5 Hours, 15 Days" />
               </div>
             </div>
 
-            <div>
-              <Label htmlFor="coverImageKey">Cover image URL</Label>
-              <Input
-                id="coverImageKey"
-                name="coverImageKey"
-                placeholder="https://..."
-              />
-              <p className="mt-1 text-xs text-gray-400">
-                Direct image upload isn't available yet — paste an image URL for now.
-              </p>
-            </div>
+            <ImageUploadField name="coverImageKey" label="Cover image" folder="packages" shape="rect" />
 
             <div>
               <Label htmlFor="description">Overview / description</Label>

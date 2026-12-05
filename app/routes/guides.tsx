@@ -59,7 +59,7 @@ export default function Guides({ loaderData }: Route.ComponentProps) {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {guides.map((g) => (
             <Link key={g.id} to={`/guides/${g.id}`}>
               <Card className="h-full overflow-hidden transition-shadow hover:shadow-lg">

@@ -49,7 +49,7 @@ const ALLOWED_IMAGE_TYPES: Record<string, string> = {
 };
 
 api.post("/upload/image", async (c) => {
-  const uploads = (c.env as Env & { UPLOADS?: R2Bucket }).UPLOADS;
+  const uploads = c.env.UPLOADS;
   if (!uploads) {
     return c.json({ error: "uploads_not_configured" }, 503);
   }

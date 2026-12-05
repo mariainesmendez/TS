@@ -270,7 +270,7 @@ export async function adminUpdatePackage(
     subcategory: string;
     coverImageKey: string;
     basePriceCents: number;
-    durationMinutes: number;
+    duration: string;
     highlights: string;
     itinerary: string;
     costIncludes: string;

@@ -18,7 +18,7 @@ export const packages = sqliteTable(
     coverImageKey: text("cover_image_key"), // R2 object key
     basePriceCents: integer("base_price_cents").notNull(),
     currency: text("currency").notNull().default("USD"),
-    durationMinutes: integer("duration_minutes"),
+    duration: text("duration"), // free text, e.g. "1 Day", "5 Hours", "15 Days"
     highlights: text("highlights"), // one bullet per line
     itinerary: text("itinerary"), // one day/entry per line
     costIncludes: text("cost_includes"), // one bullet per line

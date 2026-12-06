@@ -1,6 +1,21 @@
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "~/db/client";
 import { guides, guideInquiries } from "~/db/schema";
+import { slugify } from "~/lib/vendor.server";
+
+async function uniqueGuideSlug(name: string) {
+  const db = getDb();
+  const base = slugify(name) || "guide";
+  let slug = base;
+  let suffix = 1;
+  while (
+    await db.query.guides.findFirst({ where: eq(guides.slug, slug) })
+  ) {
+    suffix += 1;
+    slug = `${base}-${suffix}`;
+  }
+  return slug;
+}
 
 export async function listApprovedGuides() {
   const db = getDb();
@@ -18,6 +33,13 @@ export async function getApprovedGuideById(id: string) {
   });
 }
 
+export async function getApprovedGuideBySlug(slug: string) {
+  const db = getDb();
+  return db.query.guides.findFirst({
+    where: and(eq(guides.slug, slug), eq(guides.status, "approved")),
+  });
+}
+
 export async function createGuideApplication(input: {
   name: string;
   type: "guide" | "porter" | "guide_porter";
@@ -32,9 +54,11 @@ export async function createGuideApplication(input: {
   const db = getDb();
   const id = crypto.randomUUID();
   const now = new Date();
+  const slug = await uniqueGuideSlug(input.name);
 
   await db.insert(guides).values({
     id,
+    slug,
     name: input.name,
     type: input.type,
     bio: input.bio,

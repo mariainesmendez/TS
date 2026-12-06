@@ -1,12 +1,14 @@
 import { Form, Link } from "react-router";
 import type { Route } from "./+types/search";
 import { listPackages } from "~/lib/packages.server";
+import { getSession } from "~/lib/session.server";
+import { listWishlistedPackageIds } from "~/lib/wishlist.server";
 import { CATEGORIES, SUBCATEGORIES } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { cn } from "~/lib/utils";
-import { SearchIcon } from "~/components/icons";
+import { SearchIcon, SlidersIcon } from "~/components/icons";
 
 export function meta() {
   return [{ title: "Search — Tripshor" }];
@@ -26,11 +28,24 @@ export async function loader({ request }: Route.LoaderArgs) {
       )
     : results;
 
-  return { results: filtered, destination, category, subcategory, q };
+  const session = await getSession(request);
+  const wishlistedIds = session?.user
+    ? await listWishlistedPackageIds(session.user.id)
+    : new Set<string>();
+
+  return {
+    results: filtered,
+    destination,
+    category,
+    subcategory,
+    q,
+    wishlistedIds: [...wishlistedIds],
+  };
 }
 
 export default function Search({ loaderData }: Route.ComponentProps) {
-  const { results, category, subcategory, q } = loaderData;
+  const { results, category, subcategory, q, wishlistedIds } = loaderData;
+  const wishlistedSet = new Set(wishlistedIds);
   const subcategoryOptions = category ? SUBCATEGORIES[category] : undefined;
   const hasFilters = category || subcategory || q;
 
@@ -57,9 +72,48 @@ export default function Search({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
 
+      {/* GetYourGuide-style horizontal filter pills — mobile/tablet only;
+          the full category sidebar below covers this role on desktop. */}
+      <div className="border-b bg-white md:hidden dark:bg-gray-950 dark:border-gray-800">
+        <div className="flex gap-2 overflow-x-auto px-4 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+            <SlidersIcon className="h-3.5 w-3.5" />
+            Filters
+          </span>
+          <Link
+            to="/search"
+            className={cn(
+              "shrink-0 rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+              !category
+                ? "border-orange-600 bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400"
+                : "text-gray-700 dark:text-gray-300",
+            )}
+          >
+            All
+          </Link>
+          {CATEGORIES.map((c) => {
+            const active = category === c.value;
+            return (
+              <Link
+                key={c.value}
+                to={`/search?category=${c.value}`}
+                className={cn(
+                  "shrink-0 rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                  active
+                    ? "border-orange-600 bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400"
+                    : "text-gray-700 dark:text-gray-300",
+                )}
+              >
+                {c.label}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="mx-auto max-w-6xl px-4 py-6">
         <div className="flex flex-col gap-6 md:flex-row">
-          <aside className="shrink-0 md:w-64">
+          <aside className="hidden shrink-0 md:block md:w-64">
             <div className="rounded-xl border bg-white p-4 dark:bg-gray-900">
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-sm font-semibold">Categories</p>
@@ -135,7 +189,7 @@ export default function Search({ loaderData }: Route.ComponentProps) {
             ) : (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {results.map((pkg) => (
-                  <PackageCard key={pkg.id} pkg={pkg} />
+                  <PackageCard key={pkg.id} pkg={pkg} wishlisted={wishlistedSet.has(pkg.id)} />
                 ))}
               </div>
             )}

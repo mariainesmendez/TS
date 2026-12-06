@@ -4,6 +4,7 @@ export const guides = sqliteTable(
   "guides",
   {
     id: text("id").primaryKey(),
+    slug: text("slug").unique(),
     name: text("name").notNull(),
     type: text("type", { enum: ["guide", "porter", "guide_porter"] }).notNull(),
     bio: text("bio").notNull(),

@@ -15,6 +15,18 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // Canonicalize to https://tripshor.com — drop www, upgrade http.
+    // Scoped to the real domain only, so local dev (always http://localhost)
+    // isn't caught in a redirect loop.
+    if (
+      url.hostname === "www.tripshor.com" ||
+      (url.hostname === "tripshor.com" && url.protocol === "http:")
+    ) {
+      url.hostname = "tripshor.com";
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (url.pathname.startsWith("/api/")) {
       return api.fetch(request, env, ctx);
     }

@@ -1,6 +1,6 @@
 import { Form, Link, data } from "react-router";
-import type { Route } from "./+types/guides.$id";
-import { getApprovedGuideById, createGuideInquiry } from "~/lib/guides.server";
+import type { Route } from "./+types/guides.$slug";
+import { getApprovedGuideBySlug, createGuideInquiry } from "~/lib/guides.server";
 import { r2PublicUrl } from "~/lib/images.server";
 import { getSession } from "~/lib/session.server";
 import { Card, CardContent } from "~/components/ui/card";
@@ -25,7 +25,7 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  const guide = await getApprovedGuideById(params.id);
+  const guide = await getApprovedGuideBySlug(params.slug);
   if (!guide) throw new Response("Not found", { status: 404 });
   const session = await getSession(request);
   return {
@@ -35,7 +35,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  const guide = await getApprovedGuideById(params.id);
+  const guide = await getApprovedGuideBySlug(params.slug);
   if (!guide) throw new Response("Not found", { status: 404 });
 
   const form = await request.formData();

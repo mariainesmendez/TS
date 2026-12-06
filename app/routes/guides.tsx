@@ -62,7 +62,7 @@ export default function Guides({ loaderData }: Route.ComponentProps) {
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {guides.map((g) => (
-            <Link key={g.id} to={`/guides/${g.id}`}>
+            <Link key={g.id} to={`/guides/${g.slug ?? g.id}`}>
               <Card className="h-full overflow-hidden transition-shadow hover:shadow-lg">
                 <div className="aspect-square w-full overflow-hidden bg-gray-100">
                   {g.photoUrl ? (

@@ -8,3 +8,4 @@ export * from "./pages";
 export * from "./transport";
 export * from "./journal";
 export * from "./hotels";
+export * from "./wishlist";

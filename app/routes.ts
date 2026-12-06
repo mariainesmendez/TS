@@ -10,9 +10,11 @@ export default [
     route("guides", "routes/guides.tsx"),
     route("guides/apply", "routes/guides.apply.tsx"),
     route("guides/apply/thanks", "routes/guides.apply.thanks.tsx"),
-    route("guides/:id", "routes/guides.$id.tsx"),
+    route("guides/:slug", "routes/guides.$slug.tsx"),
     route("packages/:slug", "routes/packages.$slug.tsx"),
     route("bookings/:voucherCode", "routes/bookings.$voucherCode.tsx"),
+    route("wishlist", "routes/wishlist.tsx"),
+    route("wishlist/toggle", "routes/wishlist.toggle.tsx"),
     route("login", "routes/login.tsx"),
     route("signup", "routes/signup.tsx"),
     route("vendor", "routes/vendor.tsx"),
@@ -21,6 +23,7 @@ export default [
     route("journal/:slug", "routes/journal.$slug.tsx"),
     route("hotels", "routes/hotels.tsx"),
     route("hotels/:slug", "routes/hotels.$slug.tsx"),
+    route("sitemap.xml", "routes/sitemap.tsx"),
     // Root-level CMS page slugs (e.g. /kishor-bhatta) — kept last so every
     // static route above wins the match first.
     route(":slug", "routes/pages.$slug.tsx"),

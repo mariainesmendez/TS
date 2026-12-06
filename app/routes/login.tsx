@@ -4,7 +4,7 @@ import { authClient } from "~/lib/auth-client";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { EyeIcon, EyeOffIcon } from "~/components/icons";
+import { EyeIcon, EyeOffIcon, GoogleIcon, FacebookIcon } from "~/components/icons";
 
 export function meta() {
   return [{ title: "Sign in — Tripshor" }];
@@ -17,6 +17,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [comingSoon, setComingSoon] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -99,6 +100,38 @@ export default function Login() {
               {loading ? "Signing in..." : "Sign in"}
             </Button>
           </form>
+
+          <div className="mt-6 flex items-center gap-3">
+            <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+            <span className="text-xs text-gray-400">or continue with</span>
+            <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setComingSoon("Google sign-in")}
+              className="h-11 gap-2 rounded-xl"
+            >
+              <GoogleIcon className="h-4 w-4" />
+              Google
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setComingSoon("Facebook sign-in")}
+              className="h-11 gap-2 rounded-xl"
+            >
+              <FacebookIcon className="h-4 w-4 text-[#1877F2]" />
+              Facebook
+            </Button>
+          </div>
+          {comingSoon ? (
+            <p className="mt-2 text-center text-xs text-gray-500">
+              {comingSoon} is coming soon.
+            </p>
+          ) : null}
 
           <p className="mt-4 text-center text-sm text-gray-500">
             Don&apos;t have an account?{" "}

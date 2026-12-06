@@ -2,6 +2,8 @@ import { useRef } from "react";
 import { Link, Form } from "react-router";
 import type { Route } from "./+types/home";
 import { listPackages } from "~/lib/packages.server";
+import { getSession } from "~/lib/session.server";
+import { listWishlistedPackageIds } from "~/lib/wishlist.server";
 import { REGION_HIGHLIGHTS, CATEGORIES } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
 import { HeroMedia } from "~/components/hero-media";
@@ -25,7 +27,7 @@ import {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Tripshor — Explore Nepal: Trekking, climbing & expeditions" },
+    { title: "Tripshor - Lets Explore Nepal 2027/2028" },
     {
       name: "description",
       content:
@@ -34,9 +36,13 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
   const featured = await listPackages();
-  return { featured };
+  const session = await getSession(request);
+  const wishlistedIds = session?.user
+    ? await listWishlistedPackageIds(session.user.id)
+    : new Set<string>();
+  return { featured, wishlistedIds: [...wishlistedIds] };
 }
 
 const CATEGORY_ICONS = {
@@ -115,7 +121,8 @@ const WHY_TRIPSHOR = [
 ];
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { featured } = loaderData;
+  const { featured, wishlistedIds } = loaderData;
+  const wishlistedSet = new Set(wishlistedIds);
   const carouselRef = useRef<HTMLDivElement>(null);
 
   function scrollCarousel(dir: 1 | -1) {
@@ -137,7 +144,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
         <div className="relative px-4 py-20 text-center text-white sm:py-28">
           <h1 className="text-3xl font-bold tracking-tight drop-shadow sm:text-5xl">
-            Explore Nepal — trekking, climbing & expeditions in the Himalaya
+            Tripshor - Lets Explore Nepal 2027/2028
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-white/90 drop-shadow">
             Book your next adventure with trusted local guides and operators.
@@ -239,7 +246,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           >
             {featured.map((pkg) => (
               <div key={pkg.id} className="w-44 flex-none sm:w-56">
-                <PackageCard pkg={pkg} />
+                <PackageCard pkg={pkg} wishlisted={wishlistedSet.has(pkg.id)} />
               </div>
             ))}
           </div>

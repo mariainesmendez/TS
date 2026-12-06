@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "~/components/ui/sheet";
 import { authClient } from "~/lib/auth-client";
-import { ChevronDownIcon, MenuIcon, XCircleIcon } from "~/components/icons";
+import { ChevronDownIcon, MenuIcon, XCircleIcon, HeartIcon } from "~/components/icons";
 import { Logo } from "~/components/logo";
 
 type SessionUser = { name: string } | null;
@@ -190,7 +190,14 @@ export function SiteHeader() {
           </Link>
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 text-sm md:flex">
+        <div className="ml-auto hidden items-center gap-3 text-sm md:flex">
+          <Link
+            to="/wishlist"
+            aria-label="Wishlist"
+            className="text-gray-500 hover:text-orange-600 dark:text-gray-400"
+          >
+            <HeartIcon className="h-5 w-5" />
+          </Link>
           <AuthActions user={user} loaded={loaded} />
         </div>
 
@@ -272,6 +279,15 @@ export function SiteHeader() {
                 className="mt-4 rounded-md px-2 py-2 font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
               >
                 About
+              </Link>
+
+              <Link
+                to="/wishlist"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2 rounded-md px-2 py-2 font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <HeartIcon className="h-4 w-4" />
+                Wishlist
               </Link>
 
               <div className="mt-4 flex flex-col gap-2 border-t pt-4">

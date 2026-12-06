@@ -1,0 +1,62 @@
+import { eq } from "drizzle-orm";
+import { getDb } from "~/db/client";
+import { packages, hotels, vehicles, guides, journalPosts, pages } from "~/db/schema";
+
+export type SitemapEntry = { loc: string; lastmod?: Date | null };
+
+export async function listSitemapEntries(baseUrl: string): Promise<SitemapEntry[]> {
+  const db = getDb();
+
+  const [publishedPackages, publishedHotels, publishedVehicles, approvedGuides, posts, cmsPages] =
+    await Promise.all([
+      db
+        .select({ slug: packages.slug, updatedAt: packages.updatedAt })
+        .from(packages)
+        .where(eq(packages.status, "published")),
+      db
+        .select({ slug: hotels.slug, updatedAt: hotels.updatedAt })
+        .from(hotels)
+        .where(eq(hotels.status, "published")),
+      db
+        .select({ slug: vehicles.slug, updatedAt: vehicles.updatedAt })
+        .from(vehicles)
+        .where(eq(vehicles.status, "published")),
+      db.select({ slug: guides.slug }).from(guides).where(eq(guides.status, "approved")),
+      db
+        .select({ slug: journalPosts.slug, updatedAt: journalPosts.updatedAt })
+        .from(journalPosts)
+        .where(eq(journalPosts.status, "published")),
+      db.select({ slug: pages.slug, updatedAt: pages.updatedAt }).from(pages).where(eq(pages.status, "published")),
+    ]);
+
+  const entries: SitemapEntry[] = [
+    { loc: `${baseUrl}/` },
+    { loc: `${baseUrl}/about` },
+    { loc: `${baseUrl}/search` },
+    { loc: `${baseUrl}/transport` },
+    { loc: `${baseUrl}/guides` },
+    { loc: `${baseUrl}/journal` },
+    { loc: `${baseUrl}/hotels` },
+  ];
+
+  for (const p of publishedPackages) {
+    entries.push({ loc: `${baseUrl}/packages/${p.slug}`, lastmod: p.updatedAt });
+  }
+  for (const h of publishedHotels) {
+    entries.push({ loc: `${baseUrl}/hotels/${h.slug}`, lastmod: h.updatedAt });
+  }
+  for (const v of publishedVehicles) {
+    if (v.slug) entries.push({ loc: `${baseUrl}/transport/${v.slug}`, lastmod: v.updatedAt });
+  }
+  for (const g of approvedGuides) {
+    if (g.slug) entries.push({ loc: `${baseUrl}/guides/${g.slug}` });
+  }
+  for (const post of posts) {
+    entries.push({ loc: `${baseUrl}/journal/${post.slug}`, lastmod: post.updatedAt });
+  }
+  for (const page of cmsPages) {
+    entries.push({ loc: `${baseUrl}/${page.slug}`, lastmod: page.updatedAt });
+  }
+
+  return entries;
+}

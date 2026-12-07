@@ -1,6 +1,8 @@
 import { Form, Link, data } from "react-router";
 import type { Route } from "./+types/guides.$slug";
 import { getApprovedGuideBySlug, createGuideInquiry } from "~/lib/guides.server";
+import { listApprovedComments } from "~/lib/comments.server";
+import { CommentSection } from "~/components/comment-section";
 import { r2PublicUrl } from "~/lib/images.server";
 import { getSession } from "~/lib/session.server";
 import { Card, CardContent } from "~/components/ui/card";
@@ -9,6 +11,7 @@ import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { ImagePlaceholder } from "~/components/image-placeholder";
+import { DatePicker } from "~/components/date-picker";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [
@@ -28,9 +31,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const guide = await getApprovedGuideBySlug(params.slug);
   if (!guide) throw new Response("Not found", { status: 404 });
   const session = await getSession(request);
+  const comments = await listApprovedComments("guide", guide.id);
   return {
     guide: { ...guide, photoUrl: r2PublicUrl(guide.photoKey) },
     user: session?.user ?? null,
+    comments,
   };
 }
 
@@ -65,7 +70,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export default function GuideDetail({ loaderData, actionData }: Route.ComponentProps) {
-  const { guide, user } = loaderData;
+  const { guide, user, comments } = loaderData;
   const result = actionData as { error?: string; success?: boolean } | undefined;
 
   const languages = guide.languages.split(",").map((s) => s.trim()).filter(Boolean);
@@ -135,6 +140,13 @@ export default function GuideDetail({ loaderData, actionData }: Route.ComponentP
               ))}
             </div>
           </div>
+
+          <CommentSection
+            entityType="guide"
+            entityId={guide.id}
+            comments={comments}
+            currentUserName={user?.name}
+          />
         </div>
 
         <div>
@@ -182,12 +194,9 @@ export default function GuideDetail({ loaderData, actionData }: Route.ComponentP
                   </div>
                   <div>
                     <Label htmlFor="tripDate">Trip date (optional)</Label>
-                    <input
-                      id="tripDate"
-                      name="tripDate"
-                      type="date"
-                      className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                    />
+                    <div className="mt-1">
+                      <DatePicker id="tripDate" name="tripDate" />
+                    </div>
                   </div>
                   <div>
                     <Label htmlFor="message">Message</Label>

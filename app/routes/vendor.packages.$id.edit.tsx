@@ -5,8 +5,10 @@ import {
   getVendorPackage,
   updateVendorPackage,
 } from "~/lib/vendor.server";
+import { setPackageGallery } from "~/lib/packages.server";
 import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
 import { ImageUploadField } from "~/components/image-upload-field";
+import { GalleryUploadField } from "~/components/gallery-upload-field";
 import { r2PublicUrl } from "~/lib/images.server";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -26,6 +28,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   return {
     ...result,
     coverImageUrl: r2PublicUrl(result.package.coverImageKey),
+    galleryImages: result.gallery.map((g) => ({ key: g.objectKey, url: r2PublicUrl(g.objectKey) })),
   };
 }
 
@@ -62,6 +65,11 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
+  const owned = await getVendorPackage(vendor.id, params.id);
+  if (!owned) {
+    throw new Response("Not found", { status: 404 });
+  }
+
   await updateVendorPackage(vendor.id, params.id, {
     title,
     destination,
@@ -78,11 +86,14 @@ export async function action({ request, params }: Route.ActionArgs) {
     costExcludes: costExcludes || undefined,
   });
 
+  const galleryImageKeys = form.getAll("galleryImageKeys").map(String).filter(Boolean);
+  await setPackageGallery(params.id, galleryImageKeys);
+
   return redirect(`/vendor/packages/${params.id}/edit`);
 }
 
 export default function EditPackage({ loaderData, actionData }: Route.ComponentProps) {
-  const { package: pkg, coverImageUrl } = loaderData;
+  const { package: pkg, coverImageUrl, galleryImages } = loaderData;
   const error = (actionData as { error?: string } | undefined)?.error;
 
   return (
@@ -167,6 +178,13 @@ export default function EditPackage({ loaderData, actionData }: Route.ComponentP
               folder="packages"
               shape="rect"
               defaultKey={pkg.coverImageKey ?? undefined}
+            />
+
+            <GalleryUploadField
+              name="galleryImageKeys"
+              folder="packages"
+              label="Gallery photos (shown in the package photo grid)"
+              defaultImages={galleryImages}
             />
 
             <div>

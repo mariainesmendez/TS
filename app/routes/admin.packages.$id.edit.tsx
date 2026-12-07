@@ -1,8 +1,10 @@
 import { Form, Link, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.packages.$id.edit";
 import { getPackageById, adminUpdatePackage, requireAdmin } from "~/lib/admin.server";
+import { setPackageGallery } from "~/lib/packages.server";
 import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
 import { ImageUploadField } from "~/components/image-upload-field";
+import { GalleryUploadField } from "~/components/gallery-upload-field";
 import { r2PublicUrl } from "~/lib/images.server";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -49,6 +51,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   return {
     ...result,
     coverImageUrl: r2PublicUrl(result.package.coverImageKey),
+    galleryImages: result.gallery.map((g) => ({ key: g.objectKey, url: r2PublicUrl(g.objectKey) })),
   };
 }
 
@@ -110,11 +113,14 @@ export async function action({ request, params }: Route.ActionArgs) {
     extraServices,
   });
 
+  const galleryImageKeys = form.getAll("galleryImageKeys").map(String).filter(Boolean);
+  await setPackageGallery(params.id, galleryImageKeys);
+
   return redirect(`/admin/packages/${params.id}/edit`);
 }
 
 export default function AdminPackageEdit({ loaderData, actionData }: Route.ComponentProps) {
-  const { package: pkg, coverImageUrl } = loaderData;
+  const { package: pkg, coverImageUrl, galleryImages } = loaderData;
   const error = (actionData as { error?: string } | undefined)?.error;
 
   return (
@@ -210,6 +216,13 @@ export default function AdminPackageEdit({ loaderData, actionData }: Route.Compo
               folder="packages"
               shape="rect"
               defaultKey={pkg.coverImageKey ?? undefined}
+            />
+
+            <GalleryUploadField
+              name="galleryImageKeys"
+              folder="packages"
+              label="Gallery photos (shown in the package photo grid)"
+              defaultImages={galleryImages}
             />
 
             <div>

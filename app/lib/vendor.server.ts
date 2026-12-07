@@ -1,10 +1,11 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { redirect } from "react-router";
 import { getDb } from "~/db/client";
 import {
   vendors,
   packages,
   packageOptions,
+  packageImages,
   bookings,
   user,
 } from "~/db/schema";
@@ -78,12 +79,16 @@ export async function getVendorPackage(vendorId: string, packageId: string) {
   });
   if (!pkg) return null;
 
-  const options = await db
-    .select()
-    .from(packageOptions)
-    .where(eq(packageOptions.packageId, packageId));
+  const [options, gallery] = await Promise.all([
+    db.select().from(packageOptions).where(eq(packageOptions.packageId, packageId)),
+    db
+      .select()
+      .from(packageImages)
+      .where(eq(packageImages.packageId, packageId))
+      .orderBy(asc(packageImages.position)),
+  ]);
 
-  return { package: pkg, options };
+  return { package: pkg, options, gallery };
 }
 
 export async function createVendorPackage(input: {

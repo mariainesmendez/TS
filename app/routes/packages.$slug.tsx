@@ -1,7 +1,10 @@
 import { Form, Link, data, redirect } from "react-router";
+import { format } from "date-fns";
 import type { Route } from "./+types/packages.$slug";
 import { getPackageBySlug } from "~/lib/packages.server";
 import { listReviewsForPackage, getReviewableBooking, createReview } from "~/lib/reviews.server";
+import { listApprovedComments } from "~/lib/comments.server";
+import { CommentSection } from "~/components/comment-section";
 import { formatPrice } from "~/components/package-card";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent } from "~/components/ui/card";
@@ -9,6 +12,9 @@ import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { ImagePlaceholder } from "~/components/image-placeholder";
+import { DatePicker } from "~/components/date-picker";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
+import { r2PublicUrl } from "~/lib/images.server";
 import { getDb } from "~/db/client";
 import { bookings } from "~/db/schema";
 import { getSession } from "~/lib/session.server";
@@ -22,6 +28,7 @@ import {
   CheckIcon,
   XCircleIcon,
   TicketIcon,
+  GridIcon,
 } from "~/components/icons";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -53,13 +60,22 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response("Not found", { status: 404 });
   }
   const session = await getSession(request);
-  const [reviews, reviewableBooking] = await Promise.all([
+  const [reviews, reviewableBooking, comments] = await Promise.all([
     listReviewsForPackage(result.package.id),
     session?.user
       ? getReviewableBooking(session.user.id, result.package.id)
       : Promise.resolve(null),
+    listApprovedComments("package", result.package.id),
   ]);
-  return { ...result, user: session?.user ?? null, reviews, reviewableBooking };
+  return {
+    ...result,
+    package: { ...result.package, coverImageUrl: r2PublicUrl(result.package.coverImageKey) },
+    gallery: result.gallery.map((g) => ({ ...g, url: r2PublicUrl(g.objectKey) })),
+    user: session?.user ?? null,
+    reviews,
+    reviewableBooking,
+    comments,
+  };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -159,7 +175,7 @@ type Faq = { question: string; answer: string };
 type ExtraService = { name: string; price?: string; suffix?: string };
 
 export default function PackageDetail({ loaderData, actionData }: Route.ComponentProps) {
-  const { package: pkg, vendor, options, user, reviews, reviewableBooking, gallery } = loaderData;
+  const { package: pkg, vendor, options, user, reviews, reviewableBooking, gallery, comments } = loaderData;
   const result = actionData as
     | { error?: string; reviewSuccess?: boolean }
     | undefined;
@@ -184,12 +200,13 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
     return false;
   });
 
-  const heroImage = gallery[0]?.objectKey ?? pkg.coverImageKey;
-  const sideThumbs = (pkg.coverImageKey ? gallery : gallery.slice(1)).slice(0, 4);
-  const extraPhotoCount = Math.max(
-    0,
-    (pkg.coverImageKey ? gallery.length : gallery.length - 1) - 4,
-  );
+  const allPhotos = [
+    ...(pkg.coverImageUrl ? [{ url: pkg.coverImageUrl, alt: pkg.title }] : []),
+    ...gallery.filter((g) => g.url).map((g) => ({ url: g.url as string, alt: g.alt ?? pkg.title })),
+  ];
+  const heroImage = allPhotos[0]?.url;
+  const sideThumbs = allPhotos.slice(1, 5);
+  const extraPhotoCount = Math.max(0, allPhotos.length - 5);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
@@ -243,27 +260,56 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
       </div>
 
       {heroImage ? (
-        <div className="mt-4 grid grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl sm:h-[420px]">
-          <img
-            src={heroImage}
-            alt={pkg.title}
-            className="col-span-4 row-span-2 aspect-[16/10] w-full object-cover sm:col-span-2 sm:aspect-auto sm:h-full"
-          />
-          {sideThumbs.map((img, i) => (
-            <div key={img.id} className="relative col-span-2 hidden sm:block">
-              <img
-                src={img.objectKey}
-                alt={img.alt ?? pkg.title}
-                className="h-full w-full object-cover"
-              />
-              {i === sideThumbs.length - 1 && extraPhotoCount > 0 ? (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white">
-                  +{extraPhotoCount} photos
-                </div>
-              ) : null}
+        <Dialog>
+          <div className="relative mt-4 grid grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl sm:h-[420px]">
+            <img
+              src={heroImage}
+              alt={pkg.title}
+              className="col-span-4 row-span-2 aspect-[16/10] w-full object-cover sm:col-span-2 sm:aspect-auto sm:h-full"
+            />
+            {sideThumbs.map((img, i) => (
+              <div key={img.url} className="relative col-span-2 hidden sm:block">
+                <img src={img.url} alt={img.alt} className="h-full w-full object-cover" />
+                {i === sideThumbs.length - 1 && extraPhotoCount > 0 ? (
+                  <DialogTrigger asChild>
+                    <button
+                      type="button"
+                      className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white hover:bg-black/60"
+                    >
+                      +{extraPhotoCount} photos
+                    </button>
+                  </DialogTrigger>
+                ) : null}
+              </div>
+            ))}
+            {allPhotos.length > 1 ? (
+              <DialogTrigger asChild>
+                <button
+                  type="button"
+                  className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-gray-900 shadow hover:bg-gray-100"
+                >
+                  <GridIcon className="h-4 w-4" />
+                  View all photos ({allPhotos.length})
+                </button>
+              </DialogTrigger>
+            ) : null}
+          </div>
+          <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{pkg.title} — {allPhotos.length} photos</DialogTitle>
+            </DialogHeader>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {allPhotos.map((img) => (
+                <img
+                  key={img.url}
+                  src={img.url}
+                  alt={img.alt}
+                  className="aspect-square w-full rounded-lg object-cover"
+                />
+              ))}
             </div>
-          ))}
-        </div>
+          </DialogContent>
+        </Dialog>
       ) : (
         <div className="mt-4 aspect-[16/9] w-full overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 sm:h-[420px] sm:aspect-auto">
           <ImagePlaceholder logoClassName="h-16" />
@@ -520,6 +566,13 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
               )
             ) : null}
           </div>
+
+          <CommentSection
+            entityType="package"
+            entityId={pkg.id}
+            comments={comments}
+            currentUserName={user?.name}
+          />
         </div>
 
         <div>
@@ -580,13 +633,9 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
 
                 <div>
                   <Label htmlFor="travelDate">Travel date</Label>
-                  <input
-                    id="travelDate"
-                    name="travelDate"
-                    type="date"
-                    required
-                    className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                  />
+                  <div className="mt-1">
+                    <DatePicker id="travelDate" name="travelDate" required min={format(new Date(), "yyyy-MM-dd")} />
+                  </div>
                 </div>
 
                 <div>

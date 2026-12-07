@@ -1,6 +1,9 @@
 import { Form, Link, data } from "react-router";
+import { format } from "date-fns";
 import type { Route } from "./+types/hotels.$slug";
 import { getPublishedHotelBySlug, createHotelInquiry } from "~/lib/hotels.server";
+import { listApprovedComments } from "~/lib/comments.server";
+import { CommentSection } from "~/components/comment-section";
 import { r2PublicUrl } from "~/lib/images.server";
 import { getSession } from "~/lib/session.server";
 import { Card, CardContent } from "~/components/ui/card";
@@ -8,6 +11,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { ImagePlaceholder } from "~/components/image-placeholder";
+import { DatePicker } from "~/components/date-picker";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData ? `${loaderData.hotel.name} — Tripshor Hotels` : "Tripshor" }];
@@ -17,9 +21,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const hotel = await getPublishedHotelBySlug(params.slug);
   if (!hotel) throw new Response("Not found", { status: 404 });
   const session = await getSession(request);
+  const comments = await listApprovedComments("hotel", hotel.id);
   return {
     hotel: { ...hotel, coverImageUrl: r2PublicUrl(hotel.coverImageKey) },
     user: session?.user ?? null,
+    comments,
   };
 }
 
@@ -55,7 +61,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export default function HotelDetail({ loaderData, actionData }: Route.ComponentProps) {
-  const { hotel, user } = loaderData;
+  const { hotel, user, comments } = loaderData;
   const result = actionData as { error?: string; success?: boolean } | undefined;
   const amenities = (hotel.amenities ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 
@@ -116,6 +122,13 @@ export default function HotelDetail({ loaderData, actionData }: Route.ComponentP
               </div>
             </div>
           ) : null}
+
+          <CommentSection
+            entityType="hotel"
+            entityId={hotel.id}
+            comments={comments}
+            currentUserName={user?.name}
+          />
         </div>
 
         <div>
@@ -157,21 +170,15 @@ export default function HotelDetail({ loaderData, actionData }: Route.ComponentP
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor="checkIn">Check-in</Label>
-                      <input
-                        id="checkIn"
-                        name="checkIn"
-                        type="date"
-                        className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                      />
+                      <div className="mt-1">
+                        <DatePicker id="checkIn" name="checkIn" min={format(new Date(), "yyyy-MM-dd")} />
+                      </div>
                     </div>
                     <div>
                       <Label htmlFor="checkOut">Check-out</Label>
-                      <input
-                        id="checkOut"
-                        name="checkOut"
-                        type="date"
-                        className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                      />
+                      <div className="mt-1">
+                        <DatePicker id="checkOut" name="checkOut" min={format(new Date(), "yyyy-MM-dd")} />
+                      </div>
                     </div>
                   </div>
                   <div>

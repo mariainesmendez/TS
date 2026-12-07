@@ -63,3 +63,18 @@ export async function getPackageBySlug(slug: string) {
 
   return { package: pkg, vendor, options, availability: slots, gallery };
 }
+
+/** Replaces a package's gallery with the given object keys, in order. */
+export async function setPackageGallery(packageId: string, objectKeys: string[]) {
+  const db = getDb();
+  await db.delete(packageImages).where(eq(packageImages.packageId, packageId));
+  if (objectKeys.length === 0) return;
+  await db.insert(packageImages).values(
+    objectKeys.map((objectKey, position) => ({
+      id: crypto.randomUUID(),
+      packageId,
+      objectKey,
+      position,
+    })),
+  );
+}

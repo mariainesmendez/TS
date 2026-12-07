@@ -1,6 +1,19 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "~/db/client";
-import { vendors, packages, packageOptions, bookings, user, guides } from "~/db/schema";
+import {
+  vendors,
+  packages,
+  packageOptions,
+  packageImages,
+  bookings,
+  user,
+  guides,
+  vehicles,
+  vehicleInquiries,
+  guideInquiries,
+  hotels,
+  hotelInquiries,
+} from "~/db/schema";
 import { requireUserOrRedirect } from "~/lib/session.server";
 
 export async function requireAdmin(request: Request) {
@@ -252,11 +265,15 @@ export async function getPackageById(packageId: string) {
   const db = getDb();
   const pkg = await db.query.packages.findFirst({ where: eq(packages.id, packageId) });
   if (!pkg) return null;
-  const options = await db
-    .select()
-    .from(packageOptions)
-    .where(eq(packageOptions.packageId, packageId));
-  return { package: pkg, options };
+  const [options, gallery] = await Promise.all([
+    db.select().from(packageOptions).where(eq(packageOptions.packageId, packageId)),
+    db
+      .select()
+      .from(packageImages)
+      .where(eq(packageImages.packageId, packageId))
+      .orderBy(asc(packageImages.position)),
+  ]);
+  return { package: pkg, options, gallery };
 }
 
 export async function adminUpdatePackage(
@@ -323,4 +340,91 @@ export async function adminSetBookingStatus(
     .update(bookings)
     .set({ status, updatedAt: new Date() })
     .where(eq(bookings.id, bookingId));
+}
+
+export async function listVehicleInquiries() {
+  const db = getDb();
+  return db
+    .select({
+      id: vehicleInquiries.id,
+      customerName: vehicleInquiries.customerName,
+      customerEmail: vehicleInquiries.customerEmail,
+      customerPhone: vehicleInquiries.customerPhone,
+      travelDate: vehicleInquiries.travelDate,
+      pax: vehicleInquiries.pax,
+      message: vehicleInquiries.message,
+      status: vehicleInquiries.status,
+      createdAt: vehicleInquiries.createdAt,
+      vehicleTitle: vehicles.title,
+    })
+    .from(vehicleInquiries)
+    .innerJoin(vehicles, eq(vehicles.id, vehicleInquiries.vehicleId))
+    .orderBy(desc(vehicleInquiries.createdAt))
+    .limit(200);
+}
+
+export async function adminSetVehicleInquiryStatus(
+  inquiryId: string,
+  status: "pending" | "contacted" | "closed",
+) {
+  const db = getDb();
+  await db.update(vehicleInquiries).set({ status }).where(eq(vehicleInquiries.id, inquiryId));
+}
+
+export async function listGuideInquiries() {
+  const db = getDb();
+  return db
+    .select({
+      id: guideInquiries.id,
+      customerName: guideInquiries.customerName,
+      customerEmail: guideInquiries.customerEmail,
+      customerPhone: guideInquiries.customerPhone,
+      tripDate: guideInquiries.tripDate,
+      message: guideInquiries.message,
+      status: guideInquiries.status,
+      createdAt: guideInquiries.createdAt,
+      guideName: guides.name,
+    })
+    .from(guideInquiries)
+    .innerJoin(guides, eq(guides.id, guideInquiries.guideId))
+    .orderBy(desc(guideInquiries.createdAt))
+    .limit(200);
+}
+
+export async function adminSetGuideInquiryStatus(
+  inquiryId: string,
+  status: "pending" | "contacted" | "closed",
+) {
+  const db = getDb();
+  await db.update(guideInquiries).set({ status }).where(eq(guideInquiries.id, inquiryId));
+}
+
+export async function listHotelInquiries() {
+  const db = getDb();
+  return db
+    .select({
+      id: hotelInquiries.id,
+      customerName: hotelInquiries.customerName,
+      customerEmail: hotelInquiries.customerEmail,
+      customerPhone: hotelInquiries.customerPhone,
+      checkIn: hotelInquiries.checkIn,
+      checkOut: hotelInquiries.checkOut,
+      guests: hotelInquiries.guests,
+      message: hotelInquiries.message,
+      status: hotelInquiries.status,
+      createdAt: hotelInquiries.createdAt,
+      hotelName: hotels.name,
+    })
+    .from(hotelInquiries)
+    .innerJoin(hotels, eq(hotels.id, hotelInquiries.hotelId))
+    .orderBy(desc(hotelInquiries.createdAt))
+    .limit(200);
+}
+
+export async function adminSetHotelInquiryStatus(
+  inquiryId: string,
+  status: "pending" | "contacted" | "closed",
+) {
+  const db = getDb();
+  await db.update(hotelInquiries).set({ status }).where(eq(hotelInquiries.id, inquiryId));
 }

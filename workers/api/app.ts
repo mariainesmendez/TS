@@ -35,6 +35,10 @@ api.get("/packages", async (c) => {
 // it requires an admin session; otherwise anyone could use this endpoint as
 // free, unmetered file storage against tripshor's R2 bucket and bill.
 const PUBLIC_UPLOAD_FOLDERS = new Set(["guides"]);
+// Vendors manage their own packages' photos, so "packages" accepts the
+// vendor role too (in addition to admin); every other folder here is
+// admin-authored content.
+const VENDOR_UPLOAD_FOLDERS = new Set(["packages"]);
 const ADMIN_UPLOAD_FOLDERS = new Set(["pages", "packages", "journal", "hotels", "vehicles"]);
 
 // Raster types only — image/svg+xml is deliberately excluded. An SVG can
@@ -79,7 +83,9 @@ api.post("/upload/image", async (c) => {
 
   if (!PUBLIC_UPLOAD_FOLDERS.has(folder)) {
     const session = await getAuth().api.getSession({ headers: c.req.raw.headers });
-    if ((session?.user as { role?: string } | undefined)?.role !== "admin") {
+    const role = (session?.user as { role?: string } | undefined)?.role;
+    const allowed = role === "admin" || (VENDOR_UPLOAD_FOLDERS.has(folder) && role === "vendor");
+    if (!allowed) {
       return c.json({ error: "unauthorized" }, 401);
     }
   }

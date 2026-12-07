@@ -9,3 +9,4 @@ export * from "./transport";
 export * from "./journal";
 export * from "./hotels";
 export * from "./wishlist";
+export * from "./comments";

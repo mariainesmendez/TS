@@ -1,6 +1,7 @@
 import { Form } from "react-router";
 import { Button } from "~/components/ui/button";
-import { MapPinIcon, CalendarIcon, SearchIcon } from "~/components/icons";
+import { MapPinIcon, SearchIcon } from "~/components/icons";
+import { DatePicker } from "~/components/date-picker";
 import { cn } from "~/lib/utils";
 
 export function TransportSearchForm({
@@ -80,17 +81,7 @@ export function TransportSearchForm({
           <label htmlFor="arrivalDate" className="mb-1 block text-xs font-semibold text-gray-500">
             Arrival date
           </label>
-          <div className="relative">
-            <CalendarIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
-            <input
-              id="arrivalDate"
-              name="arrivalDate"
-              type="date"
-              defaultValue={arrivalDate}
-              style={{ colorScheme: "light" }}
-              className="h-11 w-full rounded-lg border bg-white pr-3 pl-9 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
-            />
-          </div>
+          <DatePicker id="arrivalDate" name="arrivalDate" defaultValue={arrivalDate} />
         </div>
       ) : null}
 
@@ -98,17 +89,7 @@ export function TransportSearchForm({
         <label htmlFor="departureDate" className="mb-1 block text-xs font-semibold text-gray-500">
           Departure date
         </label>
-        <div className="relative">
-          <CalendarIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
-            id="departureDate"
-            name="departureDate"
-            type="date"
-            defaultValue={departureDate}
-            style={{ colorScheme: "light" }}
-            className="h-11 w-full rounded-lg border bg-white pr-3 pl-9 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-        </div>
+        <DatePicker id="departureDate" name="departureDate" defaultValue={departureDate} />
       </div>
 
       <Button type="submit" className="h-11 gap-1.5">

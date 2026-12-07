@@ -528,9 +528,33 @@ export function BikeIcon(props: IconProps) {
   );
 }
 
+export function GridIcon(props: IconProps) {
+  return base(
+    <>
+      <rect width="7" height="7" x="3" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="14" rx="1" />
+      <rect width="7" height="7" x="3" y="14" rx="1" />
+    </>,
+    props,
+  );
+}
+
+export function ChevronLeftIcon(props: IconProps) {
+  return base(<path d="m15 18-6-6 6-6" />, props);
+}
+
+export function ChevronRightIcon(props: IconProps) {
+  return base(<path d="m9 18 6-6-6-6" />, props);
+}
+
 export function PlaneIcon(props: IconProps) {
   return base(
     <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-1 0-1.3.4l-.7.7a1 1 0 0 0 .3 1.6l5.9 2.5-2 2.9H3.5a1 1 0 0 0-.7.3l-.5.5a1 1 0 0 0 .2 1.6l3.4 1.6 1.6 3.4a1 1 0 0 0 1.6.2l.5-.5a1 1 0 0 0 .3-.7v-3.5l2.9-2 2.5 5.9a1 1 0 0 0 1.6.3l.7-.7c.4-.3.5-.8.4-1.3Z" />,
     props,
   );
+}
+
+export function MessageSquareIcon(props: IconProps) {
+  return base(<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />, props);
 }

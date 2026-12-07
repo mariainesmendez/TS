@@ -18,6 +18,11 @@ export default [
     route("guides/apply/thanks", "routes/guides.apply.thanks.tsx"),
     route("guides/:slug", "routes/guides.$slug.tsx"),
     route("packages/:slug", "routes/packages.$slug.tsx"),
+    // Lives outside /api/* on purpose — that prefix is reserved for the Hono
+    // API (workers/app.ts routes every /api/* request there before React
+    // Router ever sees it), so a route registered under /api/ here would be
+    // unreachable.
+    route("comments", "routes/api.comments.tsx"),
     route("bookings/:voucherCode", "routes/bookings.$voucherCode.tsx"),
     route("wishlist", "routes/wishlist.tsx"),
     route("wishlist/toggle", "routes/wishlist.toggle.tsx"),
@@ -55,6 +60,7 @@ export default [
     route("services", "routes/admin.services.tsx"),
     route("pricing-categories", "routes/admin.pricing-categories.tsx"),
     route("bookings", "routes/admin.bookings.tsx"),
+    route("comments", "routes/admin.comments.tsx"),
     route("guides", "routes/admin.guides.tsx"),
     route("guides/:id/edit", "routes/admin.guides.$id.edit.tsx"),
     route("pages", "routes/admin.pages.tsx"),

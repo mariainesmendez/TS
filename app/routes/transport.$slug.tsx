@@ -1,6 +1,8 @@
 import { Form, Link, data } from "react-router";
 import type { Route } from "./+types/transport.$slug";
 import { getPublishedVehicleBySlug, createVehicleInquiry } from "~/lib/transport.server";
+import { listApprovedComments } from "~/lib/comments.server";
+import { CommentSection } from "~/components/comment-section";
 import { r2PublicUrl } from "~/lib/images.server";
 import { getSession } from "~/lib/session.server";
 import { Card, CardContent } from "~/components/ui/card";
@@ -8,6 +10,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { ImagePlaceholder } from "~/components/image-placeholder";
+import { DatePicker } from "~/components/date-picker";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData ? `${loaderData.vehicle.title} — Tripshor Transport` : "Tripshor" }];
@@ -17,9 +20,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const vehicle = await getPublishedVehicleBySlug(params.slug);
   if (!vehicle) throw new Response("Not found", { status: 404 });
   const session = await getSession(request);
+  const comments = await listApprovedComments("vehicle", vehicle.id);
   return {
     vehicle: { ...vehicle, coverImageUrl: r2PublicUrl(vehicle.coverImageKey) },
     user: session?.user ?? null,
+    comments,
   };
 }
 
@@ -53,7 +58,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export default function VehicleDetail({ loaderData, actionData }: Route.ComponentProps) {
-  const { vehicle, user } = loaderData;
+  const { vehicle, user, comments } = loaderData;
   const result = actionData as { error?: string; success?: boolean } | undefined;
   const routeLabel =
     vehicle.fromLocation && vehicle.toLocation
@@ -126,6 +131,13 @@ export default function VehicleDetail({ loaderData, actionData }: Route.Componen
               </p>
             </div>
           ) : null}
+
+          <CommentSection
+            entityType="vehicle"
+            entityId={vehicle.id}
+            comments={comments}
+            currentUserName={user?.name}
+          />
         </div>
 
         <div>
@@ -177,12 +189,9 @@ export default function VehicleDetail({ loaderData, actionData }: Route.Componen
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor="travelDate">Travel date</Label>
-                      <input
-                        id="travelDate"
-                        name="travelDate"
-                        type="date"
-                        className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                      />
+                      <div className="mt-1">
+                        <DatePicker id="travelDate" name="travelDate" />
+                      </div>
                     </div>
                     <div>
                       <Label htmlFor="pax">Travelers</Label>

@@ -24,7 +24,16 @@ import {
   CalendarCheckIcon,
   ChevronDownIcon,
   SpaIcon,
+  HomeIcon,
+  GridIcon,
 } from "~/components/icons";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -86,6 +95,22 @@ const QUICK_CATEGORIES = CATEGORIES.map((c) => ({
             ? "/spa-massages"
             : `/search?category=${c.value}`,
 }));
+
+const FEATURED_CATEGORY_VALUES = ["trekking", "tours", "vehicles", "guide_porter"] as const;
+const FEATURED_CATEGORIES = FEATURED_CATEGORY_VALUES.map(
+  (value) => QUICK_CATEGORIES.find((c) => c.value === value)!,
+);
+const MORE_CATEGORIES = QUICK_CATEGORIES.filter(
+  (c) => !(FEATURED_CATEGORY_VALUES as readonly string[]).includes(c.value),
+);
+const HOTELS_TILE = {
+  value: "hotels",
+  label: "Hotels",
+  icon: HomeIcon,
+  bg: "bg-indigo-100 dark:bg-indigo-900/30",
+  fg: "text-indigo-600 dark:text-indigo-400",
+  href: "/hotels",
+};
 
 const EXPLORE_LINKS = [
   { label: "Trekking in Nepal", href: "/search?category=trekking" },
@@ -172,8 +197,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <nav className="mx-auto grid max-w-6xl grid-cols-4 gap-3 px-4 py-6 md:grid-cols-8">
-        {QUICK_CATEGORIES.map((c) => (
+      <nav className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 py-6 sm:grid-cols-6">
+        {[...FEATURED_CATEGORIES, HOTELS_TILE].map((c) => (
           <Link
             key={c.value}
             to={c.href}
@@ -189,6 +214,43 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </span>
           </Link>
         ))}
+
+        <Dialog>
+          <DialogTrigger asChild>
+            <button
+              type="button"
+              className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+                <GridIcon className="h-5 w-5 text-gray-600 dark:text-gray-400" />
+              </span>
+              <span className="text-xs font-medium leading-tight sm:text-sm">All</span>
+            </button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>All categories</DialogTitle>
+            </DialogHeader>
+            <div className="grid grid-cols-3 gap-3 pt-2">
+              {MORE_CATEGORIES.map((c) => (
+                <Link
+                  key={c.value}
+                  to={c.href}
+                  className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
+                >
+                  <span
+                    className={`flex h-11 w-11 items-center justify-center rounded-full ${c.bg}`}
+                  >
+                    <c.icon className={`h-5 w-5 ${c.fg}`} />
+                  </span>
+                  <span className="text-xs font-medium leading-tight sm:text-sm">
+                    {c.label}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
       </nav>
 
       <section className="mx-auto max-w-6xl px-4 py-12">

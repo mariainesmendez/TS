@@ -93,7 +93,17 @@ export function VehicleForm({
                 required
                 defaultValue={vehicle?.vehicleTypeLabel}
                 placeholder="Jeep, or Car, Jeep or Hiace"
+                list="vehicle-type-suggestions"
               />
+              <datalist id="vehicle-type-suggestions">
+                <option value="Car" />
+                <option value="Jeep" />
+                <option value="Hiace" />
+                <option value="Bus" />
+                <option value="Sofa bus" />
+                <option value="Scooter" />
+                <option value="Bike" />
+              </datalist>
             </div>
           </div>
 

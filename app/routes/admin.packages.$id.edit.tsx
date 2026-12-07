@@ -84,7 +84,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     "suffix",
   ]);
 
-  if (!title || !destination || !category || !priceDollars) {
+  if (!title || !destination || !category || Number.isNaN(priceDollars) || priceDollars < 0) {
     return data(
       { error: "Title, destination, category, and price are required." },
       { status: 400 },

@@ -24,7 +24,7 @@ export async function action({ request }: Route.ActionArgs) {
   const vehicleTypeLabel = String(form.get("vehicleTypeLabel") ?? "").trim();
   const priceDollars = Number(form.get("price") ?? 0);
 
-  if (!title || !vehicleTypeLabel || !priceDollars) {
+  if (!title || !vehicleTypeLabel || Number.isNaN(priceDollars) || priceDollars < 0) {
     return data({ error: "Title, vehicle type, and price are required." }, { status: 400 });
   }
 

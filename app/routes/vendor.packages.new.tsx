@@ -39,7 +39,7 @@ export async function action({ request }: Route.ActionArgs) {
   const costIncludes = String(form.get("costIncludes") ?? "").trim();
   const costExcludes = String(form.get("costExcludes") ?? "").trim();
 
-  if (!title || !destination || !category || !priceDollars) {
+  if (!title || !destination || !category || Number.isNaN(priceDollars) || priceDollars < 0) {
     return data(
       { error: "Title, destination, category, and price are required." },
       { status: 400 },

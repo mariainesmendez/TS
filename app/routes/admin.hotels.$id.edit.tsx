@@ -22,7 +22,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const destination = String(form.get("destination") ?? "").trim();
   const priceDollars = Number(form.get("pricePerNight") ?? 0);
 
-  if (!name || !destination || !priceDollars) {
+  if (!name || !destination || Number.isNaN(priceDollars) || priceDollars < 0) {
     return data({ error: "Name, destination, and price are required." }, { status: 400 });
   }
 

@@ -54,7 +54,8 @@ export default function HeliTour({ loaderData }: Route.ComponentProps) {
           <div className="mx-auto mt-6 max-w-5xl">
             <TransportSearchForm
               action="/heli-tour"
-              locations={[...HELI_TOUR_LOCATIONS]}
+              fromLocations={[...HELI_TOUR_LOCATIONS]}
+              toLocations={[...HELI_TOUR_LOCATIONS]}
               from={from}
               to={to}
               arrivalDate={arrivalDate}

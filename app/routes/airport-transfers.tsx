@@ -59,7 +59,8 @@ export default function AirportTransfers({ loaderData }: Route.ComponentProps) {
           <div className="mx-auto mt-6 max-w-5xl">
             <TransportSearchForm
               action="/airport-transfers"
-              locations={locations}
+              fromLocations={locations.from}
+              toLocations={locations.to}
               from={from}
               to={to}
               arrivalDate={arrivalDate}

@@ -4,14 +4,16 @@ import { MapPinIcon, CalendarIcon, SearchIcon } from "~/components/icons";
 
 export function TransportSearchForm({
   action,
-  locations,
+  fromLocations,
+  toLocations,
   from,
   to,
   arrivalDate,
   departureDate,
 }: {
   action: string;
-  locations: string[];
+  fromLocations: string[];
+  toLocations: string[];
   from?: string;
   to?: string;
   arrivalDate?: string;
@@ -28,15 +30,20 @@ export function TransportSearchForm({
           Pickup location
         </label>
         <div className="relative">
-          <MapPinIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
+          <MapPinIcon className="pointer-events-none absolute top-1/2 left-3 z-10 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <select
             id="from"
             name="from"
-            list="transport-locations"
-            defaultValue={from}
-            placeholder="e.g. Kathmandu"
-            className="h-11 w-full rounded-lg border pr-3 pl-9 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
+            defaultValue={from ?? ""}
+            className="h-11 w-full appearance-none rounded-lg border bg-white pr-3 pl-9 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-gray-900 dark:text-gray-100"
+          >
+            <option value="">Any pickup location</option>
+            {fromLocations.map((loc) => (
+              <option key={loc} value={loc}>
+                {loc}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -45,15 +52,20 @@ export function TransportSearchForm({
           Drop location
         </label>
         <div className="relative">
-          <MapPinIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
+          <MapPinIcon className="pointer-events-none absolute top-1/2 left-3 z-10 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <select
             id="to"
             name="to"
-            list="transport-locations"
-            defaultValue={to}
-            placeholder="e.g. Chitwan"
-            className="h-11 w-full rounded-lg border pr-3 pl-9 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
+            defaultValue={to ?? ""}
+            className="h-11 w-full appearance-none rounded-lg border bg-white pr-3 pl-9 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-gray-900 dark:text-gray-100"
+          >
+            <option value="">Any drop location</option>
+            {toLocations.map((loc) => (
+              <option key={loc} value={loc}>
+                {loc}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -68,7 +80,8 @@ export function TransportSearchForm({
             name="arrivalDate"
             type="date"
             defaultValue={arrivalDate}
-            className="h-11 w-full rounded-lg border pr-3 pl-9 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            style={{ colorScheme: "light" }}
+            className="h-11 w-full rounded-lg border bg-white pr-3 pl-9 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
           />
         </div>
       </div>
@@ -84,7 +97,8 @@ export function TransportSearchForm({
             name="departureDate"
             type="date"
             defaultValue={departureDate}
-            className="h-11 w-full rounded-lg border pr-3 pl-9 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            style={{ colorScheme: "light" }}
+            className="h-11 w-full rounded-lg border bg-white pr-3 pl-9 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
           />
         </div>
       </div>
@@ -93,12 +107,6 @@ export function TransportSearchForm({
         <SearchIcon className="h-4 w-4" />
         Search
       </Button>
-
-      <datalist id="transport-locations">
-        {locations.map((loc) => (
-          <option key={loc} value={loc} />
-        ))}
-      </datalist>
     </Form>
   );
 }

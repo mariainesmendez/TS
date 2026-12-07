@@ -120,12 +120,13 @@ export async function listTransportLocations() {
     .select({ from: vehicles.fromLocation, to: vehicles.toLocation })
     .from(vehicles)
     .where(eq(vehicles.status, "published"));
-  const set = new Set<string>();
+  const fromSet = new Set<string>();
+  const toSet = new Set<string>();
   for (const r of rows) {
-    if (r.from) set.add(r.from);
-    if (r.to) set.add(r.to);
+    if (r.from) fromSet.add(r.from);
+    if (r.to) toSet.add(r.to);
   }
-  return [...set].sort();
+  return { from: [...fromSet].sort(), to: [...toSet].sort() };
 }
 
 export type RouteSearch = { from?: string; to?: string; limit: number };

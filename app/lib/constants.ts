@@ -31,6 +31,23 @@ export const SUBCATEGORIES: Record<string, readonly string[]> = {
   vehicles: ["Buses", "Car Rental", "Airport Transfers"],
 };
 
+export const HELI_TOUR_LOCATIONS = [
+  "Kathmandu",
+  "Pokhara",
+  "Everest",
+  "Lukla",
+  "Annapurna",
+  "Langtang",
+  "Muktinath",
+  "Manaslu",
+  "Mardi Himal",
+  "Gosaikunda",
+  "Kailash",
+  "Rara Lake",
+  "Gorakshep",
+  "Kalapatthar",
+] as const;
+
 export const TRANSPORT_TABS = [
   { value: "heli_tour", label: "Heli Tour", category: "heli_tour", subcategory: undefined },
   { value: "transfers", label: "Transfers", tripType: "transfer" },

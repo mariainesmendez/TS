@@ -1,6 +1,6 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, gt, like, notLike, or } from "drizzle-orm";
 import { getDb } from "~/db/client";
-import { vehicleCategories, vehicles, vehicleInquiries } from "~/db/schema";
+import { vehicleCategories, vehicles, vehicleInquiries, packages } from "~/db/schema";
 
 export const vehicleCategoriesApi = {
   list: () => getDb().select().from(vehicleCategories).orderBy(asc(vehicleCategories.name)),
@@ -112,6 +112,145 @@ export async function updateVehicle(
 
 export async function deleteVehicle(id: string) {
   await getDb().delete(vehicles).where(eq(vehicles.id, id));
+}
+
+export async function listTransportLocations() {
+  const db = getDb();
+  const rows = await db
+    .select({ from: vehicles.fromLocation, to: vehicles.toLocation })
+    .from(vehicles)
+    .where(eq(vehicles.status, "published"));
+  const set = new Set<string>();
+  for (const r of rows) {
+    if (r.from) set.add(r.from);
+    if (r.to) set.add(r.to);
+  }
+  return [...set].sort();
+}
+
+export type RouteSearch = { from?: string; to?: string; limit: number };
+
+/**
+ * Route-filtered transfer search shared by the Buses and Car Rentals pages.
+ * Falls back to dropping filters (route, then the bus/non-bus split) rather
+ * than ever showing an empty page — real inventory doesn't cover every
+ * route a visitor might type in.
+ */
+async function searchTransfers({ from, to, limit, busOnly }: RouteSearch & { busOnly: boolean }) {
+  const db = getDb();
+  const typeCondition = busOnly
+    ? like(vehicles.vehicleTypeLabel, "%bus%")
+    : notLike(vehicles.vehicleTypeLabel, "%bus%");
+  const base = [eq(vehicles.status, "published"), eq(vehicles.tripType, "transfer"), typeCondition];
+
+  const routeConditions = [...base];
+  if (from) routeConditions.push(like(vehicles.fromLocation, `%${from}%`));
+  if (to) routeConditions.push(like(vehicles.toLocation, `%${to}%`));
+
+  let results = await db
+    .select()
+    .from(vehicles)
+    .where(and(...routeConditions))
+    .orderBy(asc(vehicles.priceCents))
+    .limit(limit);
+
+  const matched = results.length > 0 || !(from || to);
+
+  if (results.length === 0 && (from || to)) {
+    results = await db
+      .select()
+      .from(vehicles)
+      .where(and(...base))
+      .orderBy(asc(vehicles.priceCents))
+      .limit(limit);
+  }
+
+  return { results, matched };
+}
+
+export function searchBuses(params: RouteSearch) {
+  return searchTransfers({ ...params, busOnly: true });
+}
+
+export function searchCarRentals(params: RouteSearch) {
+  return searchTransfers({ ...params, busOnly: false });
+}
+
+export async function searchAirportTransfers({ from, to, limit }: RouteSearch) {
+  const db = getDb();
+  const airport = or(
+    like(vehicles.fromLocation, "%Airport%"),
+    like(vehicles.toLocation, "%Airport%"),
+    like(vehicles.title, "%Airport%"),
+  );
+  const base = [eq(vehicles.status, "published"), airport];
+
+  const routeConditions = [...base];
+  if (from) {
+    routeConditions.push(or(like(vehicles.fromLocation, `%${from}%`), like(vehicles.title, `%${from}%`))!);
+  }
+  if (to) {
+    routeConditions.push(or(like(vehicles.toLocation, `%${to}%`), like(vehicles.title, `%${to}%`))!);
+  }
+
+  let results = await db
+    .select()
+    .from(vehicles)
+    .where(and(...routeConditions))
+    .orderBy(asc(vehicles.priceCents))
+    .limit(limit);
+
+  const matched = results.length > 0 || !(from || to);
+
+  if (results.length === 0 && (from || to)) {
+    results = await db
+      .select()
+      .from(vehicles)
+      .where(and(...base))
+      .orderBy(asc(vehicles.priceCents))
+      .limit(limit);
+  }
+
+  return { results, matched };
+}
+
+export async function searchHeliTours({ from, to, limit }: RouteSearch) {
+  const db = getDb();
+  const base = [eq(packages.status, "published"), eq(packages.category, "heli_tour")];
+  const priced = [...base, gt(packages.basePriceCents, 0)];
+
+  const routeConditions = [...priced];
+  if (from) routeConditions.push(like(packages.title, `%${from}%`));
+  if (to) routeConditions.push(like(packages.title, `%${to}%`));
+
+  let results = await db
+    .select()
+    .from(packages)
+    .where(and(...routeConditions))
+    .orderBy(asc(packages.basePriceCents))
+    .limit(limit);
+
+  const matched = results.length > 0 || !(from || to);
+
+  if (results.length === 0) {
+    results = await db
+      .select()
+      .from(packages)
+      .where(and(...priced))
+      .orderBy(asc(packages.basePriceCents))
+      .limit(limit);
+  }
+
+  if (results.length === 0) {
+    results = await db
+      .select()
+      .from(packages)
+      .where(and(...base))
+      .orderBy(desc(packages.createdAt))
+      .limit(limit);
+  }
+
+  return { results, matched };
 }
 
 export async function createVehicleInquiry(input: {

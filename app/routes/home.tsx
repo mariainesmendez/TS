@@ -74,9 +74,9 @@ const QUICK_CATEGORIES = CATEGORIES.map((c) => ({
   ...CATEGORY_STYLES[c.value],
   href:
     c.value === "heli_tour"
-      ? "/transport?tab=heli_tour"
+      ? "/heli-tour"
       : c.value === "vehicles"
-        ? "/transport"
+        ? "/car-rentals"
         : c.value === "guide_porter"
           ? "/guides"
           : `/search?category=${c.value}`,
@@ -88,9 +88,9 @@ const EXPLORE_LINKS = [
   { label: "Expeditions", href: "/search?category=expedition" },
   { label: "Tours in Kathmandu", href: "/search?category=tours&subcategory=Kathmandu" },
   { label: "Tours in Pokhara", href: "/search?category=tours&subcategory=Pokhara" },
-  { label: "Heli tours", href: "/transport?tab=heli_tour" },
+  { label: "Heli tours", href: "/heli-tour" },
   { label: "Guide & porter hiring", href: "/guides" },
-  { label: "Transport & car rental", href: "/transport" },
+  { label: "Transport & car rental", href: "/car-rentals" },
 ] as const;
 
 const WHY_TRIPSHOR = [

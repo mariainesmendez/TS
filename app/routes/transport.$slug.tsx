@@ -59,12 +59,23 @@ export default function VehicleDetail({ loaderData, actionData }: Route.Componen
     vehicle.fromLocation && vehicle.toLocation
       ? `${vehicle.fromLocation} → ${vehicle.toLocation}`
       : vehicle.title;
+  const isAirport = vehicle.fromLocation?.includes("Airport") || vehicle.toLocation?.includes("Airport");
+  const backHref = /bus/i.test(vehicle.vehicleTypeLabel)
+    ? "/transports"
+    : isAirport
+      ? "/airport-transfers"
+      : "/car-rentals";
+  const backLabel = /bus/i.test(vehicle.vehicleTypeLabel)
+    ? "Buses"
+    : isAirport
+      ? "Airport Transfers"
+      : "Car Rentals";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <nav className="mb-4 flex items-center gap-1.5 text-xs text-gray-500">
-        <Link to="/transport" className="hover:underline">
-          Transport
+        <Link to={backHref} className="hover:underline">
+          {backLabel}
         </Link>
         <span>/</span>
         <span className="text-gray-700 dark:text-gray-300">{routeLabel}</span>

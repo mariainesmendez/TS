@@ -64,9 +64,9 @@ export function SiteFooter() {
                 <Link
                   to={
                     c.value === "heli_tour"
-                      ? "/transport?tab=heli_tour"
+                      ? "/heli-tour"
                       : c.value === "vehicles"
-                        ? "/transport"
+                        ? "/car-rentals"
                         : c.value === "guide_porter"
                           ? "/guides"
                           : `/search?category=${c.value}`

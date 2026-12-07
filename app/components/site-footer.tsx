@@ -69,7 +69,9 @@ export function SiteFooter() {
                         ? "/car-rentals"
                         : c.value === "guide_porter"
                           ? "/guides"
-                          : `/search?category=${c.value}`
+                          : c.value === "spa_massages"
+                            ? "/spa-massages"
+                            : `/search?category=${c.value}`
                   }
                   className="hover:text-white hover:underline"
                 >

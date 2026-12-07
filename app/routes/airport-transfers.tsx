@@ -1,7 +1,7 @@
 import type { Route } from "./+types/airport-transfers";
 import { searchAirportTransfers, listTransportLocations } from "~/lib/transport.server";
 import { r2PublicUrl } from "~/lib/images.server";
-import { TransportSearchForm } from "~/components/transport-search-form";
+import { AirportTransferSearchForm } from "~/components/airport-transfer-search-form";
 import { TransportTabs } from "~/components/transport-tabs";
 import { VehicleCard } from "~/components/vehicle-card";
 
@@ -19,20 +19,29 @@ export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const from = url.searchParams.get("from") ?? undefined;
   const to = url.searchParams.get("to") ?? undefined;
-  const arrivalDate = url.searchParams.get("arrivalDate") ?? undefined;
-  const departureDate = url.searchParams.get("departureDate") ?? undefined;
+  const direction = url.searchParams.get("direction") === "dropoff" ? "dropoff" : "pickup";
+  const flightTime = url.searchParams.get("flightTime") ?? undefined;
 
   const [locations, search] = await Promise.all([
     listTransportLocations(),
     searchAirportTransfers({ from, to, limit: 4 }),
   ]);
 
+  const destinationLocations = locations.to.filter((loc) => !loc.includes("Airport"));
   const results = search.results.map((v) => ({ ...v, coverImageUrl: r2PublicUrl(v.coverImageKey) }));
-  return { locations, results, matched: search.matched, from, to, arrivalDate, departureDate };
+  return {
+    destinationLocations,
+    results,
+    matched: search.matched,
+    from,
+    to,
+    direction,
+    flightTime,
+  };
 }
 
 export default function AirportTransfers({ loaderData }: Route.ComponentProps) {
-  const { locations, results, matched, from, to, arrivalDate, departureDate } = loaderData;
+  const { destinationLocations, results, matched, from, to, direction, flightTime } = loaderData;
 
   return (
     <div>
@@ -57,14 +66,13 @@ export default function AirportTransfers({ loaderData }: Route.ComponentProps) {
           <TransportTabs active="/airport-transfers" />
 
           <div className="mx-auto mt-6 max-w-5xl">
-            <TransportSearchForm
+            <AirportTransferSearchForm
               action="/airport-transfers"
-              fromLocations={locations.from}
-              toLocations={locations.to}
+              destinationLocations={destinationLocations}
               from={from}
               to={to}
-              arrivalDate={arrivalDate}
-              departureDate={departureDate}
+              direction={direction as "pickup" | "dropoff"}
+              flightTime={flightTime}
             />
           </div>
         </div>

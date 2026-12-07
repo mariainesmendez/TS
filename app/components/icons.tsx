@@ -503,3 +503,34 @@ export function SlidersIcon(props: IconProps) {
     props,
   );
 }
+
+export function SpaIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M12 2c2 2.5 3 5 3 7.5A3 3 0 0 1 9 9.5C9 7 10 4.5 12 2Z" />
+      <path d="M5 13c2.5-1 5-1 7 0s4.5 1 7 0" />
+      <path d="M4 18c2.5 1.5 5.5 2 8 2s5.5-.5 8-2" />
+    </>,
+    props,
+  );
+}
+
+export function BikeIcon(props: IconProps) {
+  return base(
+    <>
+      <circle cx="5.5" cy="17.5" r="3.5" />
+      <circle cx="18.5" cy="17.5" r="3.5" />
+      <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" fill="currentColor" stroke="none" />
+      <path d="M12 17.5V14l-3-3 4-3 2 3h3" />
+      <path d="M9 11 5.5 17.5" />
+    </>,
+    props,
+  );
+}
+
+export function PlaneIcon(props: IconProps) {
+  return base(
+    <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-1 0-1.3.4l-.7.7a1 1 0 0 0 .3 1.6l5.9 2.5-2 2.9H3.5a1 1 0 0 0-.7.3l-.5.5a1 1 0 0 0 .2 1.6l3.4 1.6 1.6 3.4a1 1 0 0 0 1.6.2l.5-.5a1 1 0 0 0 .3-.7v-3.5l2.9-2 2.5 5.9a1 1 0 0 0 1.6.3l.7-.7c.4-.3.5-.8.4-1.3Z" />,
+    props,
+  );
+}

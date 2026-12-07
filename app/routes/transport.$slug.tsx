@@ -60,16 +60,21 @@ export default function VehicleDetail({ loaderData, actionData }: Route.Componen
       ? `${vehicle.fromLocation} → ${vehicle.toLocation}`
       : vehicle.title;
   const isAirport = vehicle.fromLocation?.includes("Airport") || vehicle.toLocation?.includes("Airport");
+  const isScooterBike = /scooter|bike|bicycle/i.test(vehicle.vehicleTypeLabel);
   const backHref = /bus/i.test(vehicle.vehicleTypeLabel)
     ? "/transports"
-    : isAirport
-      ? "/airport-transfers"
-      : "/car-rentals";
+    : isScooterBike
+      ? "/scooter-bikes"
+      : isAirport
+        ? "/airport-transfers"
+        : "/car-rentals";
   const backLabel = /bus/i.test(vehicle.vehicleTypeLabel)
     ? "Buses"
-    : isAirport
-      ? "Airport Transfers"
-      : "Car Rentals";
+    : isScooterBike
+      ? "Scooter/Bikes"
+      : isAirport
+        ? "Airport Transfers"
+        : "Car Rentals";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">

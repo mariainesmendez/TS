@@ -23,6 +23,7 @@ import {
   HeadsetIcon,
   CalendarCheckIcon,
   ChevronDownIcon,
+  SpaIcon,
 } from "~/components/icons";
 
 export function meta({}: Route.MetaArgs) {
@@ -54,6 +55,7 @@ const CATEGORY_ICONS = {
   Footprints: FootprintsIcon,
   Car: CarIcon,
   Users: UsersIcon,
+  Spa: SpaIcon,
 } as const;
 
 const CATEGORY_STYLES: Record<string, { bg: string; fg: string }> = {
@@ -65,6 +67,7 @@ const CATEGORY_STYLES: Record<string, { bg: string; fg: string }> = {
   hiking: { bg: "bg-green-100 dark:bg-green-900/30", fg: "text-green-600 dark:text-green-400" },
   vehicles: { bg: "bg-amber-100 dark:bg-amber-900/30", fg: "text-amber-600 dark:text-amber-400" },
   guide_porter: { bg: "bg-cyan-100 dark:bg-cyan-900/30", fg: "text-cyan-600 dark:text-cyan-400" },
+  spa_massages: { bg: "bg-pink-100 dark:bg-pink-900/30", fg: "text-pink-600 dark:text-pink-400" },
 };
 
 const QUICK_CATEGORIES = CATEGORIES.map((c) => ({
@@ -79,7 +82,9 @@ const QUICK_CATEGORIES = CATEGORIES.map((c) => ({
         ? "/car-rentals"
         : c.value === "guide_porter"
           ? "/guides"
-          : `/search?category=${c.value}`,
+          : c.value === "spa_massages"
+            ? "/spa-massages"
+            : `/search?category=${c.value}`,
 }));
 
 const EXPLORE_LINKS = [

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, like, notLike, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNotNull, like, notLike, or, sql } from "drizzle-orm";
 import { getDb } from "~/db/client";
 import { vehicleCategories, vehicles, vehicleInquiries, packages } from "~/db/schema";
 
@@ -175,6 +175,79 @@ export function searchBuses(params: RouteSearch) {
 
 export function searchCarRentals(params: RouteSearch) {
   return searchTransfers({ ...params, busOnly: false });
+}
+
+/** Cheapest published fare per distinct route, for a "Popular routes" grid. */
+export async function getPopularRoutes({
+  busOnly,
+  limit,
+}: {
+  busOnly: boolean;
+  limit: number;
+}) {
+  const db = getDb();
+  const typeCondition = busOnly
+    ? like(vehicles.vehicleTypeLabel, "%bus%")
+    : notLike(vehicles.vehicleTypeLabel, "%bus%");
+
+  const rows = await db
+    .select({
+      from: vehicles.fromLocation,
+      to: vehicles.toLocation,
+      vehicleTypeLabel: vehicles.vehicleTypeLabel,
+      priceCents: sql<number>`min(${vehicles.priceCents})`,
+      priceUnit: vehicles.priceUnit,
+    })
+    .from(vehicles)
+    .where(
+      and(
+        eq(vehicles.status, "published"),
+        eq(vehicles.tripType, "transfer"),
+        typeCondition,
+        isNotNull(vehicles.fromLocation),
+        isNotNull(vehicles.toLocation),
+      ),
+    )
+    .groupBy(vehicles.fromLocation, vehicles.toLocation)
+    .orderBy(asc(sql`min(${vehicles.priceCents})`))
+    .limit(limit);
+
+  return rows.filter((r): r is typeof r & { from: string; to: string } => !!r.from && !!r.to);
+}
+
+/** Scooter & bike rentals — a vehicleTypeLabel-based slice of the same vehicles table. */
+export async function searchScooterBikes({ from, to, limit }: RouteSearch) {
+  const db = getDb();
+  const typeCondition = or(
+    like(vehicles.vehicleTypeLabel, "%scooter%"),
+    like(vehicles.vehicleTypeLabel, "%bike%"),
+    like(vehicles.vehicleTypeLabel, "%bicycle%"),
+  )!;
+  const base = [eq(vehicles.status, "published"), typeCondition];
+
+  const routeConditions = [...base];
+  if (from) routeConditions.push(like(vehicles.fromLocation, `%${from}%`));
+  if (to) routeConditions.push(like(vehicles.toLocation, `%${to}%`));
+
+  let results = await db
+    .select()
+    .from(vehicles)
+    .where(and(...routeConditions))
+    .orderBy(asc(vehicles.priceCents))
+    .limit(limit);
+
+  const matched = results.length > 0 || !(from || to);
+
+  if (results.length === 0 && (from || to)) {
+    results = await db
+      .select()
+      .from(vehicles)
+      .where(and(...base))
+      .orderBy(asc(vehicles.priceCents))
+      .limit(limit);
+  }
+
+  return { results, matched };
 }
 
 export async function searchAirportTransfers({ from, to, limit }: RouteSearch) {

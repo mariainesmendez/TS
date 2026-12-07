@@ -11,6 +11,8 @@ export default [
     route("car-rentals", "routes/car-rentals.tsx"),
     route("airport-transfers", "routes/airport-transfers.tsx"),
     route("heli-tour", "routes/heli-tour.tsx"),
+    route("scooter-bikes", "routes/scooter-bikes.tsx"),
+    route("spa-massages", "routes/spa-massages.tsx"),
     route("guides", "routes/guides.tsx"),
     route("guides/apply", "routes/guides.apply.tsx"),
     route("guides/apply/thanks", "routes/guides.apply.thanks.tsx"),

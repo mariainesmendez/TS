@@ -9,6 +9,7 @@ export const CATEGORIES = [
   { value: "hiking", label: "Hiking", icon: "Footprints" },
   { value: "vehicles", label: "Vehicles", icon: "Car" },
   { value: "guide_porter", label: "Guide & Porter Hiring", icon: "Users" },
+  { value: "spa_massages", label: "Spa & Massages", icon: "Spa" },
 ] as const;
 
 const TREK_REGIONS = [
@@ -29,6 +30,7 @@ export const SUBCATEGORIES: Record<string, readonly string[]> = {
   tours: DAY_TRIP_CITIES,
   hiking: DAY_TRIP_CITIES,
   vehicles: ["Buses", "Car Rental", "Airport Transfers"],
+  spa_massages: DAY_TRIP_CITIES,
 };
 
 export const HELI_TOUR_LOCATIONS = [
@@ -47,6 +49,8 @@ export const HELI_TOUR_LOCATIONS = [
   "Gorakshep",
   "Kalapatthar",
 ] as const;
+
+export const AIRPORT_LOCATIONS = ["Kathmandu Airport", "Pokhara Airport"] as const;
 
 export const TRANSPORT_TABS = [
   { value: "heli_tour", label: "Heli Tour", category: "heli_tour", subcategory: undefined },

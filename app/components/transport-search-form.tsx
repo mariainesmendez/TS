@@ -1,6 +1,7 @@
 import { Form } from "react-router";
 import { Button } from "~/components/ui/button";
 import { MapPinIcon, CalendarIcon, SearchIcon } from "~/components/icons";
+import { cn } from "~/lib/utils";
 
 export function TransportSearchForm({
   action,
@@ -10,6 +11,7 @@ export function TransportSearchForm({
   to,
   arrivalDate,
   departureDate,
+  dateMode = "double",
 }: {
   action: string;
   fromLocations: string[];
@@ -18,12 +20,16 @@ export function TransportSearchForm({
   to?: string;
   arrivalDate?: string;
   departureDate?: string;
+  dateMode?: "single" | "double";
 }) {
   return (
     <Form
       method="get"
       action={action}
-      className="grid grid-cols-1 gap-3 rounded-2xl bg-white p-4 text-left shadow-xl sm:grid-cols-2 lg:grid-cols-5 lg:items-end dark:bg-gray-900"
+      className={cn(
+        "grid grid-cols-1 gap-3 rounded-2xl bg-white p-4 text-left shadow-xl sm:grid-cols-2 lg:items-end dark:bg-gray-900",
+        dateMode === "double" ? "lg:grid-cols-5" : "lg:grid-cols-4",
+      )}
     >
       <div>
         <label htmlFor="from" className="mb-1 block text-xs font-semibold text-gray-500">
@@ -69,22 +75,24 @@ export function TransportSearchForm({
         </div>
       </div>
 
-      <div>
-        <label htmlFor="arrivalDate" className="mb-1 block text-xs font-semibold text-gray-500">
-          Arrival date
-        </label>
-        <div className="relative">
-          <CalendarIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
-            id="arrivalDate"
-            name="arrivalDate"
-            type="date"
-            defaultValue={arrivalDate}
-            style={{ colorScheme: "light" }}
-            className="h-11 w-full rounded-lg border bg-white pr-3 pl-9 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
+      {dateMode === "double" ? (
+        <div>
+          <label htmlFor="arrivalDate" className="mb-1 block text-xs font-semibold text-gray-500">
+            Arrival date
+          </label>
+          <div className="relative">
+            <CalendarIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <input
+              id="arrivalDate"
+              name="arrivalDate"
+              type="date"
+              defaultValue={arrivalDate}
+              style={{ colorScheme: "light" }}
+              className="h-11 w-full rounded-lg border bg-white pr-3 pl-9 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
+            />
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div>
         <label htmlFor="departureDate" className="mb-1 block text-xs font-semibold text-gray-500">

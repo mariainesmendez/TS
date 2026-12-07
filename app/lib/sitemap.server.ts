@@ -37,6 +37,8 @@ export async function listSitemapEntries(baseUrl: string): Promise<SitemapEntry[
     { loc: `${baseUrl}/car-rentals` },
     { loc: `${baseUrl}/airport-transfers` },
     { loc: `${baseUrl}/heli-tour` },
+    { loc: `${baseUrl}/scooter-bikes` },
+    { loc: `${baseUrl}/spa-massages` },
     { loc: `${baseUrl}/guides` },
     { loc: `${baseUrl}/journal` },
     { loc: `${baseUrl}/hotels` },

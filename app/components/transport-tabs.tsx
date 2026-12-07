@@ -1,12 +1,13 @@
 import { Link } from "react-router";
 import { cn } from "~/lib/utils";
-import { BusIcon, CarIcon, MapPinIcon, HelicopterIcon } from "~/components/icons";
+import { BusIcon, CarIcon, MapPinIcon, HelicopterIcon, BikeIcon } from "~/components/icons";
 
 const TABS = [
   { to: "/transports", label: "Buses", icon: BusIcon },
   { to: "/car-rentals", label: "Car Rentals", icon: CarIcon },
   { to: "/airport-transfers", label: "Airport Transfers", icon: MapPinIcon },
   { to: "/heli-tour", label: "Heli Tour", icon: HelicopterIcon },
+  { to: "/scooter-bikes", label: "Scooter/Bikes", icon: BikeIcon },
 ] as const;
 
 export function TransportTabs({ active }: { active: (typeof TABS)[number]["to"] }) {

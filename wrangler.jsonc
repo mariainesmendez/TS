@@ -50,7 +50,7 @@
 	"send_email": [
 		{
 			"name": "SEND_EMAIL",
-			"destination_address": "contact@tripshor.com"
+			"destination_address": "tripshor@gmail.com"
 		}
 	],
 	/**

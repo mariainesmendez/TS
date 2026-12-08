@@ -34,7 +34,7 @@ export default function HeliTour({ loaderData }: Route.ComponentProps) {
       <section className="relative overflow-hidden border-b">
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1626388402002-5a95a51b2214?w=2000&q=80&auto=format&fit=crop"
+            src="https://images.unsplash.com/photo-1495554698253-681539e9ea84?w=2000&q=80&auto=format&fit=crop"
             alt="Helicopter over the Himalaya"
             className="h-full w-full object-cover"
           />

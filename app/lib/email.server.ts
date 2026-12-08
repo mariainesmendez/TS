@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 
 const FROM_ADDRESS = "bookings@tripshor.com";
-const TO_ADDRESS = "contact@tripshor.com";
+const TO_ADDRESS = "tripshor@gmail.com";
 
 /**
  * Emails a booking/inquiry notification to the inbox. Sending goes through

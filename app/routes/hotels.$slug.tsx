@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import type { Route } from "./+types/hotels.$slug";
 import { getPublishedHotelBySlug, createHotelInquiry } from "~/lib/hotels.server";
 import { listApprovedComments } from "~/lib/comments.server";
+import { sendInquiryNotification } from "~/lib/email.server";
 import { CommentSection } from "~/components/comment-section";
 import { r2PublicUrl } from "~/lib/images.server";
 import { getSession } from "~/lib/session.server";
@@ -56,6 +57,24 @@ export async function action({ request, params }: Route.ActionArgs) {
     guests,
     message: message || undefined,
   });
+
+  try {
+    await sendInquiryNotification({
+      subject: `New hotel inquiry — ${hotel.name}`,
+      fields: {
+        Hotel: hotel.name,
+        Name: customerName,
+        Email: customerEmail,
+        Phone: customerPhone,
+        "Check-in": checkIn,
+        "Check-out": checkOut,
+        Guests: guests,
+        Message: message,
+      },
+    });
+  } catch (err) {
+    console.error("Failed to send hotel inquiry notification email", err);
+  }
 
   return data({ success: true });
 }

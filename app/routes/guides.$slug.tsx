@@ -2,6 +2,7 @@ import { Form, Link, data } from "react-router";
 import type { Route } from "./+types/guides.$slug";
 import { getApprovedGuideBySlug, createGuideInquiry } from "~/lib/guides.server";
 import { listApprovedComments } from "~/lib/comments.server";
+import { sendInquiryNotification } from "~/lib/email.server";
 import { CommentSection } from "~/components/comment-section";
 import { r2PublicUrl } from "~/lib/images.server";
 import { getSession } from "~/lib/session.server";
@@ -65,6 +66,22 @@ export async function action({ request, params }: Route.ActionArgs) {
     tripDate: tripDate || undefined,
     message,
   });
+
+  try {
+    await sendInquiryNotification({
+      subject: `New guide inquiry — ${guide.name}`,
+      fields: {
+        Guide: guide.name,
+        Name: customerName,
+        Email: customerEmail,
+        Phone: customerPhone,
+        "Trip date": tripDate,
+        Message: message,
+      },
+    });
+  } catch (err) {
+    console.error("Failed to send guide inquiry notification email", err);
+  }
 
   return data({ success: true });
 }

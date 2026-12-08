@@ -2,6 +2,7 @@ import { Form, Link, data } from "react-router";
 import type { Route } from "./+types/transport.$slug";
 import { getPublishedVehicleBySlug, createVehicleInquiry } from "~/lib/transport.server";
 import { listApprovedComments } from "~/lib/comments.server";
+import { sendInquiryNotification } from "~/lib/email.server";
 import { CommentSection } from "~/components/comment-section";
 import { r2PublicUrl } from "~/lib/images.server";
 import { getSession } from "~/lib/session.server";
@@ -53,6 +54,23 @@ export async function action({ request, params }: Route.ActionArgs) {
     pax,
     message: message || undefined,
   });
+
+  try {
+    await sendInquiryNotification({
+      subject: `New vehicle inquiry — ${vehicle.title}`,
+      fields: {
+        Vehicle: vehicle.title,
+        Name: customerName,
+        Email: customerEmail,
+        Phone: customerPhone,
+        "Travel date": travelDate,
+        Passengers: pax,
+        Message: message,
+      },
+    });
+  } catch (err) {
+    console.error("Failed to send vehicle inquiry notification email", err);
+  }
 
   return data({ success: true });
 }

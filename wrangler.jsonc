@@ -47,6 +47,12 @@
 			"bucket_name": "tripshor-uploads"
 		}
 	],
+	"send_email": [
+		{
+			"name": "SEND_EMAIL",
+			"destination_address": "contact@tripshor.com"
+		}
+	],
 	/**
 	 * Static Assets
 	 * https://developers.cloudflare.com/workers/static-assets/binding/

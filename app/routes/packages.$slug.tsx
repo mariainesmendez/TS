@@ -18,6 +18,7 @@ import { r2PublicUrl } from "~/lib/images.server";
 import { getDb } from "~/db/client";
 import { bookings } from "~/db/schema";
 import { getSession } from "~/lib/session.server";
+import { sendInquiryNotification } from "~/lib/email.server";
 import {
   StarIcon,
   MapPinIcon,
@@ -148,6 +149,24 @@ export async function action({ request, params }: Route.ActionArgs) {
     createdAt: new Date(),
     updatedAt: new Date(),
   });
+
+  try {
+    await sendInquiryNotification({
+      subject: `New package booking — ${result.package.title}`,
+      fields: {
+        Package: result.package.title,
+        Option: option.name,
+        Name: customerName,
+        Email: customerEmail,
+        "Travel date": travelDate,
+        Pax: pax,
+        Total: `${option.currency} ${(option.priceCents * pax) / 100}`,
+        Voucher: voucherCode,
+      },
+    });
+  } catch (err) {
+    console.error("Failed to send package booking notification email", err);
+  }
 
   return redirect(`/bookings/${voucherCode}`);
 }

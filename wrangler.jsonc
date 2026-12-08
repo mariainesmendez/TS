@@ -9,7 +9,8 @@
 	"main": "./workers/app.ts",
 	"vars": {
 		"VALUE_FROM_CLOUDFLARE": "Hello from Cloudflare",
-		"BASE_URL": "https://tripshor.com"
+		"BASE_URL": "https://tripshor.com",
+		"R2_PUBLIC_URL": "https://pub-5fec4ea687934ecc8d25a6b6384fa265.r2.dev"
 	},
 	"observability": {
 		"enabled": true
@@ -40,15 +41,12 @@
 			"id": "263153068d8f40868e74b28f7baa0fd6"
 		}
 	],
-	// R2 is not yet enabled on this Cloudflare account, so deploy fails with
-	// "R2 bucket 'tripshor-uploads' not found" if this binding is active.
-	// Re-enable once R2 is turned on in the dashboard and the bucket is created.
-	// "r2_buckets": [
-	// 	{
-	// 		"binding": "UPLOADS",
-	// 		"bucket_name": "tripshor-uploads"
-	// 	}
-	// ]
+	"r2_buckets": [
+		{
+			"binding": "UPLOADS",
+			"bucket_name": "tripshor-uploads"
+		}
+	],
 	/**
 	 * Static Assets
 	 * https://developers.cloudflare.com/workers/static-assets/binding/

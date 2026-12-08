@@ -53,9 +53,6 @@ const ALLOWED_IMAGE_TYPES: Record<string, string> = {
 };
 
 api.post("/upload/image", async (c) => {
-  // R2 is disabled on this account right now, so the UPLOADS binding is
-  // commented out in wrangler.jsonc (see the note there) — this cast keeps
-  // the route typechecking either way; it 503s below until R2 is back.
   const uploads = (c.env as Env & { UPLOADS?: R2Bucket }).UPLOADS;
   if (!uploads) {
     return c.json({ error: "uploads_not_configured" }, 503);

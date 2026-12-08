@@ -47,7 +47,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const featured = await listPackages();
+  const featured = await listPackages({ category: "trekking" });
   const session = await getSession(request);
   const wishlistedIds = session?.user
     ? await listWishlistedPackageIds(session.user.id)
@@ -279,7 +279,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <section className="mx-auto max-w-6xl px-4 py-10">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Featured packages</h2>
+          <h2 className="text-xl font-semibold">Popular trekking packages</h2>
           {featured.length > 0 ? (
             <div className="hidden gap-2 sm:flex">
               <button

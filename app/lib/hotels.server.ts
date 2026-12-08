@@ -17,6 +17,16 @@ export async function listPublishedHotels(destination?: string) {
     .orderBy(asc(hotels.name));
 }
 
+export async function listPublishedHotelDestinations(): Promise<string[]> {
+  const db = getDb();
+  const rows = await db
+    .selectDistinct({ destination: hotels.destination })
+    .from(hotels)
+    .where(eq(hotels.status, "published"))
+    .orderBy(asc(hotels.destination));
+  return rows.map((r) => r.destination);
+}
+
 export async function getHotelById(id: string) {
   return getDb().query.hotels.findFirst({ where: eq(hotels.id, id) });
 }

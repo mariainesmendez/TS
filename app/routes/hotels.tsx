@@ -1,11 +1,9 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/hotels";
-import { listPublishedHotels } from "~/lib/hotels.server";
+import { listPublishedHotels, listPublishedHotelDestinations } from "~/lib/hotels.server";
 import { r2PublicUrl } from "~/lib/images.server";
 import { ImagePlaceholder } from "~/components/image-placeholder";
 import { cn } from "~/lib/utils";
-
-const FAMOUS_DESTINATIONS = ["Kathmandu", "Pokhara", "Chitwan", "Lumbini", "Nagarkot"] as const;
 
 export function meta() {
   return [
@@ -17,15 +15,19 @@ export function meta() {
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const destination = url.searchParams.get("destination") ?? undefined;
-  const hotels = await listPublishedHotels(destination);
+  const [hotels, destinations] = await Promise.all([
+    listPublishedHotels(destination),
+    listPublishedHotelDestinations(),
+  ]);
   return {
     hotels: hotels.map((h) => ({ ...h, coverImageUrl: r2PublicUrl(h.coverImageKey) })),
     destination: destination ?? null,
+    destinations,
   };
 }
 
 export default function Hotels({ loaderData }: Route.ComponentProps) {
-  const { hotels, destination } = loaderData;
+  const { hotels, destination, destinations } = loaderData;
 
   return (
     <div>
@@ -47,22 +49,22 @@ export default function Hotels({ loaderData }: Route.ComponentProps) {
             Find a place to stay before or after your trek, tour, or adventure.
           </p>
 
-          <div className="mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-2 rounded-xl bg-white p-2 shadow-lg">
+          <div className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center gap-2 rounded-xl bg-white p-2 shadow-lg">
             <Link
               to="/hotels"
               className={cn(
-                "flex-1 rounded-lg px-3 py-2.5 text-center text-sm font-medium transition-colors",
+                "rounded-lg px-3.5 py-2.5 text-center text-sm font-medium whitespace-nowrap transition-colors",
                 !destination ? "bg-orange-600 text-white" : "text-gray-700 hover:bg-gray-100",
               )}
             >
               All
             </Link>
-            {FAMOUS_DESTINATIONS.map((d) => (
+            {destinations.map((d) => (
               <Link
                 key={d}
                 to={`/hotels?destination=${encodeURIComponent(d)}`}
                 className={cn(
-                  "flex-1 rounded-lg px-3 py-2.5 text-center text-sm font-medium transition-colors",
+                  "rounded-lg px-3.5 py-2.5 text-center text-sm font-medium whitespace-nowrap transition-colors",
                   destination === d ? "bg-orange-600 text-white" : "text-gray-700 hover:bg-gray-100",
                 )}
               >

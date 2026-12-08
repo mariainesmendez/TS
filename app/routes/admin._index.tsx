@@ -131,9 +131,9 @@ export default function AdminOverview({ loaderData }: Route.ComponentProps) {
               {latestBookings.map((b) => (
                 <div key={b.id} className="flex items-center gap-3">
                   <div className="h-11 w-11 flex-none overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
-                    {b.coverImageKey ? (
+                    {b.coverImageUrl ? (
                       <img
-                        src={b.coverImageKey}
+                        src={b.coverImageUrl}
                         alt=""
                         className="h-full w-full object-cover"
                       />

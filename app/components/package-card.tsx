@@ -6,7 +6,7 @@ import { HeartIcon } from "~/components/icons";
 import { cn } from "~/lib/utils";
 import type { packages } from "~/db/schema";
 
-type Package = typeof packages.$inferSelect;
+type Package = typeof packages.$inferSelect & { coverImageUrl: string | null };
 
 export function formatPrice(cents: number, currency: string) {
   return new Intl.NumberFormat("en-US", {
@@ -32,9 +32,9 @@ export function PackageCard({
       <Link to={`/packages/${pkg.slug}`} className="block">
         <Card className="overflow-hidden transition-shadow hover:shadow-lg">
           <div className="aspect-[4/3] w-full overflow-hidden bg-gray-100">
-            {pkg.coverImageKey ? (
+            {pkg.coverImageUrl ? (
               <img
-                src={pkg.coverImageKey}
+                src={pkg.coverImageUrl}
                 alt={pkg.title}
                 className="h-full w-full object-cover"
                 loading="lazy"

@@ -1,6 +1,7 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb } from "~/db/client";
 import { packages, vendors, packageOptions, availability, packageImages } from "~/db/schema";
+import { withCoverImageUrl } from "~/lib/images.server";
 
 export type PackageFilters = {
   destination?: string;
@@ -21,12 +22,13 @@ export async function listPackages(filters: PackageFilters = {}) {
     conditions.push(eq(packages.subcategory, filters.subcategory));
   }
 
-  return db
+  const rows = await db
     .select()
     .from(packages)
     .where(and(...conditions))
     .orderBy(desc(packages.createdAt))
     .limit(24);
+  return withCoverImageUrl(rows);
 }
 
 export async function getPackageBySlug(slug: string) {

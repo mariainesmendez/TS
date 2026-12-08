@@ -268,7 +268,7 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
               className="col-span-4 row-span-2 aspect-[16/10] w-full object-cover sm:col-span-2 sm:aspect-auto sm:h-full"
             />
             {sideThumbs.map((img, i) => (
-              <div key={img.url} className="relative col-span-2 hidden sm:block">
+              <div key={img.url} className="relative col-span-1 hidden sm:block">
                 <img src={img.url} alt={img.alt} className="h-full w-full object-cover" />
                 {i === sideThumbs.length - 1 && extraPhotoCount > 0 ? (
                   <DialogTrigger asChild>

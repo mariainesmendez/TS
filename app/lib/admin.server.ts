@@ -15,6 +15,7 @@ import {
   hotelInquiries,
 } from "~/db/schema";
 import { requireUserOrRedirect } from "~/lib/session.server";
+import { withCoverImageUrl } from "~/lib/images.server";
 
 export async function requireAdmin(request: Request) {
   const sessionUser = await requireUserOrRedirect(request);
@@ -114,7 +115,7 @@ export async function getPackageCategoryBreakdown() {
 
 export async function listLatestBookings(limit = 5) {
   const db = getDb();
-  return db
+  const rows = await db
     .select({
       id: bookings.id,
       voucherCode: bookings.voucherCode,
@@ -131,6 +132,7 @@ export async function listLatestBookings(limit = 5) {
     .innerJoin(packages, eq(packages.id, bookings.packageId))
     .orderBy(desc(bookings.createdAt))
     .limit(limit);
+  return withCoverImageUrl(rows);
 }
 
 export async function listAllVendors() {

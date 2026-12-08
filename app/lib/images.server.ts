@@ -16,3 +16,10 @@ export function r2PublicUrl(key: string | null | undefined): string | null {
   if (!base) return null;
   return `${base.replace(/\/+$/, "")}/${key}`;
 }
+
+/** Maps a list of rows that have a `coverImageKey`, adding a resolved `coverImageUrl`. */
+export function withCoverImageUrl<T extends { coverImageKey: string | null }>(
+  rows: T[],
+): (T & { coverImageUrl: string | null })[] {
+  return rows.map((row) => ({ ...row, coverImageUrl: r2PublicUrl(row.coverImageKey) }));
+}

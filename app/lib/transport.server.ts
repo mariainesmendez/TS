@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, isNotNull, like, notLike, or, sql } from "drizzle-orm";
 import { getDb } from "~/db/client";
 import { vehicleCategories, vehicles, vehicleInquiries, packages } from "~/db/schema";
+import { withCoverImageUrl } from "~/lib/images.server";
 
 export const vehicleCategoriesApi = {
   list: () => getDb().select().from(vehicleCategories).orderBy(asc(vehicleCategories.name)),
@@ -324,7 +325,7 @@ export async function searchHeliTours({ from, to, limit }: RouteSearch) {
       .limit(limit);
   }
 
-  return { results, matched };
+  return { results: withCoverImageUrl(results), matched };
 }
 
 export async function createVehicleInquiry(input: {

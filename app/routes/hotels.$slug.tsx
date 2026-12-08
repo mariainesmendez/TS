@@ -177,7 +177,12 @@ export default function HotelDetail({ loaderData, actionData }: Route.ComponentP
                     <div>
                       <Label htmlFor="checkOut">Check-out</Label>
                       <div className="mt-1">
-                        <DatePicker id="checkOut" name="checkOut" min={format(new Date(), "yyyy-MM-dd")} />
+                        <DatePicker
+                          id="checkOut"
+                          name="checkOut"
+                          min={format(new Date(), "yyyy-MM-dd")}
+                          align="right"
+                        />
                       </div>
                     </div>
                   </div>

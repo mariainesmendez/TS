@@ -12,7 +12,7 @@ export const guides = sqliteTable(
     expertise: text("expertise").notNull(), // comma-separated, e.g. "Everest Region, High altitude trekking"
     yearsExperience: integer("years_experience"),
     photoKey: text("photo_key"), // R2 object key
-    contactEmail: text("contact_email").notNull(),
+    contactEmail: text("contact_email"),
     contactPhone: text("contact_phone"),
     status: text("status", { enum: ["pending", "approved", "rejected"] })
       .notNull()

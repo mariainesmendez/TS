@@ -71,6 +71,13 @@
       "when": 1796655682532,
       "tag": "0009_magical_bug",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796737884609,
+      "tag": "0010_petite_boom_boom",
+      "breakpoints": true
     }
   ]
 }

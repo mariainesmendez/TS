@@ -84,7 +84,7 @@ export default function AdminGuides({ loaderData }: Route.ComponentProps) {
               </div>
             </TableCell>
             <TableCell>{TYPE_LABELS[g.type]}</TableCell>
-            <TableCell className="text-sm text-gray-500">{g.contactEmail}</TableCell>
+            <TableCell className="text-sm text-gray-500">{g.contactEmail ?? "—"}</TableCell>
             <TableCell>
               <Badge
                 variant={

@@ -9,7 +9,7 @@ import { cn } from "~/lib/utils";
 
 export function meta() {
   return [
-    { title: "Spa & Massages in Nepal — Tripshor" },
+    { title: "Wellness Spa & Massages in Nepal — Tripshor" },
     {
       name: "description",
       content: "Book spa treatments and massages in Kathmandu, Pokhara and beyond.",
@@ -51,7 +51,7 @@ export default function SpaMassages({ loaderData }: Route.ComponentProps) {
 
         <div className="relative px-4 py-16 text-center text-white sm:py-20">
           <h1 className="text-3xl font-bold tracking-tight drop-shadow sm:text-4xl">
-            Spa & Massages in Nepal
+            Wellness Spa & Massages in Nepal
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-white/90 drop-shadow">
             Unwind with a spa treatment or massage after a day of travel.

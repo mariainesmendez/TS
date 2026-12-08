@@ -9,7 +9,7 @@ export const CATEGORIES = [
   { value: "hiking", label: "Hiking", icon: "Footprints" },
   { value: "vehicles", label: "Vehicles", icon: "Car" },
   { value: "guide_porter", label: "Guide & Porter Hiring", icon: "Users" },
-  { value: "spa_massages", label: "Spa & Massages", icon: "Spa" },
+  { value: "spa_massages", label: "Wellness Spa & Massages", icon: "Spa" },
 ] as const;
 
 const TREK_REGIONS = [

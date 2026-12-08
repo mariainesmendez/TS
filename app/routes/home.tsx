@@ -100,9 +100,6 @@ const FEATURED_CATEGORY_VALUES = ["trekking", "tours", "vehicles", "guide_porter
 const FEATURED_CATEGORIES = FEATURED_CATEGORY_VALUES.map(
   (value) => QUICK_CATEGORIES.find((c) => c.value === value)!,
 );
-const MORE_CATEGORIES = QUICK_CATEGORIES.filter(
-  (c) => !(FEATURED_CATEGORY_VALUES as readonly string[]).includes(c.value),
-);
 const HOTELS_TILE = {
   value: "hotels",
   label: "Hotels",
@@ -232,7 +229,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <DialogTitle>All categories</DialogTitle>
             </DialogHeader>
             <div className="grid grid-cols-3 gap-3 pt-2">
-              {MORE_CATEGORIES.map((c) => (
+              {[...QUICK_CATEGORIES, HOTELS_TILE].map((c) => (
                 <Link
                   key={c.value}
                   to={c.href}

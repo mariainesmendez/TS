@@ -19,6 +19,7 @@ import { getDb } from "~/db/client";
 import { bookings } from "~/db/schema";
 import { getSession } from "~/lib/session.server";
 import { sendInquiryNotification } from "~/lib/email.server";
+import { buildMeta, jsonLdMeta, SITE_URL } from "~/lib/seo";
 import {
   StarIcon,
   MapPinIcon,
@@ -33,8 +34,70 @@ import {
 } from "~/components/icons";
 
 export function meta({ loaderData }: Route.MetaArgs) {
+  if (!loaderData) return [{ title: "Tripshor" }];
+  const { package: pkg } = loaderData;
+  const title = `${pkg.title} — Tripshor`;
+  const rawDescription = pkg.summary || pkg.description || `Book ${pkg.title} in ${pkg.destination}, Nepal with Tripshor.`;
+  const description =
+    rawDescription.length > 155 ? `${rawDescription.slice(0, 152)}...` : rawDescription;
+  const priceAmount = (pkg.basePriceCents / 100).toFixed(2);
+  const faqs = parseJsonArray<{ question: string; answer: string }>(pkg.faqs);
+
+  const jsonLdBlocks: Record<string, unknown>[] = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: pkg.title,
+      description: rawDescription,
+      image: pkg.coverImageUrl ?? undefined,
+      offers: {
+        "@type": "Offer",
+        price: priceAmount,
+        priceCurrency: pkg.currency,
+        availability: "https://schema.org/InStock",
+        url: `${SITE_URL}/packages/${pkg.slug}`,
+      },
+      ...(pkg.ratingCount > 0
+        ? {
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: (pkg.ratingAvg / 100).toFixed(2),
+              reviewCount: pkg.ratingCount,
+            },
+          }
+        : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: pkg.destination,
+          item: `${SITE_URL}/search?destination=${encodeURIComponent(pkg.destination)}`,
+        },
+        { "@type": "ListItem", position: 3, name: pkg.title, item: `${SITE_URL}/packages/${pkg.slug}` },
+      ],
+    },
+  ];
+
+  if (faqs.length > 0) {
+    jsonLdBlocks.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    });
+  }
+
   return [
-    { title: loaderData ? `${loaderData.package.title} — Tripshor` : "Tripshor" },
+    ...buildMeta({ title, description, path: `/packages/${pkg.slug}`, image: pkg.coverImageUrl ?? undefined }),
+    jsonLdMeta(jsonLdBlocks),
   ];
 }
 

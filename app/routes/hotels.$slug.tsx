@@ -13,9 +13,46 @@ import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { ImagePlaceholder } from "~/components/image-placeholder";
 import { DatePicker } from "~/components/date-picker";
+import { buildMeta, jsonLdMeta, SITE_URL } from "~/lib/seo";
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  return [{ title: loaderData ? `${loaderData.hotel.name} — Tripshor Hotels` : "Tripshor" }];
+  if (!loaderData) return [{ title: "Tripshor" }];
+  const { hotel } = loaderData;
+  const title = `${hotel.name} — Tripshor Hotels`;
+  const rawDescription =
+    hotel.description || `Book ${hotel.name} in ${hotel.destination}, Nepal with Tripshor.`;
+  const description =
+    rawDescription.length > 155 ? `${rawDescription.slice(0, 152)}...` : rawDescription;
+
+  return [
+    ...buildMeta({
+      title,
+      description,
+      path: `/hotels/${hotel.slug}`,
+      image: hotel.coverImageUrl ?? undefined,
+    }),
+    jsonLdMeta([
+      {
+        "@context": "https://schema.org",
+        "@type": "Hotel",
+        name: hotel.name,
+        description: hotel.description ?? undefined,
+        image: hotel.coverImageUrl ?? undefined,
+        address: { "@type": "PostalAddress", streetAddress: hotel.address ?? undefined, addressLocality: hotel.destination, addressCountry: "NP" },
+        ...(hotel.starRating ? { starRating: { "@type": "Rating", ratingValue: hotel.starRating } } : {}),
+        priceRange: `${hotel.currency} ${(hotel.pricePerNightCents / 100).toFixed(0)}`,
+        url: `${SITE_URL}/hotels/${hotel.slug}`,
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Hotels", item: `${SITE_URL}/hotels` },
+          { "@type": "ListItem", position: 2, name: hotel.name, item: `${SITE_URL}/hotels/${hotel.slug}` },
+        ],
+      },
+    ]),
+  ];
 }
 
 export async function loader({ request, params }: Route.LoaderArgs) {

@@ -317,6 +317,8 @@ export async function adminUpdateGuide(
   input: Partial<{
     name: string;
     type: "guide" | "porter" | "guide_porter";
+    category: "tour_guide" | "trekking_guide" | "climbing_guide";
+    gender: "male" | "female";
     bio: string;
     languages: string;
     expertise: string;

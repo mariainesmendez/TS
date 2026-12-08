@@ -6,6 +6,7 @@ import { sendInquiryNotification } from "~/lib/email.server";
 import { CommentSection } from "~/components/comment-section";
 import { r2PublicUrl } from "~/lib/images.server";
 import { getSession } from "~/lib/session.server";
+import { buildMeta, jsonLdMeta, SITE_URL } from "~/lib/seo";
 import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -14,11 +15,59 @@ import { Textarea } from "~/components/ui/textarea";
 import { ImagePlaceholder } from "~/components/image-placeholder";
 import { DatePicker } from "~/components/date-picker";
 
+const CATEGORY_SLUGS: Record<string, string> = {
+  tour_guide: "tour-guide",
+  trekking_guide: "trekking-guide",
+  climbing_guide: "climbing-guide",
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  tour_guide: "Tour Guide",
+  trekking_guide: "Trekking Guide",
+  climbing_guide: "Climbing Guide",
+};
+
 export function meta({ loaderData }: Route.MetaArgs) {
+  if (!loaderData) return [{ title: "Tripshor" }];
+  const { guide } = loaderData;
+  const categoryLabel = CATEGORY_LABELS[guide.category] ?? "Guide";
+  const title = `${guide.name} — ${categoryLabel} in Nepal | Tripshor`;
+  const description = guide.bio.length > 155 ? `${guide.bio.slice(0, 152)}...` : guide.bio;
+
   return [
-    {
-      title: loaderData ? `${loaderData.guide.name} — Tripshor Guides` : "Tripshor",
-    },
+    ...buildMeta({
+      title,
+      description,
+      path: `/guides/${guide.slug}`,
+      image: guide.photoUrl ?? undefined,
+    }),
+    jsonLdMeta([
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: guide.name,
+        description: guide.bio,
+        image: guide.photoUrl ?? undefined,
+        jobTitle: categoryLabel,
+        knowsLanguage: guide.languages.split(",").map((l) => l.trim()).filter(Boolean),
+        worksFor: { "@type": "Organization", name: "Tripshor", url: SITE_URL },
+        areaServed: { "@type": "Country", name: "Nepal" },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Guides", item: `${SITE_URL}/guides` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: categoryLabel,
+            item: `${SITE_URL}/guides/category/${CATEGORY_SLUGS[guide.category] ?? ""}`,
+          },
+          { "@type": "ListItem", position: 3, name: guide.name, item: `${SITE_URL}/guides/${guide.slug}` },
+        ],
+      },
+    ]),
   ];
 }
 
@@ -101,6 +150,13 @@ export default function GuideDetail({ loaderData, actionData }: Route.ComponentP
           Guide & Porter Hiring
         </Link>
         <span>/</span>
+        <Link
+          to={`/guides/category/${CATEGORY_SLUGS[guide.category] ?? ""}`}
+          className="hover:underline"
+        >
+          {CATEGORY_LABELS[guide.category] ?? "Guide"}
+        </Link>
+        <span>/</span>
         <span className="text-gray-700 dark:text-gray-300">{guide.name}</span>
       </nav>
 
@@ -119,7 +175,10 @@ export default function GuideDetail({ loaderData, actionData }: Route.ComponentP
               )}
             </div>
             <div>
-              <Badge variant="secondary">{TYPE_LABELS[guide.type]}</Badge>
+              <div className="flex gap-1.5">
+                <Badge variant="secondary">{TYPE_LABELS[guide.type]}</Badge>
+                <Badge variant="outline">{guide.gender === "female" ? "Female" : "Male"}</Badge>
+              </div>
               <h1 className="mt-1 text-2xl font-bold">{guide.name}</h1>
               {guide.yearsExperience ? (
                 <p className="text-sm text-gray-500">

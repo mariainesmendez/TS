@@ -16,6 +16,8 @@ export async function action({ request }: Route.ActionArgs) {
   const form = await request.formData();
   const name = String(form.get("name") ?? "").trim();
   const type = String(form.get("type") ?? "").trim();
+  const category = String(form.get("category") ?? "").trim();
+  const gender = String(form.get("gender") ?? "").trim();
   const bio = String(form.get("bio") ?? "").trim();
   const languages = String(form.get("languages") ?? "").trim();
   const expertise = String(form.get("expertise") ?? "").trim();
@@ -27,6 +29,8 @@ export async function action({ request }: Route.ActionArgs) {
   if (
     !name ||
     !["guide", "porter", "guide_porter"].includes(type) ||
+    !["tour_guide", "trekking_guide", "climbing_guide"].includes(category) ||
+    !["male", "female"].includes(gender) ||
     !bio ||
     !languages ||
     !expertise ||
@@ -41,6 +45,8 @@ export async function action({ request }: Route.ActionArgs) {
   await createGuideApplication({
     name,
     type: type as "guide" | "porter" | "guide_porter",
+    category: category as "tour_guide" | "trekking_guide" | "climbing_guide",
+    gender: gender as "male" | "female",
     bio,
     languages,
     expertise,
@@ -89,6 +95,35 @@ export default function GuidesApply({ actionData }: Route.ComponentProps) {
                 <option value="guide">Guide</option>
                 <option value="porter">Porter</option>
                 <option value="guide_porter">Guide + Porter</option>
+              </select>
+            </div>
+
+            <div>
+              <Label htmlFor="category">Guide category</Label>
+              <select
+                id="category"
+                name="category"
+                required
+                defaultValue="trekking_guide"
+                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+              >
+                <option value="tour_guide">Tour Guide</option>
+                <option value="trekking_guide">Trekking Guide</option>
+                <option value="climbing_guide">Climbing Guide</option>
+              </select>
+            </div>
+
+            <div>
+              <Label htmlFor="gender">Gender</Label>
+              <select
+                id="gender"
+                name="gender"
+                required
+                defaultValue="male"
+                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+              >
+                <option value="male">Male</option>
+                <option value="female">Female</option>
               </select>
             </div>
 

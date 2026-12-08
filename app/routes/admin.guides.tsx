@@ -49,6 +49,17 @@ const TYPE_LABELS: Record<string, string> = {
   guide_porter: "Guide + Porter",
 };
 
+const CATEGORY_LABELS: Record<string, string> = {
+  tour_guide: "Tour Guide",
+  trekking_guide: "Trekking Guide",
+  climbing_guide: "Climbing Guide",
+};
+
+const GENDER_LABELS: Record<string, string> = {
+  male: "Male",
+  female: "Female",
+};
+
 export default function AdminGuides({ loaderData }: Route.ComponentProps) {
   const { guides } = loaderData;
 
@@ -60,6 +71,8 @@ export default function AdminGuides({ loaderData }: Route.ComponentProps) {
         <TableRow>
           <TableHead>Name</TableHead>
           <TableHead>Type</TableHead>
+          <TableHead>Category</TableHead>
+          <TableHead>Gender</TableHead>
           <TableHead>Contact</TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="text-right">Actions</TableHead>
@@ -84,6 +97,8 @@ export default function AdminGuides({ loaderData }: Route.ComponentProps) {
               </div>
             </TableCell>
             <TableCell>{TYPE_LABELS[g.type]}</TableCell>
+            <TableCell>{CATEGORY_LABELS[g.category]}</TableCell>
+            <TableCell>{GENDER_LABELS[g.gender]}</TableCell>
             <TableCell className="text-sm text-gray-500">{g.contactEmail ?? "—"}</TableCell>
             <TableCell>
               <Badge

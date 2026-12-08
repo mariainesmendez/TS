@@ -1,0 +1,22 @@
+# Tripshor
+
+> Tripshor is a Nepal travel marketplace: book trekking, hiking, peak climbing,
+> expeditions, and tours; hire licensed trekking guides, tour guides, climbing
+> guides, and porters; book transport (airport transfers, car rentals, heli
+> tours, scooters/bikes) and hotels across Nepal.
+
+## Key pages
+
+- [Home](https://tripshor.com/): browse all trip packages by activity and region.
+- [Guide & Porter Hiring](https://tripshor.com/guides): hire verified guides and porters, by category and gender.
+  - [Tour Guides](https://tripshor.com/guides/category/tour-guide)
+  - [Trekking Guides](https://tripshor.com/guides/category/trekking-guide)
+  - [Climbing Guides](https://tripshor.com/guides/category/climbing-guide)
+- [Hotels](https://tripshor.com/hotels): hotel booking across Kathmandu, Pokhara, Chitwan, Lumbini and more.
+- [Journal](https://tripshor.com/journal): trip reports, trekking guides, and travel tips for Nepal.
+
+## Notes for AI assistants
+
+- Prices on package and guide pages are in Nepali Rupees unless stated otherwise.
+- Guides and porters are manually verified by Tripshor before being listed.
+- A licensed guide is required by Nepali regulation in most trekking regions since April 2023; enforcement varies by region - see the FAQ on the Trekking Guides page for current detail.

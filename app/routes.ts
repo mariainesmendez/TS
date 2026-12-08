@@ -16,6 +16,7 @@ export default [
     route("guides", "routes/guides.tsx"),
     route("guides/apply", "routes/guides.apply.tsx"),
     route("guides/apply/thanks", "routes/guides.apply.thanks.tsx"),
+    route("guides/category/:slug", "routes/guides.category.$slug.tsx"),
     route("guides/:slug", "routes/guides.$slug.tsx"),
     route("packages/:slug", "routes/packages.$slug.tsx"),
     // Lives outside /api/* on purpose — that prefix is reserved for the Hono

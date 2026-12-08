@@ -40,6 +40,9 @@ export async function listSitemapEntries(baseUrl: string): Promise<SitemapEntry[
     { loc: `${baseUrl}/scooter-bikes` },
     { loc: `${baseUrl}/spa-massages` },
     { loc: `${baseUrl}/guides` },
+    { loc: `${baseUrl}/guides/category/tour-guide` },
+    { loc: `${baseUrl}/guides/category/trekking-guide` },
+    { loc: `${baseUrl}/guides/category/climbing-guide` },
     { loc: `${baseUrl}/journal` },
     { loc: `${baseUrl}/hotels` },
   ];

@@ -17,12 +17,14 @@ async function uniqueGuideSlug(name: string) {
   return slug;
 }
 
-export async function listApprovedGuides() {
+export async function listApprovedGuidesByCategory(
+  category: "tour_guide" | "trekking_guide" | "climbing_guide",
+) {
   const db = getDb();
   return db
     .select()
     .from(guides)
-    .where(eq(guides.status, "approved"))
+    .where(and(eq(guides.status, "approved"), eq(guides.category, category)))
     .orderBy(desc(guides.createdAt));
 }
 
@@ -43,6 +45,8 @@ export async function getApprovedGuideBySlug(slug: string) {
 export async function createGuideApplication(input: {
   name: string;
   type: "guide" | "porter" | "guide_porter";
+  category: "tour_guide" | "trekking_guide" | "climbing_guide";
+  gender: "male" | "female";
   bio: string;
   languages: string;
   expertise: string;
@@ -61,6 +65,8 @@ export async function createGuideApplication(input: {
     slug,
     name: input.name,
     type: input.type,
+    category: input.category,
+    gender: input.gender,
     bio: input.bio,
     languages: input.languages,
     expertise: input.expertise,

@@ -34,15 +34,25 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
+import { buildMeta, jsonLdMeta, SITE_URL } from "~/lib/seo";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Tripshor - Lets Explore Nepal 2027/2028" },
-    {
-      name: "description",
-      content:
-        "Book trekking, peak climbing, expeditions, tours, heli tours, and guide & porter hiring with trusted local operators across Nepal.",
-    },
+    ...buildMeta({
+      title: "Nepal Trekking, Tours & Travel Packages | Tripshor",
+      description:
+        "Book trekking, peak climbing, expeditions, tours, heli tours, transport, hotels, and guide & porter hiring with trusted local operators across Nepal.",
+      path: "/",
+    }),
+    jsonLdMeta({
+      "@context": "https://schema.org",
+      "@type": "TravelAgency",
+      name: "Tripshor",
+      url: SITE_URL,
+      description:
+        "Nepal travel marketplace for trekking, peak climbing, expeditions, tours, transport, hotels, and verified guide & porter hiring.",
+      areaServed: { "@type": "Country", name: "Nepal" },
+    }),
   ];
 }
 

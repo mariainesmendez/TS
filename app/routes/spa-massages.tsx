@@ -6,15 +6,23 @@ import { listWishlistedPackageIds } from "~/lib/wishlist.server";
 import { SUBCATEGORIES } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
 import { cn } from "~/lib/utils";
+import { buildMeta } from "~/lib/seo";
 
-export function meta() {
-  return [
-    { title: "Wellness Spa & Massages in Nepal — Tripshor" },
-    {
-      name: "description",
-      content: "Book spa treatments and massages in Kathmandu, Pokhara and beyond.",
-    },
-  ];
+export function meta({ loaderData }: Route.MetaArgs) {
+  const subcategory = loaderData?.subcategory;
+
+  const title = subcategory
+    ? `Spa & Massages in ${subcategory} — Tripshor`
+    : "Wellness Spa & Massages in Nepal — Tripshor";
+  const description = subcategory
+    ? `Book spa treatments and massages in ${subcategory}, Nepal.`
+    : "Book spa treatments and massages in Kathmandu, Pokhara and beyond.";
+
+  const path = subcategory
+    ? `/spa-massages?subcategory=${encodeURIComponent(subcategory)}`
+    : "/spa-massages";
+
+  return buildMeta({ title, description, path });
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

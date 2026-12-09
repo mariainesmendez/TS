@@ -4,8 +4,14 @@ import {
   FacebookIcon,
   InstagramIcon,
   TiktokIcon,
+  PhoneIcon,
+  MailIcon,
 } from "~/components/icons";
 import { CATEGORIES } from "~/lib/constants";
+
+export const SUPPORT_PHONE = "+977 980-9208687";
+export const SUPPORT_PHONE_HREF = "+9779809208687";
+export const SUPPORT_EMAIL = "contact@tripshor.com";
 
 const SOCIAL_LINKS = [
   { label: "Facebook", href: "https://facebook.com", icon: FacebookIcon },
@@ -131,11 +137,48 @@ export function SiteFooter() {
                 Hotels
               </Link>
             </li>
+            <li>
+              <Link to="/privacy-policy" className="hover:text-white hover:underline">
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/terms-conditions" className="hover:text-white hover:underline">
+                Terms &amp; Conditions
+              </Link>
+            </li>
+            <li>
+              <Link to="/refund-returns-policy" className="hover:text-white hover:underline">
+                Refund &amp; Returns Policy
+              </Link>
+            </li>
           </ul>
         </div>
 
         <div>
-          <h3 className="text-base font-medium text-white">
+          <h3 className="text-base font-medium text-white">Contact us</h3>
+          <ul className="mt-4 space-y-2.5 text-[#C3CBDA]">
+            <li>
+              <a
+                href={`tel:${SUPPORT_PHONE_HREF}`}
+                className="flex items-center gap-2 hover:text-white hover:underline"
+              >
+                <PhoneIcon className="h-4 w-4 shrink-0" />
+                {SUPPORT_PHONE}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="flex items-center gap-2 hover:text-white hover:underline"
+              >
+                <MailIcon className="h-4 w-4 shrink-0" />
+                {SUPPORT_EMAIL}
+              </a>
+            </li>
+          </ul>
+
+          <h3 className="mt-6 text-base font-medium text-white">
             Payment methods
           </h3>
           <div className="mt-4 flex flex-wrap gap-2">

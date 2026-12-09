@@ -8,15 +8,31 @@ import { PopularRoutes } from "~/components/popular-routes";
 import { ServiceGrid } from "~/components/service-grid";
 import { FaqAccordion } from "~/components/faq-accordion";
 import { BusIcon, MapPinIcon, TicketIcon, FileTextIcon, HeadsetIcon } from "~/components/icons";
+import { buildMeta } from "~/lib/seo";
 
-export function meta() {
-  return [
-    { title: "Bus Tickets in Nepal — Tripshor" },
-    {
-      name: "description",
-      content: "Book bus and sofa bus tickets between major cities and destinations across Nepal.",
-    },
-  ];
+export function meta({ loaderData }: Route.MetaArgs) {
+  const from = loaderData?.from;
+  const to = loaderData?.to;
+
+  const title =
+    from && to
+      ? `${from} to ${to} Bus Tickets — Tripshor`
+      : from
+        ? `Bus Tickets from ${from} — Tripshor`
+        : "Bus Tickets in Nepal — Tripshor";
+  const description =
+    from && to
+      ? `Book bus and sofa bus tickets from ${from} to ${to}. Compare schedules, seat types, and prices.`
+      : from
+        ? `Book bus tickets departing from ${from} to destinations across Nepal.`
+        : "Book bus and sofa bus tickets between major cities and destinations across Nepal.";
+
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  const qs = params.toString();
+
+  return buildMeta({ title, description, path: `/transports${qs ? `?${qs}` : ""}` });
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

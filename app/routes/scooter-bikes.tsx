@@ -7,15 +7,23 @@ import { VehicleCard } from "~/components/vehicle-card";
 import { ServiceGrid } from "~/components/service-grid";
 import { FaqAccordion } from "~/components/faq-accordion";
 import { BikeIcon, ShieldCheckIcon, TicketIcon, BadgePercentIcon, HeadsetIcon } from "~/components/icons";
+import { buildMeta } from "~/lib/seo";
 
-export function meta() {
-  return [
-    { title: "Scooter & Bike Rentals in Nepal — Tripshor" },
-    {
-      name: "description",
-      content: "Rent a scooter or bike to explore Kathmandu, Pokhara and beyond at your own pace.",
-    },
-  ];
+export function meta({ loaderData }: Route.MetaArgs) {
+  const from = loaderData?.from;
+
+  const title = from
+    ? `Scooter & Bike Rentals in ${from} — Tripshor`
+    : "Scooter & Bike Rentals in Nepal — Tripshor";
+  const description = from
+    ? `Rent a scooter or bike in ${from} to explore at your own pace.`
+    : "Rent a scooter or bike to explore Kathmandu, Pokhara and beyond at your own pace.";
+
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  const qs = params.toString();
+
+  return buildMeta({ title, description, path: `/scooter-bikes${qs ? `?${qs}` : ""}` });
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

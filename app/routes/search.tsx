@@ -11,7 +11,10 @@ import { cn } from "~/lib/utils";
 import { SearchIcon, SlidersIcon } from "~/components/icons";
 
 export function meta() {
-  return [{ title: "Search — Tripshor" }];
+  return [
+    { title: "Search — Tripshor" },
+    { name: "robots", content: "noindex, follow" },
+  ];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

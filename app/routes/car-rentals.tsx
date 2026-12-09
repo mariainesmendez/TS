@@ -8,15 +8,31 @@ import { PopularRoutes } from "~/components/popular-routes";
 import { ServiceGrid } from "~/components/service-grid";
 import { FaqAccordion } from "~/components/faq-accordion";
 import { CarIcon, ShieldCheckIcon, TicketIcon, BadgePercentIcon, HeadsetIcon } from "~/components/icons";
+import { buildMeta } from "~/lib/seo";
 
-export function meta() {
-  return [
-    { title: "Car Rentals in Nepal — Tripshor" },
-    {
-      name: "description",
-      content: "Private car, jeep & van hire with driver for transfers and day trips across Nepal.",
-    },
-  ];
+export function meta({ loaderData }: Route.MetaArgs) {
+  const from = loaderData?.from;
+  const to = loaderData?.to;
+
+  const title =
+    from && to
+      ? `Car Rental ${from} to ${to} — Tripshor`
+      : from
+        ? `Car Rentals from ${from} — Tripshor`
+        : "Car Rentals in Nepal — Tripshor";
+  const description =
+    from && to
+      ? `Private car, jeep & van hire with driver from ${from} to ${to}. Transparent pricing, no hidden fees.`
+      : from
+        ? `Private car, jeep & van hire with driver departing from ${from}.`
+        : "Private car, jeep & van hire with driver for transfers and day trips across Nepal.";
+
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  const qs = params.toString();
+
+  return buildMeta({ title, description, path: `/car-rentals${qs ? `?${qs}` : ""}` });
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

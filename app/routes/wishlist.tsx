@@ -4,7 +4,10 @@ import { listWishlistPackages } from "~/lib/wishlist.server";
 import { PackageCard } from "~/components/package-card";
 
 export function meta() {
-  return [{ title: "My Wishlist — Tripshor" }];
+  return [
+    { title: "My Wishlist — Tripshor" },
+    { name: "robots", content: "noindex, follow" },
+  ];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

@@ -49,9 +49,21 @@ export function meta({}: Route.MetaArgs) {
       "@type": "TravelAgency",
       name: "Tripshor",
       url: SITE_URL,
+      logo: `${SITE_URL}/logo-red.webp`,
+      image: `${SITE_URL}/logo-red.webp`,
       description:
         "Nepal travel marketplace for trekking, peak climbing, expeditions, tours, transport, hotels, and verified guide & porter hiring.",
       areaServed: { "@type": "Country", name: "Nepal" },
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          telephone: "+977-9809208687",
+          email: "contact@tripshor.com",
+          contactType: "customer service",
+          areaServed: "NP",
+          availableLanguage: ["English", "Nepali"],
+        },
+      ],
     }),
   ];
 }

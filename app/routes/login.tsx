@@ -7,7 +7,10 @@ import { Label } from "~/components/ui/label";
 import { EyeIcon, EyeOffIcon, GoogleIcon, FacebookIcon } from "~/components/icons";
 
 export function meta() {
-  return [{ title: "Sign in — Tripshor" }];
+  return [
+    { title: "Sign in — Tripshor" },
+    { name: "robots", content: "noindex, follow" },
+  ];
 }
 
 export default function Login() {

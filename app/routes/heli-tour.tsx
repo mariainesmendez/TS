@@ -4,15 +4,23 @@ import { HELI_TOUR_LOCATIONS } from "~/lib/constants";
 import { TransportSearchForm } from "~/components/transport-search-form";
 import { TransportTabs } from "~/components/transport-tabs";
 import { PackageCard } from "~/components/package-card";
+import { buildMeta } from "~/lib/seo";
 
-export function meta() {
-  return [
-    { title: "Heli Tours in Nepal — Tripshor" },
-    {
-      name: "description",
-      content: "Helicopter tours and mountain flights over the Everest, Annapurna & Langtang regions.",
-    },
-  ];
+export function meta({ loaderData }: Route.MetaArgs) {
+  const from = loaderData?.from;
+
+  const title = from
+    ? `Heli Tours from ${from} — Tripshor`
+    : "Heli Tours in Nepal — Tripshor";
+  const description = from
+    ? `Helicopter tours and mountain flights departing from ${from} over the Everest, Annapurna & Langtang regions.`
+    : "Helicopter tours and mountain flights over the Everest, Annapurna & Langtang regions.";
+
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  const qs = params.toString();
+
+  return buildMeta({ title, description, path: `/heli-tour${qs ? `?${qs}` : ""}` });
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

@@ -1,9 +1,21 @@
 import type { Route } from "./+types/pages.$slug";
 import { getPublishedPageBySlug } from "~/lib/pages.server";
 import { r2PublicUrl } from "~/lib/images.server";
+import { buildMeta, stripHtmlForDescription } from "~/lib/seo";
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  return [{ title: loaderData ? `${loaderData.page.title} — Tripshor` : "Tripshor" }];
+export function meta({ loaderData, params }: Route.MetaArgs) {
+  if (!loaderData) return [{ title: "Tripshor" }];
+
+  const { page } = loaderData;
+  const description = page.content
+    ? stripHtmlForDescription(page.content)
+    : `${page.title} — Tripshor, Nepal's trekking, tours & travel marketplace.`;
+
+  return buildMeta({
+    title: `${page.title} — Tripshor`,
+    description,
+    path: `/${params.slug}`,
+  });
 }
 
 export async function loader({ params }: Route.LoaderArgs) {

@@ -6,7 +6,10 @@ import { formatPrice } from "~/components/package-card";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 export function meta() {
-  return [{ title: "Booking confirmed — Tripshor" }];
+  return [
+    { title: "Booking confirmed — Tripshor" },
+    { name: "robots", content: "noindex, follow" },
+  ];
 }
 
 export async function loader({ params }: Route.LoaderArgs) {

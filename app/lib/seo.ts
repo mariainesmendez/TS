@@ -34,3 +34,15 @@ export function buildMeta(input: {
 export function jsonLdMeta(data: Record<string, unknown> | Record<string, unknown>[]) {
   return { "script:ld+json": data };
 }
+
+/** Strips HTML tags and collapses whitespace, truncating to a meta-description-friendly length. */
+export function stripHtmlForDescription(html: string, maxLength = 160): string {
+  const text = html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength - 1).trimEnd()}…`;
+}

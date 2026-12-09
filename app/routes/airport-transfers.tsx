@@ -4,15 +4,31 @@ import { r2PublicUrl } from "~/lib/images.server";
 import { AirportTransferSearchForm } from "~/components/airport-transfer-search-form";
 import { TransportTabs } from "~/components/transport-tabs";
 import { VehicleCard } from "~/components/vehicle-card";
+import { buildMeta } from "~/lib/seo";
 
-export function meta() {
-  return [
-    { title: "Airport Transfers in Nepal — Tripshor" },
-    {
-      name: "description",
-      content: "Private airport pickup & drop-off transfers in Kathmandu, Pokhara and beyond.",
-    },
-  ];
+export function meta({ loaderData }: Route.MetaArgs) {
+  const from = loaderData?.from;
+  const to = loaderData?.to;
+
+  const title =
+    from && to
+      ? `Airport Transfer ${from} to ${to} — Tripshor`
+      : from
+        ? `Airport Transfers from ${from} — Tripshor`
+        : "Airport Transfers in Nepal — Tripshor";
+  const description =
+    from && to
+      ? `Private airport pickup & drop-off transfer from ${from} to ${to}. Fixed prices, no surge fees.`
+      : from
+        ? `Private airport pickup & drop-off transfers from ${from}.`
+        : "Private airport pickup & drop-off transfers in Kathmandu, Pokhara and beyond.";
+
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  const qs = params.toString();
+
+  return buildMeta({ title, description, path: `/airport-transfers${qs ? `?${qs}` : ""}` });
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

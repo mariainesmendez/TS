@@ -2,7 +2,10 @@ import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
 
 export function meta() {
-  return [{ title: "Application received — Tripshor" }];
+  return [
+    { title: "Application received — Tripshor" },
+    { name: "robots", content: "noindex, follow" },
+  ];
 }
 
 export default function GuidesApplyThanks() {

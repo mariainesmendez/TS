@@ -3,10 +3,22 @@ import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "~/components/ui/sheet";
 import { authClient } from "~/lib/auth-client";
-import { ChevronDownIcon, MenuIcon, XCircleIcon, HeartIcon } from "~/components/icons";
+import { ChevronDownIcon, MenuIcon, XCircleIcon, HeartIcon, LayoutDashboardIcon } from "~/components/icons";
 import { Logo } from "~/components/logo";
 
-type SessionUser = { name: string } | null;
+type SessionUser = { name: string; role?: string | null } | null;
+
+function accountHref(user: SessionUser) {
+  if (user?.role === "admin") return "/admin";
+  if (user?.role === "vendor") return "/vendor/dashboard";
+  return "/account";
+}
+
+function accountLabel(user: SessionUser) {
+  if (user?.role === "admin") return "Admin Dashboard";
+  if (user?.role === "vendor") return "Vendor Dashboard";
+  return "My Account";
+}
 
 type MenuItem = { name: string; image: string };
 
@@ -97,11 +109,38 @@ function AuthActions({
   if (!loaded) return null;
 
   if (user) {
+    if (variant === "mobile") {
+      return (
+        <>
+          <Link
+            to={accountHref(user)}
+            className="flex items-center gap-2 rounded-md px-2 py-2 font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            <LayoutDashboardIcon className="h-4 w-4" />
+            {accountLabel(user)}
+          </Link>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              await authClient.signOut();
+              window.location.href = "/";
+            }}
+          >
+            Sign out
+          </Button>
+        </>
+      );
+    }
+
     return (
       <>
-        {variant === "desktop" ? (
-          <span className="hidden text-gray-500 sm:inline">{user.name}</span>
-        ) : null}
+        <Link
+          to={accountHref(user)}
+          className="hidden text-gray-500 hover:text-orange-600 sm:inline"
+        >
+          {user.name}
+        </Link>
         <Button
           variant="outline"
           size="sm"
@@ -128,11 +167,68 @@ function AuthActions({
   );
 }
 
+function MobileMenuSection({
+  heading,
+  items,
+  open,
+  onToggle,
+  onNavigate,
+}: {
+  heading: string;
+  items: MenuItem[];
+  open: boolean;
+  onToggle: () => void;
+  onNavigate: () => void;
+}) {
+  return (
+    <div className="mt-2 border-b pb-2">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between py-2 text-xs font-semibold uppercase tracking-wide text-gray-400"
+      >
+        {heading}
+        <ChevronDownIcon
+          className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      <div
+        className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="grid grid-cols-2 gap-2 pb-2">
+            {items.map((item) => (
+              <Link
+                key={item.name}
+                to={`/search?subcategory=${encodeURIComponent(item.name)}`}
+                onClick={onNavigate}
+                className="flex flex-col gap-1.5 rounded-md p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-gray-100">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <span className="text-xs font-medium">{item.name}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const [user, setUser] = useState<SessionUser>(null);
   const [loaded, setLoaded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<"regions" | "destinations" | null>(null);
+  const [mobileSection, setMobileSection] = useState<"regions" | "destinations" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -201,7 +297,13 @@ export function SiteHeader() {
           <AuthActions user={user} loaded={loaded} />
         </div>
 
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <Sheet
+          open={mobileOpen}
+          onOpenChange={(open) => {
+            setMobileOpen(open);
+            if (!open) setMobileSection(null);
+          }}
+        >
           <SheetTrigger asChild>
             <Button
               variant="ghost"
@@ -225,53 +327,25 @@ export function SiteHeader() {
             </div>
 
             <nav className="flex flex-col gap-1 p-4 text-sm">
-              <p className="mt-2 mb-1 text-xs font-semibold uppercase text-gray-400">
-                Popular regions
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {REGIONS.map((r) => (
-                  <Link
-                    key={r.name}
-                    to={`/search?subcategory=${encodeURIComponent(r.name)}`}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex flex-col gap-1.5 rounded-md p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800"
-                  >
-                    <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-gray-100">
-                      <img
-                        src={r.image}
-                        alt={r.name}
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                    <span className="text-xs font-medium">{r.name}</span>
-                  </Link>
-                ))}
-              </div>
+              <MobileMenuSection
+                heading="Popular regions"
+                items={REGIONS}
+                open={mobileSection === "regions"}
+                onToggle={() =>
+                  setMobileSection((prev) => (prev === "regions" ? null : "regions"))
+                }
+                onNavigate={() => setMobileOpen(false)}
+              />
 
-              <p className="mt-4 mb-1 text-xs font-semibold uppercase text-gray-400">
-                Popular destinations
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {DESTINATIONS.map((d) => (
-                  <Link
-                    key={d.name}
-                    to={`/search?subcategory=${encodeURIComponent(d.name)}`}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex flex-col gap-1.5 rounded-md p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800"
-                  >
-                    <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-gray-100">
-                      <img
-                        src={d.image}
-                        alt={d.name}
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                    <span className="text-xs font-medium">{d.name}</span>
-                  </Link>
-                ))}
-              </div>
+              <MobileMenuSection
+                heading="Popular destinations"
+                items={DESTINATIONS}
+                open={mobileSection === "destinations"}
+                onToggle={() =>
+                  setMobileSection((prev) => (prev === "destinations" ? null : "destinations"))
+                }
+                onNavigate={() => setMobileOpen(false)}
+              />
 
               <Link
                 to="/about"

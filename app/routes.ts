@@ -27,6 +27,7 @@ export default [
     route("bookings/:voucherCode", "routes/bookings.$voucherCode.tsx"),
     route("wishlist", "routes/wishlist.tsx"),
     route("wishlist/toggle", "routes/wishlist.toggle.tsx"),
+    route("account", "routes/account.tsx"),
     route("login", "routes/login.tsx"),
     route("signup", "routes/signup.tsx"),
     route("vendor", "routes/vendor.tsx"),

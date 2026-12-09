@@ -193,7 +193,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
         <div className="relative px-4 py-20 text-center text-white sm:py-28">
           <h1 className="text-3xl font-bold tracking-tight drop-shadow sm:text-5xl">
-            Tripshor - Lets Explore Nepal 2027/2028
+            Nepal Trekking, Tours &amp; Travel Packages
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-white/90 drop-shadow">
             Book your next adventure with trusted local guides and operators.

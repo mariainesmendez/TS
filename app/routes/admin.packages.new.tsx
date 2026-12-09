@@ -2,7 +2,6 @@ import { Form, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.packages.new";
 import { listAllVendors, requireAdmin } from "~/lib/admin.server";
 import { createVendorPackage, slugify } from "~/lib/vendor.server";
-import { syncStandardPackageOption } from "~/lib/packages.server";
 import { getDb } from "~/db/client";
 import { packages } from "~/db/schema";
 import { eq } from "drizzle-orm";
@@ -84,7 +83,6 @@ export async function action({ request }: Route.ActionArgs) {
     costIncludes: costIncludes || undefined,
     costExcludes: costExcludes || undefined,
   });
-  await syncStandardPackageOption(id, basePriceCents, "USD");
 
   return redirect(`/admin/packages/${id}/edit`);
 }

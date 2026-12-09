@@ -71,7 +71,9 @@ export async function getPackageBySlug(slug: string) {
  * base price. Packages need at least one active packageOptions row to be
  * bookable, so setting basePriceCents alone isn't enough to make a package
  * bookable — this is what wires the two together when a price is set via the
- * admin/vendor edit forms. Leaves any other (manually created) options alone.
+ * admin/vendor edit forms. Only acts on packages with no options yet (or ones
+ * it already manages) — packages with curated option tiers (e.g. Adult/Child)
+ * are left untouched rather than getting a redundant extra option.
  */
 export async function syncStandardPackageOption(
   packageId: string,
@@ -80,9 +82,15 @@ export async function syncStandardPackageOption(
 ) {
   const db = getDb();
   const optionId = `opt_${packageId}_std`;
+  const existingOptions = await db
+    .select({ id: packageOptions.id })
+    .from(packageOptions)
+    .where(eq(packageOptions.packageId, packageId));
+  const managed = existingOptions.find((o) => o.id === optionId);
+  if (existingOptions.length > 0 && !managed) return;
+
   if (priceCents > 0) {
-    const existing = await db.query.packageOptions.findFirst({ where: eq(packageOptions.id, optionId) });
-    if (existing) {
+    if (managed) {
       await db
         .update(packageOptions)
         .set({ priceCents, currency, isActive: true })

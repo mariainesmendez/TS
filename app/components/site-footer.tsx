@@ -14,9 +14,9 @@ export const SUPPORT_PHONE_HREF = "+9779809208687";
 export const SUPPORT_EMAIL = "contact@tripshor.com";
 
 const SOCIAL_LINKS = [
-  { label: "Facebook", href: "https://facebook.com", icon: FacebookIcon },
-  { label: "Instagram", href: "https://instagram.com", icon: InstagramIcon },
-  { label: "TikTok", href: "https://tiktok.com", icon: TiktokIcon },
+  { label: "Facebook", href: "https://facebook.com/tripshor", icon: FacebookIcon },
+  { label: "Instagram", href: "https://instagram.com/trip.shor", icon: InstagramIcon },
+  { label: "TikTok", href: "https://tiktok.com/@tripshor", icon: TiktokIcon },
 ] as const;
 
 function PaymentLogo({ name }: { name: string }) {

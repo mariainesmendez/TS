@@ -54,6 +54,11 @@ export function meta({}: Route.MetaArgs) {
       description:
         "Nepal travel marketplace for trekking, peak climbing, expeditions, tours, transport, hotels, and verified guide & porter hiring.",
       areaServed: { "@type": "Country", name: "Nepal" },
+      sameAs: [
+        "https://facebook.com/tripshor",
+        "https://instagram.com/trip.shor",
+        "https://tiktok.com/@tripshor",
+      ],
       contactPoint: [
         {
           "@type": "ContactPoint",

@@ -467,7 +467,7 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                 {itinerary.map((d, i) => (
                   <li key={i} className="relative text-sm leading-relaxed text-gray-700 dark:text-gray-300">
                     <span
-                      className="absolute -left-[29px] flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                      className="absolute -left-[37px] flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
                       style={{ backgroundColor: "#1A2B49" }}
                     >
                       {i + 1}

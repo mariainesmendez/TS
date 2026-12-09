@@ -20,6 +20,16 @@ body {
   }
 }
 
+::selection {
+  background-color: #ffe4c7;
+  color: #1c1917;
+}
+
+.dark ::selection {
+  background-color: #9a3412;
+  color: #fff7ed;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);

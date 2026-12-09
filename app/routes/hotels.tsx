@@ -4,11 +4,32 @@ import { listPublishedHotels, listPublishedHotelDestinations } from "~/lib/hotel
 import { r2PublicUrl } from "~/lib/images.server";
 import { ImagePlaceholder } from "~/components/image-placeholder";
 import { cn } from "~/lib/utils";
+import { buildMeta, jsonLdMeta, SITE_URL } from "~/lib/seo";
 
-export function meta() {
+export function meta({ loaderData }: Route.MetaArgs) {
+  const destination = loaderData?.destination ?? null;
+  const count = loaderData?.hotels.length ?? 0;
+
+  const title = destination
+    ? `Hotels in ${destination}, Nepal — Book & Compare | Tripshor`
+    : "Hotels in Nepal — Kathmandu, Pokhara, Chitwan & More | Tripshor";
+  const description = destination
+    ? `Find and book hotels in ${destination}, Nepal. Compare ${count} verified propert${count === 1 ? "y" : "ies"} with transparent nightly rates.`
+    : "Find and book hotels across Nepal — Kathmandu, Pokhara, Chitwan, Lumbini, and every trekking gateway town. Transparent nightly rates, no booking fees.";
+  const path = destination ? `/hotels?destination=${encodeURIComponent(destination)}` : "/hotels";
+
   return [
-    { title: "Hotels in Nepal — Tripshor" },
-    { name: "description", content: "Find and book hotels in Kathmandu, Pokhara, Chitwan, Lumbini, and more." },
+    ...buildMeta({ title, description, path }),
+    jsonLdMeta({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Hotels", item: `${SITE_URL}/hotels` },
+        ...(destination
+          ? [{ "@type": "ListItem", position: 2, name: destination, item: `${SITE_URL}${path}` }]
+          : []),
+      ],
+    }),
   ];
 }
 

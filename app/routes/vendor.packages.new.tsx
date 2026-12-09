@@ -32,16 +32,25 @@ export async function action({ request }: Route.ActionArgs) {
   const summary = String(form.get("summary") ?? "").trim();
   const description = String(form.get("description") ?? "").trim();
   const coverImageKey = String(form.get("coverImageKey") ?? "").trim();
-  const priceDollars = Number(form.get("price") ?? 0);
+  const priceOnRequest = form.get("priceOnRequest") === "on";
+  const priceDollars = priceOnRequest ? 0 : Number(form.get("price") ?? 0);
   const duration = String(form.get("duration") ?? "").trim() || undefined;
   const highlights = String(form.get("highlights") ?? "").trim();
   const itinerary = String(form.get("itinerary") ?? "").trim();
   const costIncludes = String(form.get("costIncludes") ?? "").trim();
   const costExcludes = String(form.get("costExcludes") ?? "").trim();
 
-  if (!title || !destination || !category || Number.isNaN(priceDollars) || priceDollars < 0) {
+  if (
+    !title ||
+    !destination ||
+    !category ||
+    (!priceOnRequest && (Number.isNaN(priceDollars) || priceDollars <= 0))
+  ) {
     return data(
-      { error: "Title, destination, category, and price are required." },
+      {
+        error:
+          "Title, destination, and category are required, and price must be a positive number unless 'Inquire for pricing' is checked.",
+      },
       { status: 400 },
     );
   }
@@ -102,7 +111,19 @@ export default function NewPackage({ actionData }: Route.ComponentProps) {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="price">Base price (USD)</Label>
-                <Input id="price" name="price" type="number" min={0} step="0.01" required />
+                <Input id="price" name="price" type="number" min={0} step="0.01" />
+                <label className="mt-2 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                  <input
+                    type="checkbox"
+                    name="priceOnRequest"
+                    onChange={(e) => {
+                      const priceInput = document.getElementById("price") as HTMLInputElement | null;
+                      if (priceInput) priceInput.disabled = e.target.checked;
+                    }}
+                    className="h-4 w-4 accent-orange-600"
+                  />
+                  Inquire for pricing (no fixed price shown to customers)
+                </label>
               </div>
               <div>
                 <Label htmlFor="duration">Duration</Label>

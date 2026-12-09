@@ -50,13 +50,17 @@ export function meta({ loaderData }: Route.MetaArgs) {
       name: pkg.title,
       description: rawDescription,
       image: pkg.coverImageUrl ?? undefined,
-      offers: {
-        "@type": "Offer",
-        price: priceAmount,
-        priceCurrency: pkg.currency,
-        availability: "https://schema.org/InStock",
-        url: `${SITE_URL}/packages/${pkg.slug}`,
-      },
+      ...(pkg.basePriceCents > 0
+        ? {
+            offers: {
+              "@type": "Offer",
+              price: priceAmount,
+              priceCurrency: pkg.currency,
+              availability: "https://schema.org/InStock",
+              url: `${SITE_URL}/packages/${pkg.slug}`,
+            },
+          }
+        : {}),
       ...(pkg.ratingCount > 0
         ? {
             aggregateRating: {
@@ -143,13 +147,41 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  const form = await request.formData();
+  const intent = String(form.get("intent") ?? "book");
+
+  if (intent === "inquire") {
+    const result = await getPackageBySlug(params.slug);
+    if (!result) throw new Response("Not found", { status: 404 });
+
+    const name = String(form.get("name") ?? "").trim();
+    const email = String(form.get("email") ?? "").trim();
+    const message = String(form.get("message") ?? "").trim();
+    if (!name || !email) {
+      return data({ error: "Please fill in all fields." }, { status: 400 });
+    }
+
+    try {
+      await sendInquiryNotification({
+        subject: `Pricing inquiry — ${result.package.title}`,
+        fields: {
+          Package: result.package.title,
+          Name: name,
+          Email: email,
+          Message: message,
+        },
+      });
+    } catch (err) {
+      console.error("Failed to send pricing inquiry notification email", err);
+    }
+
+    return data({ inquirySuccess: true });
+  }
+
   const session = await getSession(request);
   if (!session?.user) {
     return redirect(`/login?next=/packages/${params.slug}`);
   }
-
-  const form = await request.formData();
-  const intent = String(form.get("intent") ?? "book");
 
   const result = await getPackageBySlug(params.slug);
   if (!result) throw new Response("Not found", { status: 404 });
@@ -259,8 +291,9 @@ type ExtraService = { name: string; price?: string; suffix?: string };
 export default function PackageDetail({ loaderData, actionData }: Route.ComponentProps) {
   const { package: pkg, vendor, options, user, reviews, reviewableBooking, gallery, comments } = loaderData;
   const result = actionData as
-    | { error?: string; reviewSuccess?: boolean }
+    | { error?: string; reviewSuccess?: boolean; inquirySuccess?: boolean }
     | undefined;
+  const hasBookablePrice = pkg.basePriceCents > 0 && options.length > 0;
   const hasRating = pkg.ratingCount > 0;
 
   const highlights = splitLines(pkg.highlights);
@@ -660,15 +693,22 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
         <div>
           <Card className="rounded-2xl shadow-lg lg:sticky lg:top-32">
             <CardContent className="space-y-4">
-              <div>
-                <p className="text-xs text-gray-500">From</p>
-                <p className="text-3xl font-bold">
-                  {formatPrice(pkg.basePriceCents, pkg.currency)}
-                  <span className="text-sm font-normal text-gray-500"> / person</span>
-                </p>
-              </div>
+              {hasBookablePrice ? (
+                <div>
+                  <p className="text-xs text-gray-500">From</p>
+                  <p className="text-3xl font-bold">
+                    {formatPrice(pkg.basePriceCents, pkg.currency)}
+                    <span className="text-sm font-normal text-gray-500"> / person</span>
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <p className="text-xs text-gray-500">Price</p>
+                  <p className="text-2xl font-bold">Inquire for pricing</p>
+                </div>
+              )}
 
-              {!user ? (
+              {hasBookablePrice && !user ? (
                 <p className="rounded-md bg-orange-50 px-3 py-2 text-sm text-gray-700 dark:bg-orange-900/20 dark:text-gray-300">
                   <a
                     href={`/login?next=/packages/${pkg.slug}`}
@@ -680,6 +720,57 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                 </p>
               ) : null}
 
+              {!hasBookablePrice ? (
+                result?.inquirySuccess ? (
+                  <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-900/20 dark:text-green-400">
+                    Thanks! We will reply with pricing by email soon.
+                  </p>
+                ) : (
+                  <Form method="post" className="space-y-4">
+                    <input type="hidden" name="intent" value="inquire" />
+                    {result?.error ? (
+                      <p className="text-sm text-red-600">{result.error}</p>
+                    ) : null}
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      This trip doesn't have a listed price yet. Send us your
+                      details and we will get back to you with a quote.
+                    </p>
+                    <div>
+                      <Label htmlFor="inquireName">Full name</Label>
+                      <input
+                        id="inquireName"
+                        name="name"
+                        defaultValue={user?.name ?? ""}
+                        required
+                        className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="inquireEmail">Email</Label>
+                      <input
+                        id="inquireEmail"
+                        name="email"
+                        type="email"
+                        defaultValue={user?.email ?? ""}
+                        required
+                        className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="inquireMessage">Message (optional)</Label>
+                      <Textarea
+                        id="inquireMessage"
+                        name="message"
+                        rows={3}
+                        placeholder="Travel dates, number of people, anything else we should know"
+                      />
+                    </div>
+                    <Button type="submit" className="w-full" size="lg">
+                      Inquire now
+                    </Button>
+                  </Form>
+                )
+              ) : (
               <Form method="post" className="space-y-4">
                 <input type="hidden" name="intent" value="book" />
                 {result?.error && !result?.reviewSuccess ? (
@@ -775,6 +866,7 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                   booking for the demo.
                 </p>
               </Form>
+              )}
             </CardContent>
           </Card>
         </div>

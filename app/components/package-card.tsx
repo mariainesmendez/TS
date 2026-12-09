@@ -56,10 +56,16 @@ export function PackageCard({
               </p>
             ) : null}
             <p className="pt-1 text-sm">
-              <span className="text-gray-500">from </span>
-              <span className="font-bold">
-                {formatPrice(pkg.basePriceCents, pkg.currency)}
-              </span>
+              {pkg.basePriceCents > 0 ? (
+                <>
+                  <span className="text-gray-500">from </span>
+                  <span className="font-bold">
+                    {formatPrice(pkg.basePriceCents, pkg.currency)}
+                  </span>
+                </>
+              ) : (
+                <span className="font-bold">Inquire for pricing</span>
+              )}
             </p>
           </CardContent>
         </Card>

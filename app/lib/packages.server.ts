@@ -66,6 +66,43 @@ export async function getPackageBySlug(slug: string) {
   return { package: pkg, vendor, options, availability: slots, gallery };
 }
 
+/**
+ * Keeps the auto-generated "Per Person" booking option in sync with a package's
+ * base price. Packages need at least one active packageOptions row to be
+ * bookable, so setting basePriceCents alone isn't enough to make a package
+ * bookable — this is what wires the two together when a price is set via the
+ * admin/vendor edit forms. Leaves any other (manually created) options alone.
+ */
+export async function syncStandardPackageOption(
+  packageId: string,
+  priceCents: number,
+  currency: string,
+) {
+  const db = getDb();
+  const optionId = `opt_${packageId}_std`;
+  if (priceCents > 0) {
+    const existing = await db.query.packageOptions.findFirst({ where: eq(packageOptions.id, optionId) });
+    if (existing) {
+      await db
+        .update(packageOptions)
+        .set({ priceCents, currency, isActive: true })
+        .where(eq(packageOptions.id, optionId));
+    } else {
+      await db.insert(packageOptions).values({
+        id: optionId,
+        packageId,
+        name: "Per Person",
+        priceCents,
+        currency,
+        maxPax: 10,
+        isActive: true,
+      });
+    }
+  } else {
+    await db.update(packageOptions).set({ isActive: false }).where(eq(packageOptions.id, optionId));
+  }
+}
+
 /** Replaces a package's gallery with the given object keys, in order. */
 export async function setPackageGallery(packageId: string, objectKeys: string[]) {
   const db = getDb();

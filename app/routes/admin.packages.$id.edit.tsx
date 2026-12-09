@@ -1,7 +1,7 @@
 import { Form, Link, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.packages.$id.edit";
 import { getPackageById, adminUpdatePackage, requireAdmin } from "~/lib/admin.server";
-import { setPackageGallery } from "~/lib/packages.server";
+import { setPackageGallery, syncStandardPackageOption } from "~/lib/packages.server";
 import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
 import { ImageUploadField } from "~/components/image-upload-field";
 import { GalleryUploadField } from "~/components/gallery-upload-field";
@@ -103,6 +103,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
+  const basePriceCents = Math.round(priceDollars * 100);
   await adminUpdatePackage(params.id, {
     title,
     destination,
@@ -111,7 +112,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     summary,
     description,
     coverImageKey,
-    basePriceCents: Math.round(priceDollars * 100),
+    basePriceCents,
     duration,
     highlights: highlights || undefined,
     itinerary: itinerary || undefined,
@@ -121,6 +122,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     faqs,
     extraServices,
   });
+  await syncStandardPackageOption(params.id, basePriceCents, "USD");
 
   const galleryImageKeys = form.getAll("galleryImageKeys").map(String).filter(Boolean);
   await setPackageGallery(params.id, galleryImageKeys);

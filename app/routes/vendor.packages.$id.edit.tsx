@@ -5,7 +5,7 @@ import {
   getVendorPackage,
   updateVendorPackage,
 } from "~/lib/vendor.server";
-import { setPackageGallery } from "~/lib/packages.server";
+import { setPackageGallery, syncStandardPackageOption } from "~/lib/packages.server";
 import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
 import { ImageUploadField } from "~/components/image-upload-field";
 import { GalleryUploadField } from "~/components/gallery-upload-field";
@@ -79,6 +79,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     throw new Response("Not found", { status: 404 });
   }
 
+  const basePriceCents = Math.round(priceDollars * 100);
   await updateVendorPackage(vendor.id, params.id, {
     title,
     destination,
@@ -87,13 +88,14 @@ export async function action({ request, params }: Route.ActionArgs) {
     summary,
     description,
     coverImageKey,
-    basePriceCents: Math.round(priceDollars * 100),
+    basePriceCents,
     duration,
     highlights: highlights || undefined,
     itinerary: itinerary || undefined,
     costIncludes: costIncludes || undefined,
     costExcludes: costExcludes || undefined,
   });
+  await syncStandardPackageOption(params.id, basePriceCents, "USD");
 
   const galleryImageKeys = form.getAll("galleryImageKeys").map(String).filter(Boolean);
   await setPackageGallery(params.id, galleryImageKeys);

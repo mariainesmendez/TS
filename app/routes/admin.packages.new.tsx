@@ -2,6 +2,7 @@ import { Form, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.packages.new";
 import { listAllVendors, requireAdmin } from "~/lib/admin.server";
 import { createVendorPackage, slugify } from "~/lib/vendor.server";
+import { syncStandardPackageOption } from "~/lib/packages.server";
 import { getDb } from "~/db/client";
 import { packages } from "~/db/schema";
 import { eq } from "drizzle-orm";
@@ -65,6 +66,7 @@ export async function action({ request }: Route.ActionArgs) {
     slug = `${slug}-${crypto.randomUUID().slice(0, 6)}`;
   }
 
+  const basePriceCents = Math.round(priceDollars * 100);
   const id = await createVendorPackage({
     vendorId,
     slug,
@@ -75,13 +77,14 @@ export async function action({ request }: Route.ActionArgs) {
     category,
     subcategory: subcategory || undefined,
     coverImageKey: coverImageKey || undefined,
-    basePriceCents: Math.round(priceDollars * 100),
+    basePriceCents,
     duration,
     highlights: highlights || undefined,
     itinerary: itinerary || undefined,
     costIncludes: costIncludes || undefined,
     costExcludes: costExcludes || undefined,
   });
+  await syncStandardPackageOption(id, basePriceCents, "USD");
 
   return redirect(`/admin/packages/${id}/edit`);
 }

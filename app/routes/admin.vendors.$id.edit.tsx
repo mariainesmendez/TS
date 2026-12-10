@@ -11,7 +11,8 @@ export function meta() {
   return [{ title: "Edit vendor — Tripshor Admin" }];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const vendor = await getVendorById(params.id);
   if (!vendor) throw new Response("Not found", { status: 404 });
   return { vendor };

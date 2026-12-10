@@ -15,7 +15,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData ? `Edit ${loaderData.guide.name} — Tripshor Admin` : "Tripshor" }];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const guide = await getGuideById(params.id);
   if (!guide) throw new Response("Not found", { status: 404 });
   return { guide: { ...guide, photoUrl: r2PublicUrl(guide.photoKey) } };

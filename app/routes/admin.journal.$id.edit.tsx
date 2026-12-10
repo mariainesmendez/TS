@@ -15,7 +15,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData ? `Edit ${loaderData.post.title} — Tripshor Admin` : "Tripshor" }];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const [post, categories] = await Promise.all([
     getPostById(params.id),
     journalCategoriesApi.list(),

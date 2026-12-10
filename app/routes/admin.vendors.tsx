@@ -22,7 +22,8 @@ export function meta() {
   return [{ title: "Vendors — Tripshor Admin" }];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const vendors = await listAllVendors();
   return { vendors };
 }

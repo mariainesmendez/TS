@@ -9,7 +9,8 @@ export function meta() {
   return [{ title: "Edit Vehicle — Tripshor Admin" }];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const [vehicle, categories] = await Promise.all([
     getVehicleById(params.id),
     vehicleCategoriesApi.list(),

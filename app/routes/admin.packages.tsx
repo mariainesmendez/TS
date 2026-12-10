@@ -17,7 +17,8 @@ export function meta() {
   return [{ title: "Packages — Tripshor Admin" }];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const packages = await listAllPackagesForModeration();
   return { packages };
 }

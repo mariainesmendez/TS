@@ -17,7 +17,8 @@ export function meta() {
   return [{ title: "Add New Package — Tripshor Admin" }];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const vendors = await listAllVendors();
   return { vendors };
 }

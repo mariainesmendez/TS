@@ -18,7 +18,8 @@ export function meta() {
   return [{ title: "Guides — Tripshor Admin" }];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const guides = await listGuidesForModeration();
   return {
     guides: guides.map((g) => ({ ...g, photoUrl: r2PublicUrl(g.photoKey) })),

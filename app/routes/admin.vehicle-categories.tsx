@@ -19,7 +19,8 @@ export function meta() {
   return [{ title: "Vehicle Categories — Tripshor Admin" }];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const items = await vehicleCategoriesApi.list();
   return { items };
 }

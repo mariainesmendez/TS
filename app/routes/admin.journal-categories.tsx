@@ -9,7 +9,8 @@ export function meta() {
   return [{ title: "Journal Categories — Tripshor Admin" }];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const items = await journalCategoriesApi.list();
   return { items };
 }

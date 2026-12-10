@@ -14,7 +14,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData ? `Edit ${loaderData.page.title} — Tripshor Admin` : "Tripshor" }];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const page = await getPageById(params.id);
   if (!page) throw new Response("Not found", { status: 404 });
   return { page: { ...page, featuredImageUrl: r2PublicUrl(page.featuredImageKey) } };

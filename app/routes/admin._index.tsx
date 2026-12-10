@@ -6,6 +6,7 @@ import {
   getBookingStatusBreakdown,
   getPackageCategoryBreakdown,
   listLatestBookings,
+  requireAdmin,
 } from "~/lib/admin.server";
 import { formatPrice } from "~/components/package-card";
 import { CATEGORIES } from "~/lib/constants";
@@ -25,7 +26,8 @@ export function meta() {
   return [{ title: "Admin overview — Tripshor" }];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const [stats, revenueSeries, statusBreakdown, categoryBreakdown, latestBookings] =
     await Promise.all([
       getAdminStats(),

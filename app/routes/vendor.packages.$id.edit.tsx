@@ -37,6 +37,16 @@ export async function action({ request, params }: Route.ActionArgs) {
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "save");
 
+  // Becoming a vendor is self-serve (role flips to "vendor" immediately), so
+  // admin approval is the only thing standing between a fresh sign-up and a
+  // live listing on the public site. Unpublishing stays allowed regardless.
+  if (intent === "publish" && vendor.status !== "approved") {
+    return data(
+      { error: "Your vendor account must be approved by Tripshor before you can publish packages." },
+      { status: 403 },
+    );
+  }
+
   if (intent === "publish" || intent === "unpublish") {
     await updateVendorPackage(vendor.id, params.id, {
       status: intent === "publish" ? "published" : "draft",

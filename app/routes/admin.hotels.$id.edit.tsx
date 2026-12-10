@@ -9,7 +9,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData ? `Edit ${loaderData.hotel.name} — Tripshor Admin` : "Tripshor" }];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const hotel = await getHotelById(params.id);
   if (!hotel) throw new Response("Not found", { status: 404 });
   return { hotel, coverImageUrl: r2PublicUrl(hotel.coverImageKey) };

@@ -45,7 +45,8 @@ function jsonToLines(json: string | null, fields: string[]): string {
   }
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const result = await getPackageById(params.id);
   if (!result) throw new Response("Not found", { status: 404 });
   return {

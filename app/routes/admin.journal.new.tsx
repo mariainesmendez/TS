@@ -18,7 +18,8 @@ export function meta() {
   return [{ title: "Add New Journal Post — Tripshor Admin" }];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const categories = await journalCategoriesApi.list();
   return { categories };
 }

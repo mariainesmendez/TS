@@ -97,14 +97,25 @@ api.post("/upload/image", async (c) => {
 
 api.get("/packages/:slug", async (c) => {
   const db = getDb();
+  // Public endpoint: only published packages (drafts stay private), and only
+  // the vendor's public profile fields — never contact details, owner user
+  // id, or commission rate.
   const row = await db.query.packages.findFirst({
-    where: (p, { eq }) => eq(p.slug, c.req.param("slug")),
+    where: (p, { eq, and }) => and(eq(p.slug, c.req.param("slug")), eq(p.status, "published")),
   });
 
   if (!row) return c.json({ error: "not_found" }, 404);
 
   const vendor = await db.query.vendors.findFirst({
     where: (v, { eq }) => eq(v.id, row.vendorId),
+    columns: {
+      id: true,
+      businessName: true,
+      slug: true,
+      description: true,
+      logoKey: true,
+      country: true,
+    },
   });
 
   return c.json({ package: row, vendor });

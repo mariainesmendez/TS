@@ -17,7 +17,8 @@ export function meta() {
   return [{ title: "Pages — Tripshor Admin" }];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const pages = await listPages();
   return { pages };
 }

@@ -13,6 +13,25 @@ export function meta() {
   ];
 }
 
+/**
+ * Only follow `?next=` to a path on this site. Anything else — another origin
+ * (`https://evil.com`, protocol-relative `//evil.com`, `/\evil.com`) or a
+ * `javascript:` URL — would turn the login page into an open redirect or an
+ * XSS sink, so it falls back to the home page.
+ */
+function safeNextPath(next: string | null): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
+    return "/";
+  }
+  try {
+    const url = new URL(next, window.location.origin);
+    if (url.origin !== window.location.origin) return "/";
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/";
+  }
+}
+
 export default function Login() {
   const [searchParams] = useSearchParams();
   const [email, setEmail] = useState("");
@@ -35,7 +54,7 @@ export default function Login() {
       return;
     }
     // Full navigation (not client-side) so the header picks up the new session cookie.
-    window.location.href = searchParams.get("next") || "/";
+    window.location.href = safeNextPath(searchParams.get("next"));
   }
 
   const fieldClass =

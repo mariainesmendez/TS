@@ -28,7 +28,8 @@ export function meta() {
   return [{ title: "Bookings — Tripshor Admin" }];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const [bookings, vehicleInquiries, guideInquiries, hotelInquiries] = await Promise.all([
     listAllBookings(),
     listVehicleInquiries(),

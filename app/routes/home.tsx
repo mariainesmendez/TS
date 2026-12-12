@@ -185,39 +185,63 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b">
-        <div className="absolute inset-0">
-          <HeroMedia
-            videoSrc="/hero.mp4"
-            fallbackSrc="/hero-fallback.jpg"
-            alt="Himalayan mountain range at sunrise"
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60" />
-        </div>
+      <section className="relative overflow-hidden border-b bg-gradient-to-b from-orange-50/70 to-white dark:from-gray-900 dark:to-gray-950">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-gray-50 sm:text-5xl">
+              Let&apos;s go! The{" "}
+              <span className="text-orange-600">adventure</span> is waiting
+              for you
+            </h1>
+            <p className="mt-4 max-w-md text-gray-600 dark:text-gray-400">
+              Book your next adventure with trusted local guides and
+              operators — trekking, tours, transport, hotels, and more
+              across Nepal.
+            </p>
 
-        <div className="relative px-4 py-20 text-center text-white sm:py-28">
-          <h1 className="text-3xl font-bold tracking-tight drop-shadow sm:text-5xl">
-            Nepal Trekking, Tours &amp; Travel Packages
-          </h1>
-          <p className="mx-auto mt-3 max-w-xl text-white/90 drop-shadow">
-            Book your next adventure with trusted local guides and operators.
-          </p>
+            <Form
+              method="get"
+              action="/search"
+              className="mt-6 flex max-w-md gap-2"
+            >
+              <Input
+                name="q"
+                placeholder="Where in Nepal do you want to go?"
+                className="h-11 bg-white"
+              />
+              <Button type="submit" className="h-11">
+                Search
+              </Button>
+            </Form>
+          </div>
 
-          <Form
-            method="get"
-            action="/search"
-            className="mx-auto mt-6 flex max-w-md gap-2"
-          >
-            <Input
-              name="q"
-              placeholder="Where in Nepal do you want to go?"
-              className="h-11 bg-white text-black"
-            />
-            <Button type="submit" className="h-11">
-              Search
-            </Button>
-          </Form>
+          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <div className="aspect-[4/3] overflow-hidden rounded-3xl shadow-xl">
+              <HeroMedia
+                videoSrc="/hero.mp4"
+                fallbackSrc="/hero-fallback.jpg"
+                alt="Himalayan mountain range at sunrise"
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <div className="absolute -left-4 top-6 hidden items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-lg sm:flex dark:bg-gray-900">
+              <HomeIcon className="h-4 w-4 text-indigo-600" />
+              <span className="text-xs font-medium">Hotel Booking</span>
+            </div>
+            <div className="absolute -right-4 top-16 hidden items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-lg sm:flex dark:bg-gray-900">
+              <HelicopterIcon className="h-4 w-4 text-sky-600" />
+              <span className="text-xs font-medium">Heli Tours</span>
+            </div>
+            <div className="absolute -left-4 bottom-16 hidden items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-lg sm:flex dark:bg-gray-900">
+              <CarIcon className="h-4 w-4 text-amber-600" />
+              <span className="text-xs font-medium">Car Rentals</span>
+            </div>
+            <div className="absolute -right-4 bottom-6 hidden items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-lg sm:flex dark:bg-gray-900">
+              <HeadsetIcon className="h-4 w-4 text-orange-600" />
+              <span className="text-xs font-medium">24/7 Support</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -281,24 +305,23 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <h2 className="mb-5 text-xl font-semibold sm:text-2xl">
           Where to next?
         </h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
           {REGION_HIGHLIGHTS.map((r) => (
-            <Link
-              key={r.name}
-              to={`/search?${r.query}`}
-              className="group relative block aspect-[4/3] overflow-hidden rounded-xl"
-            >
-              <img
-                src={r.image}
-                alt={r.name}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-3 text-white">
-                <h3 className="text-sm font-semibold sm:text-base">{r.name}</h3>
-                <p className="text-xs text-white/85 sm:text-sm">{r.tagline}</p>
+            <Link key={r.name} to={`/search?${r.query}`} className="group block">
+              <div className="aspect-[4/3] overflow-hidden rounded-xl">
+                <img
+                  src={r.image}
+                  alt={r.name}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
               </div>
+              <h3 className="mt-3 text-sm font-semibold text-gray-900 group-hover:text-orange-600 dark:text-gray-50 sm:text-base">
+                {r.name}
+              </h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+                {r.tagline}
+              </p>
             </Link>
           ))}
         </div>

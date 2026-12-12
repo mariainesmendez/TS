@@ -170,10 +170,10 @@ export function SiteFooter() {
             <li>
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                className="flex items-center gap-2 hover:text-white hover:underline"
+                className="flex min-w-0 items-center gap-2 hover:text-white hover:underline"
               >
                 <MailIcon className="h-4 w-4 shrink-0" />
-                {SUPPORT_EMAIL}
+                <span className="break-all">{SUPPORT_EMAIL}</span>
               </a>
             </li>
           </ul>

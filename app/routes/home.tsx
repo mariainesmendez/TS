@@ -6,7 +6,6 @@ import { getSession } from "~/lib/session.server";
 import { listWishlistedPackageIds } from "~/lib/wishlist.server";
 import { REGION_HIGHLIGHTS, CATEGORIES } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
-import { HeroMedia } from "~/components/hero-media";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {
@@ -94,16 +93,21 @@ const CATEGORY_ICONS = {
   Spa: SpaIcon,
 } as const;
 
+const CATEGORY_ICON_STYLE = {
+  bg: "bg-gray-900 dark:bg-gray-100",
+  fg: "text-white dark:text-gray-900",
+};
+
 const CATEGORY_STYLES: Record<string, { bg: string; fg: string }> = {
-  trekking: { bg: "bg-orange-100 dark:bg-orange-900/30", fg: "text-orange-600 dark:text-orange-400" },
-  peak_climbing: { bg: "bg-red-100 dark:bg-red-900/30", fg: "text-red-600 dark:text-red-400" },
-  expedition: { bg: "bg-purple-100 dark:bg-purple-900/30", fg: "text-purple-600 dark:text-purple-400" },
-  tours: { bg: "bg-blue-100 dark:bg-blue-900/30", fg: "text-blue-600 dark:text-blue-400" },
-  heli_tour: { bg: "bg-sky-100 dark:bg-sky-900/30", fg: "text-sky-600 dark:text-sky-400" },
-  hiking: { bg: "bg-green-100 dark:bg-green-900/30", fg: "text-green-600 dark:text-green-400" },
-  vehicles: { bg: "bg-amber-100 dark:bg-amber-900/30", fg: "text-amber-600 dark:text-amber-400" },
-  guide_porter: { bg: "bg-cyan-100 dark:bg-cyan-900/30", fg: "text-cyan-600 dark:text-cyan-400" },
-  spa_massages: { bg: "bg-pink-100 dark:bg-pink-900/30", fg: "text-pink-600 dark:text-pink-400" },
+  trekking: CATEGORY_ICON_STYLE,
+  peak_climbing: CATEGORY_ICON_STYLE,
+  expedition: CATEGORY_ICON_STYLE,
+  tours: CATEGORY_ICON_STYLE,
+  heli_tour: CATEGORY_ICON_STYLE,
+  hiking: CATEGORY_ICON_STYLE,
+  vehicles: CATEGORY_ICON_STYLE,
+  guide_porter: CATEGORY_ICON_STYLE,
+  spa_massages: CATEGORY_ICON_STYLE,
 };
 
 const QUICK_CATEGORIES = CATEGORIES.map((c) => ({
@@ -131,8 +135,7 @@ const HOTELS_TILE = {
   value: "hotels",
   label: "Hotels",
   icon: HomeIcon,
-  bg: "bg-indigo-100 dark:bg-indigo-900/30",
-  fg: "text-indigo-600 dark:text-indigo-400",
+  ...CATEGORY_ICON_STYLE,
   href: "/hotels",
 };
 
@@ -217,11 +220,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div className="aspect-[4/3] overflow-hidden rounded-3xl shadow-xl">
-              <HeroMedia
-                videoSrc="/hero.mp4"
-                fallbackSrc="/hero-fallback.jpg"
-                alt="Himalayan mountain range at sunrise"
-                className="h-full w-full object-cover"
+              <img
+                src="/hero-jump.png"
+                alt="Trekker leaping out of a phone showing the Himalayas"
+                className="h-full w-full object-cover object-[75%_center]"
               />
             </div>
 
@@ -269,8 +271,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               type="button"
               className="flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition-shadow hover:shadow-md"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
-                <GridIcon className="h-5 w-5 text-gray-600 dark:text-gray-400" />
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 dark:bg-gray-100">
+                <GridIcon className="h-5 w-5 text-white dark:text-gray-900" />
               </span>
               <span className="text-xs font-medium leading-tight sm:text-sm">All</span>
             </button>

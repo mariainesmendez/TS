@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { Route } from "./+types/journal.$slug";
 import { getPublishedPostBySlug, journalCategoriesApi } from "~/lib/journal.server";
 import { r2PublicUrl } from "~/lib/images.server";
+import { ImagePlaceholder } from "~/components/image-placeholder";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [
@@ -35,11 +36,13 @@ export default function JournalPost({ loaderData }: Route.ComponentProps) {
 
   return (
     <article>
-      {post.featuredImageUrl ? (
-        <div className="aspect-[21/9] w-full overflow-hidden bg-gray-100 dark:bg-gray-800">
+      <div className="aspect-[21/9] w-full overflow-hidden bg-gray-100 dark:bg-gray-800">
+        {post.featuredImageUrl ? (
           <img src={post.featuredImageUrl} alt={post.title} className="h-full w-full object-cover" />
-        </div>
-      ) : null}
+        ) : (
+          <ImagePlaceholder logoClassName="h-14" />
+        )}
+      </div>
 
       <div className="mx-auto max-w-3xl px-4 py-8">
         <Link to="/journal" className="text-sm text-gray-500 hover:underline">

@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { cn } from "~/lib/utils";
+import { ImagePlaceholder } from "~/components/image-placeholder";
 
 export type JournalPostCardData = {
   id: string;
@@ -86,7 +87,9 @@ export function JournalListing({
                       alt={p.title}
                       className="h-full w-full object-cover transition-transform group-hover:scale-105"
                     />
-                  ) : null}
+                  ) : (
+                    <ImagePlaceholder logoClassName="h-10" />
+                  )}
                 </div>
                 <div className="p-4">
                   {p.categoryName ? (

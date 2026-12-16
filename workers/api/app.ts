@@ -3,10 +3,29 @@ import { getDb } from "../../app/db/client";
 import { packages, vendors } from "../../app/db/schema";
 import { getAuth } from "../../app/lib/auth.server";
 import { eq, and, desc } from "drizzle-orm";
+import { cors } from "hono/cors";
+import { env } from "cloudflare:workers";
+import { mobile } from "./mobile";
 
 export const api = new Hono<{ Bindings: Env }>().basePath("/api");
 
 api.get("/health", (c) => c.json({ ok: true }));
+
+// Native apps don't use CORS. This only lets the Expo *web* preview
+// (localhost:8081) talk to a local `npm run dev`; it's inert in production,
+// where BASE_URL is https://tripshor.com.
+api.use("*", async (c, next) => {
+  if (!env.BASE_URL?.startsWith("http://localhost")) return next();
+  return cors({
+    origin: "http://localhost:8081",
+    exposeHeaders: ["set-auth-token"],
+    allowHeaders: ["authorization", "content-type"],
+    allowMethods: ["GET", "POST", "PATCH", "OPTIONS"],
+  })(c, next);
+});
+
+// JSON API for the iOS/Android apps — see workers/api/mobile.ts.
+api.route("/v1", mobile);
 
 api.on(["GET", "POST"], "/auth/*", (c) => getAuth().handler(c.req.raw));
 

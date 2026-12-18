@@ -115,7 +115,7 @@ export default function Community({ loaderData }: Route.ComponentProps) {
       </section>
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 lg:grid-cols-[220px_1fr]">
-        <aside className="space-y-1">
+        <aside className="space-y-1 lg:sticky lg:top-24 lg:self-start">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
             Categories
           </p>
@@ -140,6 +140,25 @@ export default function Community({ loaderData }: Route.ComponentProps) {
               {c.label} <span className="text-gray-400">({categoryCounts[c.value] ?? 0})</span>
             </Link>
           ))}
+
+          {!signedIn ? (
+            <div className="mt-5 rounded-xl border bg-gray-50 p-4 dark:bg-gray-900/40">
+              <p className="text-sm font-semibold">Join this forum</p>
+              <p className="mt-1 text-sm text-gray-500">
+                Sign up to ask questions, post answers, and vote on the best advice from fellow
+                travelers.
+              </p>
+              <Button asChild className="mt-3 w-full">
+                <Link to="/signup">Join now</Link>
+              </Button>
+              <p className="mt-2 text-center text-xs text-gray-400">
+                Already have an account?{" "}
+                <Link to="/login?next=/community" className="font-medium text-orange-600 underline">
+                  Log in
+                </Link>
+              </p>
+            </div>
+          ) : null}
         </aside>
 
         <div>

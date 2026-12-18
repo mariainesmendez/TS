@@ -156,7 +156,7 @@ export function FlightSearchForm({
                   onChange={(e) => setFromCity(e.target.value)}
                   className="w-full appearance-none bg-transparent text-sm font-semibold text-gray-900 focus:outline-none dark:text-gray-100"
                 >
-                  <option value="">{category === "domestic" ? "Select city" : "Kathmandu"}</option>
+                  <option value="">Select city</option>
                   {fromOptions.map((c) => (
                     <option key={c.value} value={c.value}>
                       {c.label}
@@ -187,7 +187,7 @@ export function FlightSearchForm({
                   onChange={(e) => setToCity(e.target.value)}
                   className="w-full appearance-none bg-transparent text-sm font-semibold text-gray-900 focus:outline-none dark:text-gray-100"
                 >
-                  <option value="">{category === "domestic" ? "Select city" : "Select destination"}</option>
+                  <option value="">Select city</option>
                   {toOptions.map((c) => (
                     <option key={c.value} value={c.value}>
                       {c.label}

@@ -1,4 +1,4 @@
-import { Form, Link, data } from "react-router";
+import { Form, Link, data, useNavigation } from "react-router";
 import { formatDistanceToNow } from "date-fns";
 import type { Route } from "./+types/community.$slug";
 import {
@@ -139,6 +139,9 @@ export default function CommunityPost({ loaderData, actionData }: Route.Componen
   const { post, replies, signedIn, isAuthor, votedIds } = loaderData;
   const votedSet = new Set(votedIds);
   const currentPath = `/community/${post.slug}`;
+  const navigation = useNavigation();
+  const isPostingReply =
+    navigation.state !== "idle" && navigation.formData?.get("intent") === "reply";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
@@ -232,6 +235,7 @@ export default function CommunityPost({ loaderData, actionData }: Route.Componen
         {signedIn ? (
           <Form method="post" className="space-y-3">
             {actionData?.error ? <p className="text-sm text-red-600">{actionData.error}</p> : null}
+            <input type="hidden" name="intent" value="reply" />
             <Textarea
               name="body"
               rows={4}
@@ -239,7 +243,9 @@ export default function CommunityPost({ loaderData, actionData }: Route.Componen
               minLength={10}
               placeholder="Share what you know..."
             />
-            <Button type="submit">Post answer</Button>
+            <Button type="submit" disabled={isPostingReply}>
+              {isPostingReply ? "Posting..." : "Post answer"}
+            </Button>
           </Form>
         ) : (
           <p className="text-sm text-gray-500">

@@ -1,4 +1,4 @@
-import { Form, redirect } from "react-router";
+import { Form, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/community.ask";
 import { requireUserOrRedirect } from "~/lib/session.server";
 import { createCommunityPost } from "~/lib/community.server";
@@ -42,6 +42,9 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function CommunityAsk({ actionData }: Route.ComponentProps) {
+  const navigation = useNavigation();
+  const isSubmitting = navigation.state !== "idle";
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
       <h1 className="text-2xl font-bold">Ask the community</h1>
@@ -96,7 +99,9 @@ export default function CommunityAsk({ actionData }: Route.ComponentProps) {
           />
         </div>
 
-        <Button type="submit">Post question</Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Posting..." : "Post question"}
+        </Button>
       </Form>
     </div>
   );

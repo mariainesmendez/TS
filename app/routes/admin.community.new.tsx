@@ -1,4 +1,4 @@
-import { Form, redirect } from "react-router";
+import { Form, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/admin.community.new";
 import { requireAdmin } from "~/lib/admin.server";
 import { createCommunityPost } from "~/lib/community.server";
@@ -34,6 +34,9 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function AdminCommunityNew({ actionData }: Route.ComponentProps) {
+  const navigation = useNavigation();
+  const isSubmitting = navigation.state !== "idle";
+
   return (
     <div className="mx-auto max-w-2xl rounded-2xl border bg-white p-5 dark:bg-gray-900">
       <h1 className="mb-4 text-lg font-semibold">Ask a question</h1>
@@ -69,7 +72,9 @@ export default function AdminCommunityNew({ actionData }: Route.ComponentProps) 
           <Label htmlFor="body">Details</Label>
           <Textarea id="body" name="body" rows={6} required minLength={20} />
         </div>
-        <Button type="submit">Post question</Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Posting..." : "Post question"}
+        </Button>
       </Form>
     </div>
   );

@@ -1,4 +1,4 @@
-import { Form, data } from "react-router";
+import { Form, data, useNavigation } from "react-router";
 import type { Route } from "./+types/admin.community.$id.edit";
 import { requireAdmin } from "~/lib/admin.server";
 import {
@@ -82,6 +82,9 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 export default function AdminCommunityEdit({ loaderData, actionData }: Route.ComponentProps) {
   const { post, replies } = loaderData;
+  const navigation = useNavigation();
+  const isAddingReply =
+    navigation.state !== "idle" && navigation.formData?.get("intent") === "add_reply";
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -184,8 +187,8 @@ export default function AdminCommunityEdit({ loaderData, actionData }: Route.Com
           <input type="hidden" name="intent" value="add_reply" />
           <Label htmlFor="newReply">Add an answer as admin</Label>
           <Textarea id="newReply" name="body" rows={3} required minLength={10} />
-          <Button type="submit" size="sm">
-            Post answer
+          <Button type="submit" size="sm" disabled={isAddingReply}>
+            {isAddingReply ? "Posting..." : "Post answer"}
           </Button>
         </Form>
       </div>

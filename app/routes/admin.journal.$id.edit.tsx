@@ -3,6 +3,8 @@ import type { Route } from "./+types/admin.journal.$id.edit";
 import { journalCategoriesApi, getPostById, updatePost } from "~/lib/journal.server";
 import { requireAdmin } from "~/lib/admin.server";
 import { r2PublicUrl } from "~/lib/images.server";
+import { journalPosts } from "~/db/schema";
+import { resolveAdminSlug } from "~/lib/slug.server";
 import { ImageUploadField } from "~/components/image-upload-field";
 import { RichTextEditor } from "~/components/rich-text-editor";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -43,8 +45,18 @@ export async function action({ request, params }: Route.ActionArgs) {
     return data({ error: "Title is required." }, { status: 400 });
   }
 
+  const slugResult = await resolveAdminSlug(
+    journalPosts,
+    journalPosts.id,
+    journalPosts.slug,
+    params.id,
+    String(form.get("slug") ?? ""),
+  );
+  if (slugResult.error) return data({ error: slugResult.error }, { status: 400 });
+
   await updatePost(params.id, {
     title,
+    slug: slugResult.slug,
     excerpt: excerpt || undefined,
     content: content || undefined,
     featuredImageKey: featuredImageKey || undefined,
@@ -76,6 +88,12 @@ export default function AdminJournalEdit({ loaderData, actionData }: Route.Compo
             <div>
               <Label htmlFor="title">Title</Label>
               <Input id="title" name="title" defaultValue={post.title} required />
+            </div>
+
+            <div>
+              <Label htmlFor="slug">Slug</Label>
+              <Input id="slug" name="slug" defaultValue={post.slug} required />
+              <p className="mt-1 text-xs text-gray-500">Public URL: /journal/{post.slug}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">

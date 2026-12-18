@@ -3,6 +3,35 @@ import type { Route } from "./+types/admin.pages.$id.edit";
 import { getPageById, updatePage } from "~/lib/pages.server";
 import { requireAdmin } from "~/lib/admin.server";
 import { r2PublicUrl } from "~/lib/images.server";
+import { pages } from "~/db/schema";
+import { resolveAdminSlug } from "~/lib/slug.server";
+
+// Pages are served at the site root (/:slug), so a slug that collides with
+// another top-level route would make the page unreachable (the named route
+// always wins over the catch-all).
+const RESERVED_SLUGS = new Set([
+  "flights",
+  "hotels",
+  "transport",
+  "transports",
+  "packages",
+  "journal",
+  "community",
+  "guides",
+  "login",
+  "signup",
+  "account",
+  "bookings",
+  "search",
+  "vendor",
+  "admin",
+  "api",
+  "wishlist",
+  "currency",
+  "car-rentals",
+  "airport-transfers",
+  "heli-tour",
+]);
 import { ImageUploadField } from "~/components/image-upload-field";
 import { RichTextEditor } from "~/components/rich-text-editor";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -33,8 +62,21 @@ export async function action({ request, params }: Route.ActionArgs) {
     return data({ error: "Title is required." }, { status: 400 });
   }
 
+  const slugResult = await resolveAdminSlug(
+    pages,
+    pages.id,
+    pages.slug,
+    params.id,
+    String(form.get("slug") ?? ""),
+  );
+  if (slugResult.error) return data({ error: slugResult.error }, { status: 400 });
+  if (RESERVED_SLUGS.has(slugResult.slug)) {
+    return data({ error: `"${slugResult.slug}" is reserved for another section of the site.` }, { status: 400 });
+  }
+
   await updatePage(params.id, {
     title,
+    slug: slugResult.slug,
     content: content || undefined,
     featuredImageKey: featuredImageKey || undefined,
     status,
@@ -63,6 +105,12 @@ export default function AdminPageEdit({ loaderData, actionData }: Route.Componen
             <div>
               <Label htmlFor="title">Title</Label>
               <Input id="title" name="title" defaultValue={page.title} required />
+            </div>
+
+            <div>
+              <Label htmlFor="slug">Slug</Label>
+              <Input id="slug" name="slug" defaultValue={page.slug} required />
+              <p className="mt-1 text-xs text-gray-500">Public URL: /{page.slug}</p>
             </div>
 
             {page.featuredImageUrl ? (

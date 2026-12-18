@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 type VehicleCategory = { id: string; name: string };
 type Vehicle = {
   id: string;
+  slug: string | null;
   categoryId: string | null;
   vehicleTypeLabel: string;
   title: string;
@@ -56,6 +57,14 @@ export function VehicleForm({
               placeholder="Kathmandu → Pokhara"
             />
           </div>
+
+          {vehicle ? (
+            <div>
+              <Label htmlFor="slug">Slug</Label>
+              <Input id="slug" name="slug" required defaultValue={vehicle.slug ?? ""} />
+              <p className="mt-1 text-xs text-gray-500">Public URL: /transport/{vehicle.slug}</p>
+            </div>
+          ) : null}
 
           <div className="grid grid-cols-2 gap-4">
             <div>

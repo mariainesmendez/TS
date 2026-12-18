@@ -3,6 +3,8 @@ import type { Route } from "./+types/admin.vehicles.$id.edit";
 import { vehicleCategoriesApi, getVehicleById, updateVehicle } from "~/lib/transport.server";
 import { requireAdmin } from "~/lib/admin.server";
 import { r2PublicUrl } from "~/lib/images.server";
+import { vehicles } from "~/db/schema";
+import { resolveAdminSlug } from "~/lib/slug.server";
 import { VehicleForm } from "~/components/admin/vehicle-form";
 
 export function meta() {
@@ -30,8 +32,18 @@ export async function action({ request, params }: Route.ActionArgs) {
     return data({ error: "Title, vehicle type, and price are required." }, { status: 400 });
   }
 
+  const slugResult = await resolveAdminSlug(
+    vehicles,
+    vehicles.id,
+    vehicles.slug,
+    params.id,
+    String(form.get("slug") ?? ""),
+  );
+  if (slugResult.error) return data({ error: slugResult.error }, { status: 400 });
+
   await updateVehicle(params.id, {
     title,
+    slug: slugResult.slug,
     vehicleTypeLabel,
     tripType: String(form.get("tripType") ?? "transfer") as "transfer" | "day_tour" | "tour_package",
     categoryId: String(form.get("categoryId") ?? "") || undefined,

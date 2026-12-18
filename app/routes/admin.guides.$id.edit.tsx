@@ -2,6 +2,8 @@ import { Form, Link, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.guides.$id.edit";
 import { getGuideById, adminUpdateGuide, requireAdmin } from "~/lib/admin.server";
 import { r2PublicUrl } from "~/lib/images.server";
+import { guides } from "~/db/schema";
+import { resolveAdminSlug } from "~/lib/slug.server";
 import { ImageUploadField } from "~/components/image-upload-field";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -50,8 +52,18 @@ export async function action({ request, params }: Route.ActionArgs) {
     return data({ error: "Please fill in all required fields." }, { status: 400 });
   }
 
+  const slugResult = await resolveAdminSlug(
+    guides,
+    guides.id,
+    guides.slug,
+    params.id,
+    String(form.get("slug") ?? ""),
+  );
+  if (slugResult.error) return data({ error: slugResult.error }, { status: 400 });
+
   await adminUpdateGuide(params.id, {
     name,
+    slug: slugResult.slug,
     type: type as "guide" | "porter" | "guide_porter",
     category: category as "tour_guide" | "trekking_guide" | "climbing_guide",
     gender: gender as "male" | "female",
@@ -120,6 +132,12 @@ export default function AdminGuideEdit({ loaderData, actionData }: Route.Compone
             <div>
               <Label htmlFor="name">Full name</Label>
               <Input id="name" name="name" defaultValue={guide.name} required />
+            </div>
+
+            <div>
+              <Label htmlFor="slug">Slug</Label>
+              <Input id="slug" name="slug" defaultValue={guide.slug ?? ""} required />
+              <p className="mt-1 text-xs text-gray-500">Public URL: /guides/{guide.slug}</p>
             </div>
 
             <div>

@@ -251,6 +251,7 @@ export async function adminUpdateVendor(
   vendorId: string,
   input: Partial<{
     businessName: string;
+    slug: string;
     contactEmail: string;
     contactPhone: string;
     country: string;
@@ -283,6 +284,7 @@ export async function adminUpdatePackage(
   packageId: string,
   input: Partial<{
     title: string;
+    slug: string;
     summary: string;
     description: string;
     destination: string;
@@ -317,6 +319,7 @@ export async function adminUpdateGuide(
   guideId: string,
   input: Partial<{
     name: string;
+    slug: string;
     type: "guide" | "porter" | "guide_porter";
     category: "tour_guide" | "trekking_guide" | "climbing_guide";
     gender: "male" | "female";

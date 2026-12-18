@@ -2,6 +2,8 @@ import { Form, Link, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.packages.$id.edit";
 import { getPackageById, adminUpdatePackage, requireAdmin } from "~/lib/admin.server";
 import { setPackageGallery, syncStandardPackageOption } from "~/lib/packages.server";
+import { packages } from "~/db/schema";
+import { resolveAdminSlug } from "~/lib/slug.server";
 import { CategorySubcategoryFields } from "~/components/category-subcategory-fields";
 import { ImageUploadField } from "~/components/image-upload-field";
 import { GalleryUploadField } from "~/components/gallery-upload-field";
@@ -104,9 +106,19 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
+  const slugResult = await resolveAdminSlug(
+    packages,
+    packages.id,
+    packages.slug,
+    params.id,
+    String(form.get("slug") ?? ""),
+  );
+  if (slugResult.error) return data({ error: slugResult.error }, { status: 400 });
+
   const basePriceCents = Math.round(priceDollars * 100);
   await adminUpdatePackage(params.id, {
     title,
+    slug: slugResult.slug,
     destination,
     category,
     subcategory: subcategory || undefined,
@@ -175,6 +187,12 @@ export default function AdminPackageEdit({ loaderData, actionData }: Route.Compo
             <div>
               <Label htmlFor="title">Title</Label>
               <Input id="title" name="title" defaultValue={pkg.title} required />
+            </div>
+
+            <div>
+              <Label htmlFor="slug">Slug</Label>
+              <Input id="slug" name="slug" defaultValue={pkg.slug} required />
+              <p className="mt-1 text-xs text-gray-500">Public URL: /packages/{pkg.slug}</p>
             </div>
 
             <div>

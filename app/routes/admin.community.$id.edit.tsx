@@ -9,6 +9,8 @@ import {
   createCommunityReply,
 } from "~/lib/community.server";
 import { COMMUNITY_CATEGORIES, isCommunityCategory } from "~/lib/community";
+import { communityPosts } from "~/db/schema";
+import { resolveAdminSlug } from "~/lib/slug.server";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
 import { Label } from "~/components/ui/label";
@@ -39,8 +41,18 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (title.length < 10 || body.length < 20 || !isCommunityCategory(categoryInput)) {
       return data({ error: "Check the title, details and category." }, { status: 400 });
     }
+    const slugResult = await resolveAdminSlug(
+      communityPosts,
+      communityPosts.id,
+      communityPosts.slug,
+      params.id,
+      String(form.get("slug") ?? ""),
+    );
+    if (slugResult.error) return data({ error: slugResult.error }, { status: 400 });
+
     await adminUpdateCommunityPost(params.id, {
       title,
+      slug: slugResult.slug,
       body,
       category: categoryInput,
       status: status === "removed" ? "removed" : "published",
@@ -100,6 +112,13 @@ export default function AdminCommunityEdit({ loaderData, actionData }: Route.Com
           <div className="space-y-1.5">
             <Label htmlFor="title">Title</Label>
             <Input id="title" name="title" defaultValue={post.title} required minLength={10} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="slug">Slug</Label>
+            <Input id="slug" name="slug" defaultValue={post.slug} required />
+            <p className="text-xs text-gray-500">
+              Public URL: /community/{post.slug}
+            </p>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">

@@ -3,6 +3,8 @@ import type { Route } from "./+types/admin.hotels.$id.edit";
 import { getHotelById, updateHotel } from "~/lib/hotels.server";
 import { requireAdmin } from "~/lib/admin.server";
 import { r2PublicUrl } from "~/lib/images.server";
+import { hotels } from "~/db/schema";
+import { resolveAdminSlug } from "~/lib/slug.server";
 import { HotelForm } from "~/components/admin/hotel-form";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -27,8 +29,18 @@ export async function action({ request, params }: Route.ActionArgs) {
     return data({ error: "Name, destination, and price are required." }, { status: 400 });
   }
 
+  const slugResult = await resolveAdminSlug(
+    hotels,
+    hotels.id,
+    hotels.slug,
+    params.id,
+    String(form.get("slug") ?? ""),
+  );
+  if (slugResult.error) return data({ error: slugResult.error }, { status: 400 });
+
   await updateHotel(params.id, {
     name,
+    slug: slugResult.slug,
     destination,
     starRating: Number(form.get("starRating") ?? "") || undefined,
     description: String(form.get("description") ?? "").trim() || undefined,

@@ -1,6 +1,8 @@
 import { Form, Link, redirect, data } from "react-router";
 import type { Route } from "./+types/admin.vendors.$id.edit";
 import { getVendorById, adminUpdateVendor, requireAdmin } from "~/lib/admin.server";
+import { vendors } from "~/db/schema";
+import { resolveAdminSlug } from "~/lib/slug.server";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -31,8 +33,18 @@ export async function action({ request, params }: Route.ActionArgs) {
     return data({ error: "Business name and contact email are required." }, { status: 400 });
   }
 
+  const slugResult = await resolveAdminSlug(
+    vendors,
+    vendors.id,
+    vendors.slug,
+    params.id,
+    String(form.get("slug") ?? ""),
+  );
+  if (slugResult.error) return data({ error: slugResult.error }, { status: 400 });
+
   await adminUpdateVendor(params.id, {
     businessName,
+    slug: slugResult.slug,
     contactEmail,
     contactPhone: contactPhone || undefined,
     country: country || undefined,
@@ -67,6 +79,11 @@ export default function AdminVendorEdit({ loaderData, actionData }: Route.Compon
                 defaultValue={vendor.businessName}
                 required
               />
+            </div>
+
+            <div>
+              <Label htmlFor="slug">Slug</Label>
+              <Input id="slug" name="slug" defaultValue={vendor.slug} required />
             </div>
 
             <div>

@@ -244,7 +244,13 @@ export async function adminSetCommunityPostStatus(id: string, status: "published
 
 export async function adminUpdateCommunityPost(
   id: string,
-  input: { title: string; body: string; category: CommunityCategory; status: "published" | "removed" },
+  input: {
+    title: string;
+    slug: string;
+    body: string;
+    category: CommunityCategory;
+    status: "published" | "removed";
+  },
 ) {
   const db = getDb();
   await db

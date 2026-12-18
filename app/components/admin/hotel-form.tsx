@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 type Hotel = {
   id: string;
   name: string;
+  slug: string | null;
   destination: string;
   starRating: number | null;
   description: string | null;
@@ -43,6 +44,14 @@ export function HotelForm({
             <Label htmlFor="name">Hotel name</Label>
             <Input id="name" name="name" required defaultValue={hotel?.name} />
           </div>
+
+          {hotel ? (
+            <div>
+              <Label htmlFor="slug">Slug</Label>
+              <Input id="slug" name="slug" required defaultValue={hotel.slug ?? ""} />
+              <p className="mt-1 text-xs text-gray-500">Public URL: /hotels/{hotel.slug}</p>
+            </div>
+          ) : null}
 
           <div className="grid grid-cols-2 gap-4">
             <div>

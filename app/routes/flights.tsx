@@ -58,7 +58,7 @@ const FLIGHT_FAQS = [
 export function meta({}: Route.MetaArgs) {
   return [
     ...buildMeta({
-      title: "Flights — Domestic & International Flight Booking | Tripshor",
+      title: "Book Cheap Flights from Nepal - Tripshor",
       description:
         "Search Nepal domestic flights to Pokhara, Lukla, Jomsom and more, or browse international flights from Kathmandu. Compare airlines and fares, then enquire with Tripshor.",
       path: "/flights",

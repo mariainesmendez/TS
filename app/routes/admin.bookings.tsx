@@ -9,6 +9,8 @@ import {
   adminSetGuideInquiryStatus,
   listHotelInquiries,
   adminSetHotelInquiryStatus,
+  listFlightInquiries,
+  adminSetFlightInquiryStatus,
   requireAdmin,
 } from "~/lib/admin.server";
 import { formatPrice } from "~/components/package-card";
@@ -30,13 +32,15 @@ export function meta() {
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
-  const [bookings, vehicleInquiries, guideInquiries, hotelInquiries] = await Promise.all([
-    listAllBookings(),
-    listVehicleInquiries(),
-    listGuideInquiries(),
-    listHotelInquiries(),
-  ]);
-  return { bookings, vehicleInquiries, guideInquiries, hotelInquiries };
+  const [bookings, vehicleInquiries, guideInquiries, hotelInquiries, flightInquiries] =
+    await Promise.all([
+      listAllBookings(),
+      listVehicleInquiries(),
+      listGuideInquiries(),
+      listHotelInquiries(),
+      listFlightInquiries(),
+    ]);
+  return { bookings, vehicleInquiries, guideInquiries, hotelInquiries, flightInquiries };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -66,6 +70,8 @@ export async function action({ request }: Route.ActionArgs) {
     await adminSetGuideInquiryStatus(id, inquiryStatus);
   } else if (kind === "hotel") {
     await adminSetHotelInquiryStatus(id, inquiryStatus);
+  } else if (kind === "flight") {
+    await adminSetFlightInquiryStatus(id, inquiryStatus);
   } else {
     return data({ error: "Invalid request." }, { status: 400 });
   }
@@ -99,7 +105,7 @@ function InquiryStatusActions({ kind, id, status }: { kind: string; id: string; 
 }
 
 export default function AdminBookings({ loaderData }: Route.ComponentProps) {
-  const { bookings, vehicleInquiries, guideInquiries, hotelInquiries } = loaderData;
+  const { bookings, vehicleInquiries, guideInquiries, hotelInquiries, flightInquiries } = loaderData;
 
   return (
     <div className="rounded-2xl border bg-white p-5 dark:bg-gray-900">
@@ -110,6 +116,7 @@ export default function AdminBookings({ loaderData }: Route.ComponentProps) {
           <TabsTrigger value="transport">Transport ({vehicleInquiries.length})</TabsTrigger>
           <TabsTrigger value="guides">Guide & Porter ({guideInquiries.length})</TabsTrigger>
           <TabsTrigger value="hotels">Hotels ({hotelInquiries.length})</TabsTrigger>
+          <TabsTrigger value="flights">Flights ({flightInquiries.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="packages">
@@ -283,6 +290,51 @@ export default function AdminBookings({ loaderData }: Route.ComponentProps) {
                     </TableCell>
                     <TableCell className="text-right">
                       <InquiryStatusActions kind="hotel" id={h.id} status={h.status} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </TabsContent>
+
+        <TabsContent value="flights">
+          {flightInquiries.length === 0 ? (
+            <p className="py-8 text-center text-sm text-gray-500">No flight booking requests yet.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Route</TableHead>
+                  <TableHead>Trip</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Departure</TableHead>
+                  <TableHead>Return</TableHead>
+                  <TableHead>Pax</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {flightInquiries.map((f) => (
+                  <TableRow key={f.id}>
+                    <TableCell>
+                      {f.fromCity} → {f.toCity}
+                    </TableCell>
+                    <TableCell className="text-sm text-gray-500">
+                      {f.tripType === "round_trip" ? "Round trip" : "One way"}
+                    </TableCell>
+                    <TableCell>{f.customerName}</TableCell>
+                    <TableCell className="text-sm text-gray-500">{f.customerEmail}</TableCell>
+                    <TableCell>{f.departureDate ?? "—"}</TableCell>
+                    <TableCell>{f.returnDate ?? "—"}</TableCell>
+                    <TableCell>{f.passengers ?? "—"}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">{f.status}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <InquiryStatusActions kind="flight" id={f.id} status={f.status} />
                     </TableCell>
                   </TableRow>
                 ))}

@@ -13,6 +13,7 @@ import {
   guideInquiries,
   hotels,
   hotelInquiries,
+  flightInquiries,
 } from "~/db/schema";
 import { requireUserOrRedirect } from "~/lib/session.server";
 import { withCoverImageUrl } from "~/lib/images.server";
@@ -431,4 +432,21 @@ export async function adminSetHotelInquiryStatus(
 ) {
   const db = getDb();
   await db.update(hotelInquiries).set({ status }).where(eq(hotelInquiries.id, inquiryId));
+}
+
+export async function listFlightInquiries() {
+  const db = getDb();
+  return db
+    .select()
+    .from(flightInquiries)
+    .orderBy(desc(flightInquiries.createdAt))
+    .limit(200);
+}
+
+export async function adminSetFlightInquiryStatus(
+  inquiryId: string,
+  status: "pending" | "contacted" | "closed",
+) {
+  const db = getDb();
+  await db.update(flightInquiries).set({ status }).where(eq(flightInquiries.id, inquiryId));
 }

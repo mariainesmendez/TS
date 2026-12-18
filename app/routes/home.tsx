@@ -24,6 +24,7 @@ import {
   ChevronDownIcon,
   SpaIcon,
   HomeIcon,
+  PlaneIcon,
   GridIcon,
 } from "~/components/icons";
 import {
@@ -138,6 +139,13 @@ const HOTELS_TILE = {
   ...CATEGORY_ICON_STYLE,
   href: "/hotels",
 };
+const FLIGHTS_TILE = {
+  value: "flights",
+  label: "Flights",
+  icon: PlaneIcon,
+  ...CATEGORY_ICON_STYLE,
+  href: "/flights",
+};
 
 const EXPLORE_LINKS = [
   { label: "Trekking in Nepal", href: "/search?category=trekking" },
@@ -247,8 +255,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <nav className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 py-6 sm:grid-cols-6">
-        {[...FEATURED_CATEGORIES, HOTELS_TILE].map((c) => (
+      <nav className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 py-6 sm:grid-cols-7">
+        {[...FEATURED_CATEGORIES, HOTELS_TILE, FLIGHTS_TILE].map((c) => (
           <Link
             key={c.value}
             to={c.href}
@@ -282,7 +290,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <DialogTitle>All categories</DialogTitle>
             </DialogHeader>
             <div className="grid grid-cols-3 gap-3 pt-2">
-              {[...QUICK_CATEGORIES, HOTELS_TILE].map((c) => (
+              {[...QUICK_CATEGORIES, HOTELS_TILE, FLIGHTS_TILE].map((c) => (
                 <Link
                   key={c.value}
                   to={c.href}

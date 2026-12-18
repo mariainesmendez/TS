@@ -36,6 +36,7 @@ export default [
     route("journal/:slug", "routes/journal.$slug.tsx"),
     route("hotels", "routes/hotels.tsx"),
     route("hotels/:slug", "routes/hotels.$slug.tsx"),
+    route("flights", "routes/flights.tsx"),
     route("sitemap.xml", "routes/sitemap.tsx"),
     // Root-level CMS page slugs (e.g. /kishor-bhatta) — kept last so every
     // static route above wins the match first.
@@ -79,5 +80,8 @@ export default [
     route("hotels", "routes/admin.hotels.tsx"),
     route("hotels/new", "routes/admin.hotels.new.tsx"),
     route("hotels/:id/edit", "routes/admin.hotels.$id.edit.tsx"),
+    route("flights", "routes/admin.flights.tsx"),
+    route("flights/new", "routes/admin.flights.new.tsx"),
+    route("flights/:id/edit", "routes/admin.flights.$id.edit.tsx"),
   ]),
 ] satisfies RouteConfig;

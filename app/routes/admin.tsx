@@ -12,6 +12,7 @@ import {
   BusIcon,
   HomeIcon,
   MessageSquareIcon,
+  PlaneIcon,
 } from "~/components/icons";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -51,6 +52,7 @@ const NAV: DashboardNavItem[] = [
     children: [{ to: "/admin/journal-categories", label: "Journal Categories" }],
   },
   { to: "/admin/hotels", label: "Hotels", icon: HomeIcon },
+  { to: "/admin/flights", label: "Flights", icon: PlaneIcon },
 ];
 
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {

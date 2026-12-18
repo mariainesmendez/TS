@@ -15,6 +15,18 @@ function buildAuth() {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BASE_URL,
     basePath: "/api/auth",
+    // Only registered once both secrets are set (wrangler secret put in prod,
+    // .dev.vars locally) — omitted entirely rather than passed empty, so a
+    // site without Google creds configured yet doesn't advertise a broken button.
+    socialProviders:
+      env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+        ? {
+            google: {
+              clientId: env.GOOGLE_CLIENT_ID,
+              clientSecret: env.GOOGLE_CLIENT_SECRET,
+            },
+          }
+        : undefined,
     // The mobile apps (mobile/) can't rely on browser cookies: bearer() returns
     // the session token in a `set-auth-token` header on sign-in and accepts it
     // back as `Authorization: Bearer <token>`.

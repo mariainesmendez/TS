@@ -39,7 +39,26 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [comingSoon, setComingSoon] = useState<string | null>(null);
+
+  async function handleGoogle() {
+    setGoogleLoading(true);
+    setError(null);
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: safeNextPath(searchParams.get("next")),
+    });
+    if (error) {
+      setGoogleLoading(false);
+      setError(
+        error.message === "Provider not found"
+          ? "Google sign-in isn't set up yet — please use email instead."
+          : (error.message ?? "Could not sign in with Google."),
+      );
+    }
+    // On success, better-auth redirects the browser to Google — nothing more to do here.
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -133,11 +152,12 @@ export default function Login() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setComingSoon("Google sign-in")}
+              onClick={handleGoogle}
+              disabled={googleLoading}
               className="h-11 gap-2 rounded-xl"
             >
               <GoogleIcon className="h-4 w-4" />
-              Google
+              {googleLoading ? "Redirecting..." : "Google"}
             </Button>
             <Button
               type="button"

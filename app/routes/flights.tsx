@@ -52,16 +52,12 @@ export async function loader({ request }: Route.LoaderArgs) {
       listDomesticFlightCities(),
       listInternationalFlightOrigins(),
       listInternationalFlightDestinations(),
-      listPublishedFlightRoutes({
-        type: "domestic",
-        fromCity: isDomestic ? from : undefined,
-        toCity: isDomestic ? to : undefined,
-      }),
-      listPublishedFlightRoutes({
-        type: "international",
-        fromCity: isDomestic ? undefined : from,
-        toCity: isDomestic ? undefined : to,
-      }),
+      isDomestic
+        ? listPublishedFlightRoutes({ type: "domestic", fromCity: from, toCity: to })
+        : Promise.resolve([]),
+      isDomestic
+        ? Promise.resolve([])
+        : listPublishedFlightRoutes({ type: "international", fromCity: from, toCity: to }),
     ]);
 
   return {
@@ -179,65 +175,65 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="mb-3 flex items-center gap-2">
-          <PlaneIcon className="h-5 w-5 text-orange-600" />
-          <h2 className="text-xl font-bold">Domestic Flights</h2>
-        </div>
-        <p className="mb-4 text-sm text-gray-500">
-          {hasDomesticSearch
-            ? `${domesticRoutes.length} option${domesticRoutes.length === 1 ? "" : "s"} found${
-                search.from || search.to ? ` for ${search.from || "anywhere"} → ${search.to || "anywhere"}` : ""
-              }`
-            : `${domesticRoutes.length} domestic route${domesticRoutes.length === 1 ? "" : "s"} available across Nepal`}
-        </p>
-
-        {domesticRoutes.length === 0 ? (
-          <p className="text-gray-500">No domestic routes match that search yet. Try different cities.</p>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {domesticRoutes.map((r) => (
-              <div
-                key={r.id}
-                className="flex flex-col justify-between rounded-xl border bg-white p-4 dark:bg-gray-900"
-              >
-                <div>
-                  <p className="text-xs font-semibold text-gray-400">{r.airline}</p>
-                  <p className="mt-1 font-semibold">
-                    {r.fromCity} <span className="text-gray-400">→</span> {r.toCity}
-                  </p>
-                  {r.durationLabel ? (
-                    <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
-                      <ClockIcon className="h-3.5 w-3.5" />
-                      {r.durationLabel}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="mt-3 flex items-center justify-between">
-                  <p className="text-lg font-bold text-orange-600">
-                    {r.isFromPrice ? "from " : ""}
-                    {r.currency} {(r.priceCents / 100).toLocaleString()}
-                  </p>
-                  <FlightInquiryDialog
-                    routeId={r.id}
-                    fromCity={r.fromCity}
-                    toCity={r.toCity}
-                    tripType={search.tripType as "one_way" | "round_trip"}
-                    fareType={search.fareType}
-                    trigger={
-                      <Button size="sm" variant="outline">
-                        Enquire
-                      </Button>
-                    }
-                  />
-                </div>
-              </div>
-            ))}
+      {isDomesticSearch ? (
+        <div className="mx-auto max-w-6xl px-4 py-10">
+          <div className="mb-3 flex items-center gap-2">
+            <PlaneIcon className="h-5 w-5 text-orange-600" />
+            <h2 className="text-xl font-bold">Domestic Flights</h2>
           </div>
-        )}
-      </div>
+          <p className="mb-4 text-sm text-gray-500">
+            {hasDomesticSearch
+              ? `${domesticRoutes.length} option${domesticRoutes.length === 1 ? "" : "s"} found${
+                  search.from || search.to ? ` for ${search.from || "anywhere"} → ${search.to || "anywhere"}` : ""
+                }`
+              : `${domesticRoutes.length} domestic route${domesticRoutes.length === 1 ? "" : "s"} available across Nepal`}
+          </p>
 
-      <div className="border-t bg-gray-50 dark:bg-gray-900/40">
+          {domesticRoutes.length === 0 ? (
+            <p className="text-gray-500">No domestic routes match that search yet. Try different cities.</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {domesticRoutes.map((r) => (
+                <div
+                  key={r.id}
+                  className="flex flex-col justify-between rounded-xl border bg-white p-4 dark:bg-gray-900"
+                >
+                  <div>
+                    <p className="text-xs font-semibold text-gray-400">{r.airline}</p>
+                    <p className="mt-1 font-semibold">
+                      {r.fromCity} <span className="text-gray-400">→</span> {r.toCity}
+                    </p>
+                    {r.durationLabel ? (
+                      <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
+                        <ClockIcon className="h-3.5 w-3.5" />
+                        {r.durationLabel}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="mt-3 flex items-center justify-between">
+                    <p className="text-lg font-bold text-orange-600">
+                      {r.isFromPrice ? "from " : ""}
+                      {r.currency} {(r.priceCents / 100).toLocaleString()}
+                    </p>
+                    <FlightInquiryDialog
+                      routeId={r.id}
+                      fromCity={r.fromCity}
+                      toCity={r.toCity}
+                      tripType={search.tripType as "one_way" | "round_trip"}
+                      fareType={search.fareType}
+                      trigger={
+                        <Button size="sm" variant="outline">
+                          Enquire
+                        </Button>
+                      }
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
         <div className="mx-auto max-w-6xl px-4 py-10">
           <div className="mb-3 flex items-center gap-2">
             <PlaneIcon className="h-5 w-5 text-orange-600" />
@@ -296,7 +292,7 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
             </div>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

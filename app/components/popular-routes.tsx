@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { Card, CardContent } from "~/components/ui/card";
+import { formatPrice, useCurrency } from "~/lib/currency";
 
 export type PopularRoute = {
   from: string;
@@ -16,6 +17,7 @@ export function PopularRoutes({
   routes: PopularRoute[];
   basePath: string;
 }) {
+  const currency = useCurrency();
   if (routes.length === 0) return null;
 
   return (
@@ -33,7 +35,7 @@ export function PopularRoutes({
                 <p className="pt-1 text-sm">
                   <span className="text-gray-500">from </span>
                   <span className="font-bold text-orange-600">
-                    ${(r.priceCents / 100).toLocaleString()}
+                    {formatPrice(r.priceCents, currency)}
                   </span>
                   <span className="text-xs text-gray-500">
                     {r.priceUnit === "person" ? " / person" : " / vehicle"}

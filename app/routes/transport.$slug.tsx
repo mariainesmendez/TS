@@ -12,6 +12,7 @@ import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { ImagePlaceholder } from "~/components/image-placeholder";
 import { DatePicker } from "~/components/date-picker";
+import { formatPrice, useCurrency } from "~/lib/currency";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData ? `${loaderData.vehicle.title} — Tripshor Transport` : "Tripshor" }];
@@ -77,6 +78,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 export default function VehicleDetail({ loaderData, actionData }: Route.ComponentProps) {
   const { vehicle, user, comments } = loaderData;
+  const currency = useCurrency();
   const result = actionData as { error?: string; success?: boolean } | undefined;
   const routeLabel =
     vehicle.fromLocation && vehicle.toLocation
@@ -162,7 +164,7 @@ export default function VehicleDetail({ loaderData, actionData }: Route.Componen
           <Card className="lg:sticky lg:top-24">
             <CardContent className="space-y-4">
               <p className="text-2xl font-bold text-orange-600">
-                {vehicle.isFromPrice ? "from " : ""}${(vehicle.priceCents / 100).toLocaleString()}
+                {vehicle.isFromPrice ? "from " : ""}{formatPrice(vehicle.priceCents, currency)}
                 <span className="text-sm font-normal text-gray-500">
                   {vehicle.priceUnit === "person" ? " / person" : " / vehicle"}
                 </span>

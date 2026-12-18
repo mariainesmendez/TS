@@ -4,17 +4,12 @@ import { Badge } from "~/components/ui/badge";
 import { ImagePlaceholder } from "~/components/image-placeholder";
 import { HeartIcon } from "~/components/icons";
 import { cn } from "~/lib/utils";
+import { formatPrice, useCurrency } from "~/lib/currency";
 import type { packages } from "~/db/schema";
 
 type Package = typeof packages.$inferSelect & { coverImageUrl: string | null };
 
-export function formatPrice(cents: number, currency: string) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
-}
+export { formatPrice };
 
 export function PackageCard({
   pkg,
@@ -26,6 +21,7 @@ export function PackageCard({
   const fetcher = useFetcher();
   const pendingValue = fetcher.formData?.get("packageId") === pkg.id;
   const isWishlisted = pendingValue ? !wishlisted : wishlisted;
+  const currency = useCurrency();
 
   return (
     <div className="group relative">
@@ -60,7 +56,7 @@ export function PackageCard({
                 <>
                   <span className="text-gray-500">from </span>
                   <span className="font-bold">
-                    {formatPrice(pkg.basePriceCents, pkg.currency)}
+                    {formatPrice(pkg.basePriceCents, currency)}
                   </span>
                 </>
               ) : (

@@ -14,6 +14,7 @@ import { Label } from "~/components/ui/label";
 import { ImagePlaceholder } from "~/components/image-placeholder";
 import { DatePicker } from "~/components/date-picker";
 import { buildMeta, jsonLdMeta, SITE_URL } from "~/lib/seo";
+import { formatPrice, useCurrency } from "~/lib/currency";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   if (!loaderData) return [{ title: "Tripshor" }];
@@ -118,6 +119,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 export default function HotelDetail({ loaderData, actionData }: Route.ComponentProps) {
   const { hotel, user, comments } = loaderData;
+  const currency = useCurrency();
   const result = actionData as { error?: string; success?: boolean } | undefined;
   const amenities = (hotel.amenities ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 
@@ -191,7 +193,7 @@ export default function HotelDetail({ loaderData, actionData }: Route.ComponentP
           <Card className="lg:sticky lg:top-24">
             <CardContent className="space-y-4">
               <p className="text-2xl font-bold text-orange-600">
-                ${(hotel.pricePerNightCents / 100).toLocaleString()}
+                {formatPrice(hotel.pricePerNightCents, currency)}
                 <span className="text-sm font-normal text-gray-500"> / night</span>
               </p>
 

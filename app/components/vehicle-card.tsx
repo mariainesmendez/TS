@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Card, CardContent } from "~/components/ui/card";
 import { ImagePlaceholder } from "~/components/image-placeholder";
+import { formatPrice, useCurrency } from "~/lib/currency";
 
 export type VehicleCardData = {
   slug: string | null;
@@ -16,6 +17,7 @@ export type VehicleCardData = {
 };
 
 export function VehicleCard({ v }: { v: VehicleCardData }) {
+  const currency = useCurrency();
   const routeLabel = v.fromLocation && v.toLocation ? `${v.fromLocation} → ${v.toLocation}` : v.title;
   const body = (
     <Card className="overflow-hidden transition-shadow hover:shadow-lg">
@@ -34,7 +36,7 @@ export function VehicleCard({ v }: { v: VehicleCardData }) {
         </p>
         <p className="pt-1 text-sm">
           <span className="text-gray-500">{v.isFromPrice ? "from " : ""}</span>
-          <span className="font-bold">${(v.priceCents / 100).toLocaleString()}</span>
+          <span className="font-bold">{formatPrice(v.priceCents, currency)}</span>
           <span className="text-xs text-gray-500">{v.priceUnit === "person" ? " / person" : " / vehicle"}</span>
         </p>
       </CardContent>

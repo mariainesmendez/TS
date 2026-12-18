@@ -6,6 +6,7 @@ import { listReviewsForPackage, getReviewableBooking, createReview } from "~/lib
 import { listApprovedComments } from "~/lib/comments.server";
 import { CommentSection } from "~/components/comment-section";
 import { formatPrice } from "~/components/package-card";
+import { useCurrency } from "~/lib/currency";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
@@ -290,6 +291,7 @@ type ExtraService = { name: string; price?: string; suffix?: string };
 
 export default function PackageDetail({ loaderData, actionData }: Route.ComponentProps) {
   const { package: pkg, vendor, options, user, reviews, reviewableBooking, gallery, comments } = loaderData;
+  const currency = useCurrency();
   const result = actionData as
     | { error?: string; reviewSuccess?: boolean; inquirySuccess?: boolean }
     | undefined;
@@ -697,7 +699,7 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                 <div>
                   <p className="text-xs text-gray-500">From</p>
                   <p className="text-3xl font-bold">
-                    {formatPrice(pkg.basePriceCents, pkg.currency)}
+                    {formatPrice(pkg.basePriceCents, currency)}
                     <span className="text-sm font-normal text-gray-500"> / person</span>
                   </p>
                 </div>
@@ -797,7 +799,7 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                           {o.name}
                         </span>
                         <span className="font-semibold">
-                          {formatPrice(o.priceCents, o.currency)}
+                          {formatPrice(o.priceCents, currency)}
                         </span>
                       </label>
                     ))}

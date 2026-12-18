@@ -5,6 +5,7 @@ import { r2PublicUrl } from "~/lib/images.server";
 import { ImagePlaceholder } from "~/components/image-placeholder";
 import { cn } from "~/lib/utils";
 import { buildMeta, jsonLdMeta, SITE_URL } from "~/lib/seo";
+import { formatPrice, useCurrency } from "~/lib/currency";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   const destination = loaderData?.destination ?? null;
@@ -49,6 +50,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function Hotels({ loaderData }: Route.ComponentProps) {
   const { hotels, destination, destinations } = loaderData;
+  const currency = useCurrency();
 
   return (
     <div>
@@ -125,7 +127,7 @@ export default function Hotels({ loaderData }: Route.ComponentProps) {
                     {h.starRating ? ` · ${"★".repeat(h.starRating)}` : ""}
                   </p>
                   <p className="mt-2 text-sm font-bold text-orange-600">
-                    ${(h.pricePerNightCents / 100).toLocaleString()}
+                    {formatPrice(h.pricePerNightCents, currency)}
                     <span className="text-xs font-normal text-gray-500"> / night</span>
                   </p>
                 </div>

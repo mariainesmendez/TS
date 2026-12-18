@@ -1,10 +1,33 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useFetcher } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "~/components/ui/sheet";
 import { authClient } from "~/lib/auth-client";
 import { ChevronDownIcon, MenuIcon, XCircleIcon, HeartIcon, LayoutDashboardIcon } from "~/components/icons";
 import { Logo } from "~/components/logo";
+import { CURRENCIES, DEFAULT_CURRENCY, type CurrencyCode } from "~/lib/currency";
+
+function CurrencySwitcher({ currency, className }: { currency: CurrencyCode; className?: string }) {
+  const fetcher = useFetcher();
+
+  return (
+    <fetcher.Form method="post" action="/currency/set" className={className}>
+      <select
+        name="currency"
+        defaultValue={currency}
+        onChange={(e) => e.currentTarget.form?.requestSubmit()}
+        aria-label="Currency"
+        className="rounded-md border border-gray-200 bg-transparent py-1 pl-2 pr-1 text-sm font-medium text-gray-600 hover:border-gray-300 focus:outline-none dark:border-gray-800 dark:text-gray-300"
+      >
+        {CURRENCIES.map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.code}
+          </option>
+        ))}
+      </select>
+    </fetcher.Form>
+  );
+}
 
 type SessionUser = { name: string; role?: string | null } | null;
 
@@ -223,7 +246,7 @@ function MobileMenuSection({
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ currency = DEFAULT_CURRENCY }: { currency?: CurrencyCode }) {
   const [user, setUser] = useState<SessionUser>(null);
   const [loaded, setLoaded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -294,6 +317,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-3 text-sm md:flex">
+          <CurrencySwitcher currency={currency} />
           <Link
             to="/wishlist"
             aria-label="Wishlist"
@@ -379,7 +403,12 @@ export function SiteHeader() {
                 Wishlist
               </Link>
 
-              <div className="mt-4 flex flex-col gap-2 border-t pt-4">
+              <div className="mt-4 flex items-center justify-between rounded-md px-2 py-2 font-medium">
+                Currency
+                <CurrencySwitcher currency={currency} />
+              </div>
+
+              <div className="mt-2 flex flex-col gap-2 border-t pt-4">
                 <AuthActions user={user} loaded={loaded} variant="mobile" />
               </div>
             </nav>

@@ -21,6 +21,7 @@ import {
 } from "~/components/ui/accordion";
 import { PlaneIcon, ClockIcon, ShieldCheckIcon, BadgePercentIcon, HeadsetIcon } from "~/components/icons";
 import { buildMeta, jsonLdMeta, SITE_URL } from "~/lib/seo";
+import { formatPrice, useCurrency } from "~/lib/currency";
 
 const FLIGHT_FAQS = [
   {
@@ -177,6 +178,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function Flights({ loaderData }: Route.ComponentProps) {
   const { cities, intlOrigins, intlDestinations, domesticRoutes, internationalRoutes, search } = loaderData;
+  const currency = useCurrency();
   const isDomesticSearch = search.category === "domestic";
   const hasSearch = Boolean(search.from || search.to);
   const hasDomesticSearch = isDomesticSearch && hasSearch;
@@ -301,7 +303,7 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
                   <div className="mt-3 flex items-center justify-between">
                     <p className="text-lg font-bold text-orange-600">
                       {r.isFromPrice ? "from " : ""}
-                      {r.currency} {(r.priceCents / 100).toLocaleString()}
+                      {formatPrice(r.priceCents, currency)}
                     </p>
                     <FlightInquiryDialog
                       routeId={r.id}
@@ -360,7 +362,7 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
                     <div className="mt-3 flex items-center justify-between">
                       <p className="text-sm font-bold text-orange-600">
                         {r.isFromPrice ? "from " : ""}
-                        {r.currency} {(r.priceCents / 100).toLocaleString()}
+                        {formatPrice(r.priceCents, currency)}
                       </p>
                       <FlightInquiryDialog
                         routeId={r.id}

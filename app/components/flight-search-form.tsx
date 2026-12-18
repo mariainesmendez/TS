@@ -58,6 +58,7 @@ export function FlightSearchForm({
     setCategory(next);
     setFromCity("");
     setToCity("");
+    if (next === "domestic") setFareType("regular");
   }
 
   function swapCities() {
@@ -115,26 +116,28 @@ export function FlightSearchForm({
             ))}
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
-            Fare Type:
-            <div className="flex gap-1.5">
-              {FARE_TYPES.map((f) => (
-                <button
-                  key={f.value}
-                  type="button"
-                  onClick={() => setFareType(f.value)}
-                  className={cn(
-                    "rounded-full px-3 py-1 transition-colors",
-                    fareType === f.value
-                      ? "bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300",
-                  )}
-                >
-                  {f.label}
-                </button>
-              ))}
+          {category === "international" ? (
+            <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
+              Fare Type:
+              <div className="flex gap-1.5">
+                {FARE_TYPES.map((f) => (
+                  <button
+                    key={f.value}
+                    type="button"
+                    onClick={() => setFareType(f.value)}
+                    className={cn(
+                      "rounded-full px-3 py-1 transition-colors",
+                      fareType === f.value
+                        ? "bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300",
+                    )}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : null}
         </div>
 
         <div

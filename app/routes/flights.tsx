@@ -384,7 +384,7 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
       )}
 
       <div className="border-t">
-        <div className="mx-auto max-w-4xl px-4 py-12">
+        <div className="mx-auto max-w-6xl px-4 py-12">
           <h2 className="text-xl font-bold">Domestic and International Flights in Nepal</h2>
           <div className="mt-4 space-y-4 text-gray-600 dark:text-gray-400">
             <p>

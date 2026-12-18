@@ -21,7 +21,7 @@ function CurrencySwitcher({ currency, className }: { currency: CurrencyCode; cla
       >
         {CURRENCIES.map((c) => (
           <option key={c.code} value={c.code}>
-            {c.code}
+            {c.flag} {c.code}
           </option>
         ))}
       </select>

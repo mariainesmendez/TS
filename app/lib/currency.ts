@@ -6,13 +6,13 @@ import { useOutletContext } from "react-router";
 // just shows visitors a number in their own currency. Rates should be
 // refreshed periodically; they are not live.
 export const CURRENCIES = [
-  { code: "USD", label: "US Dollar", rate: 1 },
-  { code: "NPR", label: "Nepali Rupee", rate: 133 },
-  { code: "AUD", label: "Australian Dollar", rate: 1.53 },
-  { code: "CAD", label: "Canadian Dollar", rate: 1.39 },
-  { code: "GBP", label: "British Pound", rate: 0.79 },
-  { code: "EUR", label: "Euro", rate: 0.92 },
-  { code: "INR", label: "Indian Rupee", rate: 83 },
+  { code: "USD", label: "US Dollar", flag: "🇺🇸", rate: 1 },
+  { code: "NPR", label: "Nepali Rupee", flag: "🇳🇵", rate: 133 },
+  { code: "AUD", label: "Australian Dollar", flag: "🇦🇺", rate: 1.53 },
+  { code: "CAD", label: "Canadian Dollar", flag: "🇨🇦", rate: 1.39 },
+  { code: "GBP", label: "British Pound", flag: "🇬🇧", rate: 0.79 },
+  { code: "EUR", label: "Euro", flag: "🇪🇺", rate: 0.92 },
+  { code: "INR", label: "Indian Rupee", flag: "🇮🇳", rate: 83 },
 ] as const;
 
 export type CurrencyCode = (typeof CURRENCIES)[number]["code"];

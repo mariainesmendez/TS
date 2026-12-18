@@ -38,6 +38,10 @@ export default [
     route("hotels", "routes/hotels.tsx"),
     route("hotels/:slug", "routes/hotels.$slug.tsx"),
     route("flights", "routes/flights.tsx"),
+    route("community", "routes/community.tsx"),
+    route("community/ask", "routes/community.ask.tsx"),
+    route("community/vote", "routes/community.vote.tsx"),
+    route("community/:slug", "routes/community.$slug.tsx"),
     route("sitemap.xml", "routes/sitemap.tsx"),
     // Root-level CMS page slugs (e.g. /kishor-bhatta) — kept last so every
     // static route above wins the match first.
@@ -55,6 +59,10 @@ export default [
     index("routes/admin._index.tsx"),
     route("vendors", "routes/admin.vendors.tsx"),
     route("vendors/:id/edit", "routes/admin.vendors.$id.edit.tsx"),
+    route("users", "routes/admin.users.tsx"),
+    route("community", "routes/admin.community.tsx"),
+    route("community/new", "routes/admin.community.new.tsx"),
+    route("community/:id/edit", "routes/admin.community.$id.edit.tsx"),
     route("packages", "routes/admin.packages.tsx"),
     route("packages/new", "routes/admin.packages.new.tsx"),
     route("packages/:id/edit", "routes/admin.packages.$id.edit.tsx"),

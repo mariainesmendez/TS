@@ -1,13 +1,14 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "~/db/client";
-import { packages, hotels, vehicles, guides, journalPosts, pages } from "~/db/schema";
+import { packages, hotels, vehicles, guides, journalPosts, pages, communityPosts } from "~/db/schema";
+import { COMMUNITY_CATEGORIES } from "~/lib/community";
 
 export type SitemapEntry = { loc: string; lastmod?: Date | null };
 
 export async function listSitemapEntries(baseUrl: string): Promise<SitemapEntry[]> {
   const db = getDb();
 
-  const [publishedPackages, publishedHotels, publishedVehicles, approvedGuides, posts, cmsPages] =
+  const [publishedPackages, publishedHotels, publishedVehicles, approvedGuides, posts, cmsPages, communityQuestions] =
     await Promise.all([
       db
         .select({ slug: packages.slug, updatedAt: packages.updatedAt })
@@ -27,6 +28,10 @@ export async function listSitemapEntries(baseUrl: string): Promise<SitemapEntry[
         .from(journalPosts)
         .where(eq(journalPosts.status, "published")),
       db.select({ slug: pages.slug, updatedAt: pages.updatedAt }).from(pages).where(eq(pages.status, "published")),
+      db
+        .select({ slug: communityPosts.slug, updatedAt: communityPosts.updatedAt })
+        .from(communityPosts)
+        .where(eq(communityPosts.status, "published")),
     ]);
 
   const entries: SitemapEntry[] = [
@@ -45,6 +50,8 @@ export async function listSitemapEntries(baseUrl: string): Promise<SitemapEntry[
     { loc: `${baseUrl}/guides/category/climbing-guide` },
     { loc: `${baseUrl}/journal` },
     { loc: `${baseUrl}/hotels` },
+    { loc: `${baseUrl}/community` },
+    ...COMMUNITY_CATEGORIES.map((c) => ({ loc: `${baseUrl}/community?category=${c.value}` })),
   ];
 
   for (const p of publishedPackages) {
@@ -64,6 +71,9 @@ export async function listSitemapEntries(baseUrl: string): Promise<SitemapEntry[
   }
   for (const page of cmsPages) {
     entries.push({ loc: `${baseUrl}/${page.slug}`, lastmod: page.updatedAt });
+  }
+  for (const q of communityQuestions) {
+    entries.push({ loc: `${baseUrl}/community/${q.slug}`, lastmod: q.updatedAt });
   }
 
   return entries;

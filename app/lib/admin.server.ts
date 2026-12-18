@@ -450,3 +450,32 @@ export async function adminSetFlightInquiryStatus(
   const db = getDb();
   await db.update(flightInquiries).set({ status }).where(eq(flightInquiries.id, inquiryId));
 }
+
+// Every signed-up account lives in this one list — customers, vendors, and
+// admins alike (community posters included, since they're just customers
+// who posted a question; there's no separate "community user" type).
+export async function listAllUsers() {
+  const db = getDb();
+  return db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt,
+    })
+    .from(user)
+    .orderBy(desc(user.createdAt))
+    .limit(300);
+}
+
+export async function adminUpdateUser(
+  userId: string,
+  input: { name: string; role: "customer" | "vendor" | "admin" },
+) {
+  const db = getDb();
+  await db
+    .update(user)
+    .set({ name: input.name, role: input.role, updatedAt: new Date() })
+    .where(eq(user.id, userId));
+}

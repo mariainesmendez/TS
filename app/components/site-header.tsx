@@ -308,6 +308,13 @@ export function SiteHeader({ currency = DEFAULT_CURRENCY }: { currency?: Currenc
             Flights
           </Link>
           <Link
+            to="/community"
+            onMouseEnter={() => setActiveMenu(null)}
+            className="text-sm font-medium text-gray-700 hover:text-orange-600 dark:text-gray-300"
+          >
+            Community
+          </Link>
+          <Link
             to="/about"
             onMouseEnter={() => setActiveMenu(null)}
             className="text-sm font-medium text-gray-700 hover:text-orange-600 dark:text-gray-300"
@@ -384,6 +391,14 @@ export function SiteHeader({ currency = DEFAULT_CURRENCY }: { currency?: Currenc
                 className="mt-4 rounded-md px-2 py-2 font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
               >
                 Flights
+              </Link>
+
+              <Link
+                to="/community"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-md px-2 py-2 font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                Community
               </Link>
 
               <Link

@@ -22,6 +22,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 const NAV: DashboardNavItem[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboardIcon, end: true },
+  { to: "/admin/users", label: "Users", icon: UsersIcon },
   { to: "/admin/vendors", label: "Vendors", icon: StoreIcon },
   {
     to: "/admin/packages",
@@ -37,6 +38,7 @@ const NAV: DashboardNavItem[] = [
   },
   { to: "/admin/bookings", label: "Bookings", icon: TicketIcon },
   { to: "/admin/comments", label: "Comments", icon: MessageSquareIcon },
+  { to: "/admin/community", label: "Community", icon: MessageSquareIcon },
   { to: "/admin/guides", label: "Guides", icon: UsersIcon },
   { to: "/admin/pages", label: "Pages", icon: FileTextIcon },
   {

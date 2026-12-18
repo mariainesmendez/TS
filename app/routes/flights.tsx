@@ -36,6 +36,7 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
+  const category = url.searchParams.get("category") === "international" ? "international" : "domestic";
   const from = url.searchParams.get("from") ?? undefined;
   const to = url.searchParams.get("to") ?? undefined;
   const tripType = url.searchParams.get("tripType") ?? "one_way";
@@ -44,21 +45,23 @@ export async function loader({ request }: Route.LoaderArgs) {
   const returnDate = url.searchParams.get("returnDate") ?? undefined;
   const passengers = url.searchParams.get("passengers") ?? undefined;
 
-  const iFrom = url.searchParams.get("iFrom") ?? undefined;
-  const iTo = url.searchParams.get("iTo") ?? undefined;
-  const iTripType = url.searchParams.get("iTripType") ?? "one_way";
-  const iFareType = url.searchParams.get("iFareType") ?? "regular";
-  const iDepartureDate = url.searchParams.get("iDepartureDate") ?? undefined;
-  const iReturnDate = url.searchParams.get("iReturnDate") ?? undefined;
-  const iPassengers = url.searchParams.get("iPassengers") ?? undefined;
+  const isDomestic = category === "domestic";
 
   const [cities, intlOrigins, intlDestinations, domesticRoutes, internationalRoutes] =
     await Promise.all([
       listDomesticFlightCities(),
       listInternationalFlightOrigins(),
       listInternationalFlightDestinations(),
-      listPublishedFlightRoutes({ type: "domestic", fromCity: from, toCity: to }),
-      listPublishedFlightRoutes({ type: "international", fromCity: iFrom, toCity: iTo }),
+      listPublishedFlightRoutes({
+        type: "domestic",
+        fromCity: isDomestic ? from : undefined,
+        toCity: isDomestic ? to : undefined,
+      }),
+      listPublishedFlightRoutes({
+        type: "international",
+        fromCity: isDomestic ? undefined : from,
+        toCity: isDomestic ? undefined : to,
+      }),
     ]);
 
   return {
@@ -70,16 +73,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       ...r,
       coverImageUrl: r2PublicUrl(r.coverImageKey),
     })),
-    search: { from, to, tripType, fareType, departureDate, returnDate, passengers },
-    intlSearch: {
-      from: iFrom,
-      to: iTo,
-      tripType: iTripType,
-      fareType: iFareType,
-      departureDate: iDepartureDate,
-      returnDate: iReturnDate,
-      passengers: iPassengers,
-    },
+    search: { category, from, to, tripType, fareType, departureDate, returnDate, passengers },
   };
 }
 
@@ -138,11 +132,11 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Flights({ loaderData }: Route.ComponentProps) {
-  const { cities, intlOrigins, intlDestinations, domesticRoutes, internationalRoutes, search, intlSearch } =
-    loaderData;
+  const { cities, intlOrigins, intlDestinations, domesticRoutes, internationalRoutes, search } = loaderData;
+  const isDomesticSearch = search.category === "domestic";
   const hasSearch = Boolean(search.from || search.to);
-  const hasIntlSearch = Boolean(intlSearch.from || intlSearch.to);
-  const cityOptions = cities.map((c) => ({ value: c, label: c }));
+  const hasDomesticSearch = isDomesticSearch && hasSearch;
+  const hasIntlSearch = !isDomesticSearch && hasSearch;
   const intlFromOptions = intlOrigins.map((c) => ({ value: c, label: c }));
   const intlToOptions = intlDestinations.map((d) => ({
     value: d.city,
@@ -169,8 +163,10 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
 
           <div className="mx-auto mt-6 max-w-5xl">
             <FlightSearchForm
-              fromOptions={cityOptions}
-              toOptions={cityOptions}
+              domesticCities={cities}
+              intlFromOptions={intlFromOptions}
+              intlToOptions={intlToOptions}
+              category={search.category}
               from={search.from}
               to={search.to}
               tripType={search.tripType}
@@ -189,7 +185,7 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
           <h2 className="text-xl font-bold">Domestic Flights</h2>
         </div>
         <p className="mb-4 text-sm text-gray-500">
-          {hasSearch
+          {hasDomesticSearch
             ? `${domesticRoutes.length} option${domesticRoutes.length === 1 ? "" : "s"} found${
                 search.from || search.to ? ` for ${search.from || "anywhere"} → ${search.to || "anywhere"}` : ""
               }`
@@ -248,31 +244,9 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
             <h2 className="text-xl font-bold">International Flights</h2>
           </div>
           <p className="mb-4 text-sm text-gray-500">
-            Pick a destination country and your dates — our team confirms fares and availability.
-          </p>
-
-          <div className="mb-6 max-w-5xl">
-            <FlightSearchForm
-              namePrefix="i"
-              fromOptions={intlFromOptions}
-              toOptions={intlToOptions}
-              fromPlaceholder="Kathmandu"
-              toPlaceholder="Select destination"
-              allowSwap={false}
-              from={intlSearch.from}
-              to={intlSearch.to}
-              tripType={intlSearch.tripType}
-              fareType={intlSearch.fareType}
-              departureDate={intlSearch.departureDate}
-              returnDate={intlSearch.returnDate}
-              passengers={intlSearch.passengers}
-            />
-          </div>
-
-          <p className="mb-4 text-sm text-gray-500">
             {hasIntlSearch
               ? `${internationalRoutes.length} option${internationalRoutes.length === 1 ? "" : "s"} found${
-                  intlSearch.to ? ` for ${intlSearch.from || "Kathmandu"} → ${intlSearch.to}` : ""
+                  search.to ? ` for ${search.from || "Kathmandu"} → ${search.to}` : ""
                 }`
               : `${internationalRoutes.length} international destination${internationalRoutes.length === 1 ? "" : "s"} available`}
           </p>
@@ -307,8 +281,8 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
                         routeId={r.id}
                         fromCity={r.fromCity}
                         toCity={r.toCity}
-                        tripType={intlSearch.tripType as "one_way" | "round_trip"}
-                        fareType={intlSearch.fareType}
+                        tripType={search.tripType as "one_way" | "round_trip"}
+                        fareType={search.fareType}
                         trigger={
                           <Button size="sm" variant="outline">
                             Enquire

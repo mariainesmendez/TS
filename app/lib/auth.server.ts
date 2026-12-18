@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { bearer } from "better-auth/plugins";
 import { getDb } from "~/db/client";
 import * as schema from "~/db/schema";
 
@@ -14,6 +15,19 @@ function buildAuth() {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BASE_URL,
     basePath: "/api/auth",
+    // The mobile apps (mobile/) can't rely on browser cookies: bearer() returns
+    // the session token in a `set-auth-token` header on sign-in and accepts it
+    // back as `Authorization: Bearer <token>`.
+    plugins: [bearer()],
+    // Native apps have no web origin, so they send `Origin: tripshor://` (their
+    // URL scheme) on sign-in/sign-up. A browser can never send that origin on
+    // a cross-site request, so this doesn't loosen CSRF protection for the site.
+    // In local dev only, also trust the Expo web preview (localhost:8081) so
+    // the app can be exercised in a browser; BASE_URL is localhost only in
+    // .dev.vars, never in the deployed Worker.
+    trustedOrigins: env.BASE_URL?.startsWith("http://localhost")
+      ? ["tripshor://", "http://localhost:8081"]
+      : ["tripshor://"],
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,

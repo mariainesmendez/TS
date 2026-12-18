@@ -11,8 +11,15 @@ const FARE_TYPES = [
   { value: "labor", label: "Labor" },
 ] as const;
 
+export type FlightOption = { value: string; label: string };
+
 export function FlightSearchForm({
-  cities,
+  namePrefix = "",
+  fromOptions,
+  toOptions,
+  fromPlaceholder = "Select city",
+  toPlaceholder = "Select city",
+  allowSwap = true,
   from,
   to,
   tripType: initialTripType,
@@ -21,7 +28,12 @@ export function FlightSearchForm({
   returnDate,
   passengers,
 }: {
-  cities: string[];
+  namePrefix?: string;
+  fromOptions: FlightOption[];
+  toOptions: FlightOption[];
+  fromPlaceholder?: string;
+  toPlaceholder?: string;
+  allowSwap?: boolean;
   from?: string;
   to?: string;
   tripType?: string;
@@ -37,10 +49,19 @@ export function FlightSearchForm({
   const [fromCity, setFromCity] = useState(from ?? "");
   const [toCity, setToCity] = useState(to ?? "");
 
+  const field = (name: string) =>
+    namePrefix ? `${namePrefix}${name.charAt(0).toUpperCase()}${name.slice(1)}` : name;
+
   function swapCities() {
     setFromCity(toCity);
     setToCity(fromCity);
   }
+
+  const fromId = field("from");
+  const toId = field("to");
+  const departureId = field("departureDate");
+  const returnId = field("returnDate");
+  const passengersId = field("passengers");
 
   return (
     <Form
@@ -48,8 +69,8 @@ export function FlightSearchForm({
       action="/flights"
       className="rounded-2xl bg-white p-4 text-left shadow-xl dark:bg-gray-900"
     >
-      <input type="hidden" name="tripType" value={tripType} />
-      <input type="hidden" name="fareType" value={fareType} />
+      <input type="hidden" name={field("tripType")} value={tripType} />
+      <input type="hidden" name={field("fareType")} value={fareType} />
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
@@ -101,47 +122,51 @@ export function FlightSearchForm({
         <div className="relative lg:col-span-2">
           <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 rounded-lg border bg-white dark:bg-gray-900">
             <div className="px-3 py-2">
-              <label htmlFor="from" className="block text-[10px] font-semibold tracking-wide text-gray-400 uppercase">
+              <label htmlFor={fromId} className="block text-[10px] font-semibold tracking-wide text-gray-400 uppercase">
                 From
               </label>
               <select
-                id="from"
-                name="from"
+                id={fromId}
+                name={fromId}
                 value={fromCity}
                 onChange={(e) => setFromCity(e.target.value)}
                 className="w-full appearance-none bg-transparent text-sm font-semibold text-gray-900 focus:outline-none dark:text-gray-100"
               >
-                <option value="">Select city</option>
-                {cities.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+                <option value="">{fromPlaceholder}</option>
+                {fromOptions.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
                   </option>
                 ))}
               </select>
             </div>
-            <button
-              type="button"
-              onClick={swapCities}
-              aria-label="Swap cities"
-              className="mb-2 flex h-8 w-8 items-center justify-center rounded-full border text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800"
-            >
-              ⇄
-            </button>
+            {allowSwap ? (
+              <button
+                type="button"
+                onClick={swapCities}
+                aria-label="Swap cities"
+                className="mb-2 flex h-8 w-8 items-center justify-center rounded-full border text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800"
+              >
+                ⇄
+              </button>
+            ) : (
+              <span className="mb-2 flex h-8 w-8 items-center justify-center text-gray-300">→</span>
+            )}
             <div className="px-3 py-2">
-              <label htmlFor="to" className="block text-[10px] font-semibold tracking-wide text-gray-400 uppercase">
+              <label htmlFor={toId} className="block text-[10px] font-semibold tracking-wide text-gray-400 uppercase">
                 To
               </label>
               <select
-                id="to"
-                name="to"
+                id={toId}
+                name={toId}
                 value={toCity}
                 onChange={(e) => setToCity(e.target.value)}
                 className="w-full appearance-none bg-transparent text-sm font-semibold text-gray-900 focus:outline-none dark:text-gray-100"
               >
-                <option value="">Select city</option>
-                {cities.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+                <option value="">{toPlaceholder}</option>
+                {toOptions.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
                   </option>
                 ))}
               </select>
@@ -150,30 +175,30 @@ export function FlightSearchForm({
         </div>
 
         <div>
-          <label htmlFor="departureDate" className="mb-1 block text-xs font-semibold text-gray-500">
+          <label htmlFor={departureId} className="mb-1 block text-xs font-semibold text-gray-500">
             Departure
           </label>
-          <DatePicker id="departureDate" name="departureDate" defaultValue={departureDate} />
+          <DatePicker id={departureId} name={departureId} defaultValue={departureDate} />
         </div>
 
         {tripType === "round_trip" ? (
           <div>
-            <label htmlFor="returnDate" className="mb-1 block text-xs font-semibold text-gray-500">
+            <label htmlFor={returnId} className="mb-1 block text-xs font-semibold text-gray-500">
               Return
             </label>
-            <DatePicker id="returnDate" name="returnDate" defaultValue={returnDate} />
+            <DatePicker id={returnId} name={returnId} defaultValue={returnDate} />
           </div>
         ) : null}
 
         <div>
-          <label htmlFor="passengers" className="mb-1 block text-xs font-semibold text-gray-500">
+          <label htmlFor={passengersId} className="mb-1 block text-xs font-semibold text-gray-500">
             Travellers
           </label>
           <div className="relative">
             <MapPinIcon className="pointer-events-none absolute top-1/2 left-3 hidden h-4 w-4 -translate-y-1/2 text-gray-400" />
             <select
-              id="passengers"
-              name="passengers"
+              id={passengersId}
+              name={passengersId}
               defaultValue={passengers ?? "1"}
               className="h-11 w-full appearance-none rounded-lg border bg-white px-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-gray-900 dark:text-gray-100"
             >

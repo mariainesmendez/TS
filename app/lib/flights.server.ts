@@ -39,6 +39,28 @@ export async function listDomesticFlightCities(): Promise<string[]> {
   return [...cities].sort();
 }
 
+export async function listInternationalFlightOrigins(): Promise<string[]> {
+  const db = getDb();
+  const rows = await db
+    .selectDistinct({ city: flightRoutes.fromCity })
+    .from(flightRoutes)
+    .where(and(eq(flightRoutes.status, "published"), eq(flightRoutes.type, "international")))
+    .orderBy(asc(flightRoutes.fromCity));
+  return rows.map((r) => r.city);
+}
+
+export async function listInternationalFlightDestinations(): Promise<
+  { city: string; country: string | null }[]
+> {
+  const db = getDb();
+  const rows = await db
+    .selectDistinct({ city: flightRoutes.toCity, country: flightRoutes.toCountry })
+    .from(flightRoutes)
+    .where(and(eq(flightRoutes.status, "published"), eq(flightRoutes.type, "international")))
+    .orderBy(asc(flightRoutes.toCity));
+  return rows;
+}
+
 export async function getFlightRouteById(id: string) {
   return getDb().query.flightRoutes.findFirst({ where: eq(flightRoutes.id, id) });
 }

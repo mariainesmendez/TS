@@ -2,6 +2,8 @@ import type { Route } from "./+types/flights";
 import { data } from "react-router";
 import {
   listDomesticFlightCities,
+  listInternationalFlightOrigins,
+  listInternationalFlightDestinations,
   listPublishedFlightRoutes,
   createFlightInquiry,
 } from "~/lib/flights.server";
@@ -42,20 +44,42 @@ export async function loader({ request }: Route.LoaderArgs) {
   const returnDate = url.searchParams.get("returnDate") ?? undefined;
   const passengers = url.searchParams.get("passengers") ?? undefined;
 
-  const [cities, domesticRoutes, internationalRoutes] = await Promise.all([
-    listDomesticFlightCities(),
-    listPublishedFlightRoutes({ type: "domestic", fromCity: from, toCity: to }),
-    listPublishedFlightRoutes({ type: "international" }),
-  ]);
+  const iFrom = url.searchParams.get("iFrom") ?? undefined;
+  const iTo = url.searchParams.get("iTo") ?? undefined;
+  const iTripType = url.searchParams.get("iTripType") ?? "one_way";
+  const iFareType = url.searchParams.get("iFareType") ?? "regular";
+  const iDepartureDate = url.searchParams.get("iDepartureDate") ?? undefined;
+  const iReturnDate = url.searchParams.get("iReturnDate") ?? undefined;
+  const iPassengers = url.searchParams.get("iPassengers") ?? undefined;
+
+  const [cities, intlOrigins, intlDestinations, domesticRoutes, internationalRoutes] =
+    await Promise.all([
+      listDomesticFlightCities(),
+      listInternationalFlightOrigins(),
+      listInternationalFlightDestinations(),
+      listPublishedFlightRoutes({ type: "domestic", fromCity: from, toCity: to }),
+      listPublishedFlightRoutes({ type: "international", fromCity: iFrom, toCity: iTo }),
+    ]);
 
   return {
     cities,
+    intlOrigins,
+    intlDestinations,
     domesticRoutes,
     internationalRoutes: internationalRoutes.map((r) => ({
       ...r,
       coverImageUrl: r2PublicUrl(r.coverImageKey),
     })),
     search: { from, to, tripType, fareType, departureDate, returnDate, passengers },
+    intlSearch: {
+      from: iFrom,
+      to: iTo,
+      tripType: iTripType,
+      fareType: iFareType,
+      departureDate: iDepartureDate,
+      returnDate: iReturnDate,
+      passengers: iPassengers,
+    },
   };
 }
 
@@ -114,8 +138,16 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Flights({ loaderData }: Route.ComponentProps) {
-  const { cities, domesticRoutes, internationalRoutes, search } = loaderData;
+  const { cities, intlOrigins, intlDestinations, domesticRoutes, internationalRoutes, search, intlSearch } =
+    loaderData;
   const hasSearch = Boolean(search.from || search.to);
+  const hasIntlSearch = Boolean(intlSearch.from || intlSearch.to);
+  const cityOptions = cities.map((c) => ({ value: c, label: c }));
+  const intlFromOptions = intlOrigins.map((c) => ({ value: c, label: c }));
+  const intlToOptions = intlDestinations.map((d) => ({
+    value: d.city,
+    label: d.country ? `${d.city}, ${d.country}` : d.city,
+  }));
 
   return (
     <div>
@@ -137,7 +169,8 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
 
           <div className="mx-auto mt-6 max-w-5xl">
             <FlightSearchForm
-              cities={cities}
+              fromOptions={cityOptions}
+              toOptions={cityOptions}
               from={search.from}
               to={search.to}
               tripType={search.tripType}
@@ -210,13 +243,42 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
 
       <div className="border-t bg-gray-50 dark:bg-gray-900/40">
         <div className="mx-auto max-w-6xl px-4 py-10">
-          <h2 className="text-xl font-bold">International Flights</h2>
-          <p className="mb-4 mt-1 text-sm text-gray-500">
-            Available country destinations — enquire and our team arranges fares for your dates.
+          <div className="mb-3 flex items-center gap-2">
+            <PlaneIcon className="h-5 w-5 text-orange-600" />
+            <h2 className="text-xl font-bold">International Flights</h2>
+          </div>
+          <p className="mb-4 text-sm text-gray-500">
+            Pick a destination country and your dates — our team confirms fares and availability.
+          </p>
+
+          <div className="mb-6 max-w-5xl">
+            <FlightSearchForm
+              namePrefix="i"
+              fromOptions={intlFromOptions}
+              toOptions={intlToOptions}
+              fromPlaceholder="Kathmandu"
+              toPlaceholder="Select destination"
+              allowSwap={false}
+              from={intlSearch.from}
+              to={intlSearch.to}
+              tripType={intlSearch.tripType}
+              fareType={intlSearch.fareType}
+              departureDate={intlSearch.departureDate}
+              returnDate={intlSearch.returnDate}
+              passengers={intlSearch.passengers}
+            />
+          </div>
+
+          <p className="mb-4 text-sm text-gray-500">
+            {hasIntlSearch
+              ? `${internationalRoutes.length} option${internationalRoutes.length === 1 ? "" : "s"} found${
+                  intlSearch.to ? ` for ${intlSearch.from || "Kathmandu"} → ${intlSearch.to}` : ""
+                }`
+              : `${internationalRoutes.length} international destination${internationalRoutes.length === 1 ? "" : "s"} available`}
           </p>
 
           {internationalRoutes.length === 0 ? (
-            <p className="text-gray-500">No international destinations published yet.</p>
+            <p className="text-gray-500">No international destinations match that search yet.</p>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {internationalRoutes.map((r) => (
@@ -245,6 +307,8 @@ export default function Flights({ loaderData }: Route.ComponentProps) {
                         routeId={r.id}
                         fromCity={r.fromCity}
                         toCity={r.toCity}
+                        tripType={intlSearch.tripType as "one_way" | "round_trip"}
+                        fareType={intlSearch.fareType}
                         trigger={
                           <Button size="sm" variant="outline">
                             Enquire

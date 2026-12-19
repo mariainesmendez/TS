@@ -3,8 +3,6 @@ import { format } from "date-fns";
 import type { Route } from "./+types/packages.$slug";
 import { getPackageBySlug } from "~/lib/packages.server";
 import { listReviewsForPackage, getReviewableBooking, createReview } from "~/lib/reviews.server";
-import { listApprovedComments } from "~/lib/comments.server";
-import { CommentSection } from "~/components/comment-section";
 import { formatPrice } from "~/components/package-card";
 import { useCurrency } from "~/lib/currency";
 import { Badge } from "~/components/ui/badge";
@@ -130,12 +128,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response("Not found", { status: 404 });
   }
   const session = await getSession(request);
-  const [reviews, reviewableBooking, comments] = await Promise.all([
+  const [reviews, reviewableBooking] = await Promise.all([
     listReviewsForPackage(result.package.id),
     session?.user
       ? getReviewableBooking(session.user.id, result.package.id)
       : Promise.resolve(null),
-    listApprovedComments("package", result.package.id),
   ]);
   return data(
     {
@@ -145,7 +142,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       user: session?.user ?? null,
       reviews,
       reviewableBooking,
-      comments,
     },
     { headers: { "Set-Cookie": recordRecentlyViewedCookie(request, result.package.id) } },
   );
@@ -294,7 +290,7 @@ type Faq = { question: string; answer: string };
 type ExtraService = { name: string; price?: string; suffix?: string };
 
 export default function PackageDetail({ loaderData, actionData }: Route.ComponentProps) {
-  const { package: pkg, vendor, options, user, reviews, reviewableBooking, gallery, comments } = loaderData;
+  const { package: pkg, vendor, options, user, reviews, reviewableBooking, gallery } = loaderData;
   const currency = useCurrency();
   const result = actionData as
     | { error?: string; reviewSuccess?: boolean; inquirySuccess?: boolean }
@@ -627,7 +623,7 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
             </div>
 
             {reviews.length === 0 ? (
-              <p className="text-sm text-gray-500">No reviews yet.</p>
+              <p className="text-sm text-gray-500">No reviews yet — be the first to share your experience.</p>
             ) : (
               <div className="space-y-4">
                 {reviews.map((r) => (
@@ -693,15 +689,15 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                   </Button>
                 </Form>
               )
+            ) : !user ? (
+              <p className="text-sm text-gray-500">
+                <Link to="/login" className="font-medium text-orange-600 hover:underline">
+                  Sign in
+                </Link>{" "}
+                to post a review.
+              </p>
             ) : null}
           </div>
-
-          <CommentSection
-            entityType="package"
-            entityId={pkg.id}
-            comments={comments}
-            currentUserName={user?.name}
-          />
         </div>
 
         <div>

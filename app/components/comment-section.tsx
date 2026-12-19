@@ -28,13 +28,13 @@ export function CommentSection({
   const submitted = fetcher.data?.success === true;
 
   return (
-    <div id="comments" className="space-y-5 border-t pt-8 scroll-mt-32">
+    <div id="reviews" className="space-y-5 border-t pt-8 scroll-mt-32">
       <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">
-        Comments{comments.length > 0 ? ` (${comments.length})` : ""}
+        Reviews{comments.length > 0 ? ` (${comments.length})` : ""}
       </h2>
 
       {comments.length === 0 ? (
-        <p className="text-sm text-gray-500">No comments yet — be the first to share your experience.</p>
+        <p className="text-sm text-gray-500">No reviews yet — be the first to share your experience.</p>
       ) : (
         <div className="space-y-4">
           {comments.map((c) => (
@@ -61,7 +61,7 @@ export function CommentSection({
       {currentUserName ? (
         submitted ? (
           <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-900/20 dark:text-green-400">
-            Thanks! Your comment is awaiting admin approval before it appears here.
+            Thanks! Your review is awaiting admin approval before it appears here.
           </p>
         ) : (
           <fetcher.Form method="post" action="/comments" className="space-y-3 rounded-xl border p-4">
@@ -84,7 +84,7 @@ export function CommentSection({
             </div>
             <Textarea name="body" rows={3} required placeholder="Share your experience..." />
             <Button type="submit" size="sm" disabled={fetcher.state !== "idle"}>
-              Post comment
+              Post review
             </Button>
           </fetcher.Form>
         )
@@ -93,7 +93,7 @@ export function CommentSection({
           <Link to="/login" className="font-medium text-orange-600 hover:underline">
             Sign in
           </Link>{" "}
-          to post a comment.
+          to post a review.
         </p>
       )}
     </div>

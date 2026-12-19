@@ -255,6 +255,23 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 pt-8">
+        <Link
+          to="/trip-planner"
+          className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 px-6 py-5 text-white shadow-sm transition-opacity hover:opacity-95 sm:flex-row"
+        >
+          <div>
+            <p className="font-semibold">✨ New: Tripshor AI Trip Planner</p>
+            <p className="text-sm text-orange-50">
+              Tell us your budget and dates — get a personalized day-by-day Nepal itinerary in seconds.
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-semibold text-orange-700">
+            Plan my trip
+          </span>
+        </Link>
+      </section>
+
       <nav className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 py-6 sm:grid-cols-7">
         {[...FEATURED_CATEGORIES, HOTELS_TILE, FLIGHTS_TILE].map((c) => (
           <Link

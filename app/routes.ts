@@ -42,6 +42,10 @@ export default [
     route("community/ask", "routes/community.ask.tsx"),
     route("community/vote", "routes/community.vote.tsx"),
     route("community/:slug", "routes/community.$slug.tsx"),
+    route("trip-planner", "routes/trip-planner.tsx"),
+    route("trip-planner/trips/:id", "routes/trip-planner.trips.$id.tsx"),
+    route("trip-planner/share/:slug", "routes/trip-planner.share.$slug.tsx"),
+    route("account/trips", "routes/account.trips.tsx"),
     route("sitemap.xml", "routes/sitemap.tsx"),
     // SEO landing pages for activities/destinations/services/pricing
     // categories/package types — each taxonomy entry gets one of these at

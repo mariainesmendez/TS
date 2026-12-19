@@ -14,6 +14,7 @@ const RESERVED_SLUGS = new Set([
   "hotels",
   "transport",
   "transports",
+  "trip-planner",
   "packages",
   "journal",
   "community",

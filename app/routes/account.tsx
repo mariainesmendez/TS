@@ -99,6 +99,24 @@ export default function Account({ loaderData }: Route.ComponentProps) {
 
       <Card>
         <CardHeader>
+          <CardTitle>AI Trip Planner</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-gray-500">
+            View or create AI-generated itineraries.{" "}
+            <Link to="/account/trips" className="text-orange-600 hover:underline">
+              My saved trips
+            </Link>{" "}
+            ·{" "}
+            <Link to="/trip-planner" className="text-orange-600 hover:underline">
+              Plan a new trip
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>My Bookings</CardTitle>
         </CardHeader>
         <CardContent>

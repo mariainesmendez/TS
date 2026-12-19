@@ -64,6 +64,13 @@ export function convertFromUsdCents(usdCents: number, currency: CurrencyCode): n
   return (usdCents / 100) * RATES[currency];
 }
 
+// Inverse of convertFromUsdCents — for turning a user-entered amount (e.g. a
+// trip planner budget typed in NPR) into the USD cents every price in the
+// database is stored as.
+export function convertToUsdCents(amount: number, currency: CurrencyCode): number {
+  return Math.round((amount / RATES[currency]) * 100);
+}
+
 export function formatPrice(usdCents: number, currency: CurrencyCode = DEFAULT_CURRENCY): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",

@@ -12,3 +12,4 @@ export * from "./flights";
 export * from "./wishlist";
 export * from "./comments";
 export * from "./community";
+export * from "./trip-planner";

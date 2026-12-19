@@ -108,7 +108,7 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <div>
+        <div className="border-t border-white/10 pt-6 sm:border-t-0 sm:pt-0">
           <h3 className="text-base font-medium text-white">Mobile</h3>
           <p className="mt-4 text-[#C3CBDA]">Coming soon</p>
           <div className="mt-3 flex flex-col gap-2.5">

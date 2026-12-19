@@ -98,45 +98,57 @@ const aiChatReplySchema = z.object({
   updatedBudgetBreakdown: z.array(aiBudgetEntrySchema).optional(),
 });
 
-// ---------- OpenAI call ----------
+// ---------- Claude call ----------
+// Uses Anthropic's Messages API directly (no SDK — keeps this workerd-safe
+// and dependency-free). Claude has no dedicated "JSON mode" like OpenAI's
+// response_format, so we prefill the assistant turn with "{" — a standard
+// Anthropic technique that anchors the completion to start as a JSON object
+// without the model echoing any prose before it.
+const CLAUDE_MODEL = "claude-haiku-5-5";
 
-function getOpenAiKey(): string | null {
-  const key = (env as unknown as { OPENAI_API_KEY?: string }).OPENAI_API_KEY;
+function getClaudeKey(): string | null {
+  const key = (env as unknown as { ANTHROPIC_API_KEY?: string }).ANTHROPIC_API_KEY;
   return key && key.length > 0 ? key : null;
 }
 
-async function callOpenAiJson(messages: { role: "system" | "user"; content: string }[]) {
-  const apiKey = getOpenAiKey();
+async function callClaudeJson(system: string, user: string): Promise<string> {
+  const apiKey = getClaudeKey();
   if (!apiKey) {
     throw new TripPlannerError(
       "ai_not_configured",
-      "AI trip generation isn't set up yet — the site is missing its OpenAI API key.",
+      "AI trip generation isn't set up yet — the site is missing its Anthropic API key.",
     );
   }
 
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: CLAUDE_MODEL,
+      max_tokens: 4096,
       temperature: 0.6,
-      response_format: { type: "json_object" },
-      messages,
+      system,
+      messages: [
+        { role: "user", content: user },
+        { role: "assistant", content: "{" },
+      ],
     }),
   });
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new TripPlannerError("generation_failed", `OpenAI request failed (${res.status}): ${text.slice(0, 300)}`);
+    throw new TripPlannerError("generation_failed", `Claude request failed (${res.status}): ${text.slice(0, 300)}`);
   }
 
-  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const content = data.choices?.[0]?.message?.content;
-  if (!content) throw new TripPlannerError("generation_failed", "OpenAI returned no content.");
-  return content;
+  const data = (await res.json()) as { content?: { type: string; text?: string }[] };
+  const text = data.content?.find((c) => c.type === "text")?.text;
+  if (!text) throw new TripPlannerError("generation_failed", "Claude returned no content.");
+  // The prefill isn't echoed back — stitch it back onto the front.
+  return "{" + text;
 }
 
 function dayCountFromInput(input: WizardInput): number {
@@ -209,20 +221,14 @@ ${prefs?.dietary ? `- Dietary preferences: ${prefs.dietary}\n` : ""}${prefs?.pac
 
 async function runGeneration(input: WizardInput): Promise<AiTripPlan> {
   const { system, user } = buildPrompt(input);
-  let raw = await callOpenAiJson([
-    { role: "system", content: system },
-    { role: "user", content: user },
-  ]);
+  let raw = await callClaudeJson(system, user);
 
   let parsed = safeJsonParse(raw);
   let result = aiTripPlanSchema.safeParse(parsed);
 
   if (!result.success) {
-    raw = await callOpenAiJson([
-      { role: "system", content: system },
-      { role: "user", content: user },
-      { role: "system" as const, content: `That response was not valid JSON matching the required shape (${result.error.message.slice(0, 300)}). Return ONLY the corrected JSON object.` },
-    ]);
+    const correctedUser = `${user}\n\nYour previous response was not valid JSON matching the required shape (${result.error.message.slice(0, 300)}). Return ONLY the corrected JSON object.`;
+    raw = await callClaudeJson(system, correctedUser);
     parsed = safeJsonParse(raw);
     result = aiTripPlanSchema.safeParse(parsed);
   }
@@ -490,13 +496,10 @@ export async function regenerateSingleDay(tripId: string, dayNumber: number) {
   const db = getDb();
 
   const { system } = buildPrompt(input);
-  const raw = await callOpenAiJson([
-    { role: "system", content: system },
-    {
-      role: "user",
-      content: `Regenerate ONLY day ${dayNumber} of this ${input.destinations.join(", ") || "Nepal"} trip, keeping it consistent with the rest of a ${dayCountFromInput(input)}-day plan. Respond with a single JSON object for that one day, matching the "days" array item shape only (not the full trip shape): {"dayNumber":${dayNumber},"destination":...,"title":...,"morningActivities":[...],"afternoonActivities":[...],"eveningActivities":[...],"recommendedTransport":...,"travelDistanceKm":...,"estimatedTravelMinutes":...,"accommodationRecommendation":...,"dailyBudgetEstimateUsdCents":...,"travelTips":...,"recommendedCategories":[...]}`,
-    },
-  ]);
+  const raw = await callClaudeJson(
+    system,
+    `Regenerate ONLY day ${dayNumber} of this ${input.destinations.join(", ") || "Nepal"} trip, keeping it consistent with the rest of a ${dayCountFromInput(input)}-day plan. Respond with a single JSON object for that one day, matching the "days" array item shape only (not the full trip shape): {"dayNumber":${dayNumber},"destination":...,"title":...,"morningActivities":[...],"afternoonActivities":[...],"eveningActivities":[...],"recommendedTransport":...,"travelDistanceKm":...,"estimatedTravelMinutes":...,"accommodationRecommendation":...,"dailyBudgetEstimateUsdCents":...,"travelTips":...,"recommendedCategories":[...]}`,
+  );
 
   const parsed = aiDaySchema.safeParse(safeJsonParse(raw));
   if (!parsed.success) {
@@ -737,13 +740,10 @@ export async function sendChatMessage(tripId: string, userMessage: string) {
     })),
   };
 
-  const raw = await callOpenAiJson([
-    { role: "system", content: system },
-    {
-      role: "user",
-      content: `Here is the current itinerary as JSON:\n${JSON.stringify(stateSummary)}\n\nThe traveler says: "${userMessage}"\n\nRespond with ONLY a JSON object: {"reply": string (a short, friendly reply explaining what you did or answering their question), "updatedDays": (optional, full replacement "days" array in the schema above, only if the request requires changing the itinerary), "updatedBudgetBreakdown": (optional, full replacement budget array, only if money amounts changed)}. If the request doesn't require changing the itinerary (e.g. a question), omit updatedDays and updatedBudgetBreakdown.`,
-    },
-  ]);
+  const raw = await callClaudeJson(
+    system,
+    `Here is the current itinerary as JSON:\n${JSON.stringify(stateSummary)}\n\nThe traveler says: "${userMessage}"\n\nRespond with ONLY a JSON object: {"reply": string (a short, friendly reply explaining what you did or answering their question), "updatedDays": (optional, full replacement "days" array in the schema above, only if the request requires changing the itinerary), "updatedBudgetBreakdown": (optional, full replacement budget array, only if money amounts changed)}. If the request doesn't require changing the itinerary (e.g. a question), omit updatedDays and updatedBudgetBreakdown.`,
+  );
 
   const parsed = aiChatReplySchema.safeParse(safeJsonParse(raw));
   const reply = parsed.success ? parsed.data.reply : "Sorry, I couldn't process that request — please try rephrasing.";

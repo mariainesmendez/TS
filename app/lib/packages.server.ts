@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, like, or } from "drizzle-orm";
 import { getDb } from "~/db/client";
 import { packages, vendors, packageOptions, availability, packageImages } from "~/db/schema";
 import { withCoverImageUrl } from "~/lib/images.server";
@@ -26,6 +26,31 @@ export async function listPackages(filters: PackageFilters = {}) {
     .select()
     .from(packages)
     .where(and(...conditions))
+    .orderBy(desc(packages.createdAt))
+    .limit(24);
+  return withCoverImageUrl(rows);
+}
+
+// Loose keyword match used by the taxonomy landing pages (/nepal/:slug) —
+// those entries aren't foreign-keyed to packages, so this matches on title,
+// destination, category, or subcategory containing the taxonomy entry's name.
+export async function searchPackagesByKeyword(keyword: string) {
+  const db = getDb();
+  const pattern = `%${keyword}%`;
+  const rows = await db
+    .select()
+    .from(packages)
+    .where(
+      and(
+        eq(packages.status, "published"),
+        or(
+          like(packages.title, pattern),
+          like(packages.destination, pattern),
+          like(packages.category, pattern),
+          like(packages.subcategory, pattern),
+        ),
+      ),
+    )
     .orderBy(desc(packages.createdAt))
     .limit(24);
   return withCoverImageUrl(rows);

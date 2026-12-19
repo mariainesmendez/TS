@@ -43,6 +43,10 @@ export default [
     route("community/vote", "routes/community.vote.tsx"),
     route("community/:slug", "routes/community.$slug.tsx"),
     route("sitemap.xml", "routes/sitemap.tsx"),
+    // SEO landing pages for activities/destinations/services/pricing
+    // categories/package types — each taxonomy entry gets one of these at
+    // its own slug (see app/lib/taxonomies.server.ts).
+    route("nepal/:slug", "routes/nepal.$slug.tsx"),
     // Root-level CMS page slugs (e.g. /kishor-bhatta) — kept last so every
     // static route above wins the match first.
     route(":slug", "routes/pages.$slug.tsx"),

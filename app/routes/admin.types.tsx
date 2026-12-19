@@ -27,17 +27,21 @@ export async function action({ request }: Route.ActionArgs) {
 
   const name = String(form.get("name") ?? "").trim();
   const description = String(form.get("description") ?? "").trim();
+  const slug = String(form.get("slug") ?? "").trim();
+  const title = String(form.get("title") ?? "").trim();
   if (!name) {
     return data({ error: "Name is required." }, { status: 400 });
   }
 
+  const input = { name, description: description || undefined, slug: slug || undefined, title: title || undefined };
+
   if (intent === "update") {
     const id = String(form.get("id") ?? "");
-    if (id) await packageTypesApi.update(id, { name, description: description || undefined });
+    if (id) await packageTypesApi.update(id, input);
     return null;
   }
 
-  await packageTypesApi.create({ name, description: description || undefined });
+  await packageTypesApi.create(input);
   return null;
 }
 

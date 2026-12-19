@@ -12,7 +12,13 @@ import {
   TableRow,
 } from "~/components/ui/table";
 
-type TaxonomyItem = { id: string; name: string; description: string | null };
+type TaxonomyItem = {
+  id: string;
+  name: string;
+  description: string | null;
+  slug: string | null;
+  title: string | null;
+};
 
 function truncate(text: string, max: number) {
   return text.length > max ? `${text.slice(0, max)}...` : text;
@@ -24,7 +30,7 @@ function TaxonomyRow({ item }: { item: TaxonomyItem }) {
   if (editing) {
     return (
       <TableRow>
-        <TableCell colSpan={3}>
+        <TableCell colSpan={4}>
           <Form
             method="post"
             className="flex flex-wrap items-end gap-3"
@@ -32,12 +38,20 @@ function TaxonomyRow({ item }: { item: TaxonomyItem }) {
           >
             <input type="hidden" name="intent" value="update" />
             <input type="hidden" name="id" value={item.id} />
-            <div className="min-w-[180px] flex-1">
+            <div className="min-w-[160px] flex-1">
               <Label htmlFor={`name-${item.id}`}>Name</Label>
               <Input id={`name-${item.id}`} name="name" defaultValue={item.name} required />
             </div>
+            <div className="min-w-[160px] flex-1">
+              <Label htmlFor={`slug-${item.id}`}>Slug (/nepal/...)</Label>
+              <Input id={`slug-${item.id}`} name="slug" defaultValue={item.slug ?? ""} />
+            </div>
+            <div className="min-w-[200px] flex-[1.5]">
+              <Label htmlFor={`title-${item.id}`}>Page title</Label>
+              <Input id={`title-${item.id}`} name="title" defaultValue={item.title ?? ""} />
+            </div>
             <div className="min-w-[240px] flex-[2]">
-              <Label htmlFor={`description-${item.id}`}>Description (optional)</Label>
+              <Label htmlFor={`description-${item.id}`}>Short description (optional)</Label>
               <Input
                 id={`description-${item.id}`}
                 name="description"
@@ -59,6 +73,9 @@ function TaxonomyRow({ item }: { item: TaxonomyItem }) {
   return (
     <TableRow>
       <TableCell className="font-medium">{item.name}</TableCell>
+      <TableCell className="text-sm text-gray-500">
+        {item.slug ? `/nepal/${item.slug}` : "—"}
+      </TableCell>
       <TableCell className="text-sm text-gray-500">
         {item.description ? truncate(item.description, 30) : "—"}
       </TableCell>
@@ -96,12 +113,20 @@ export function TaxonomyListPage({
         {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
         <Form method="post" className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="intent" value="create" />
-          <div className="min-w-[180px] flex-1">
+          <div className="min-w-[160px] flex-1">
             <Label htmlFor="name">Name</Label>
             <Input id="name" name="name" required />
           </div>
+          <div className="min-w-[160px] flex-1">
+            <Label htmlFor="slug">Slug (optional)</Label>
+            <Input id="slug" name="slug" placeholder="auto from name" />
+          </div>
+          <div className="min-w-[200px] flex-[1.5]">
+            <Label htmlFor="title">Page title (optional)</Label>
+            <Input id="title" name="title" placeholder='defaults to "Name in Nepal"' />
+          </div>
           <div className="min-w-[240px] flex-[2]">
-            <Label htmlFor="description">Description (optional)</Label>
+            <Label htmlFor="description">Short description (optional)</Label>
             <Input id="description" name="description" />
           </div>
           <Button type="submit">Add new</Button>
@@ -117,6 +142,7 @@ export function TaxonomyListPage({
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
+                <TableHead>Slug</TableHead>
                 <TableHead>Description</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>

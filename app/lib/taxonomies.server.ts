@@ -7,79 +7,92 @@ import {
   services,
   pricingCategories,
 } from "~/db/schema";
+import { slugify } from "~/lib/vendor.server";
 
-export const destinationsApi = {
-  list: () => getDb().select().from(destinations).orderBy(desc(destinations.createdAt)),
-  async create(input: { name: string; description?: string }) {
-    await getDb()
-      .insert(destinations)
-      .values({ id: crypto.randomUUID(), ...input, createdAt: new Date() });
-  },
-  async update(id: string, input: { name: string; description?: string }) {
-    await getDb().update(destinations).set(input).where(eq(destinations.id, id));
-  },
-  async remove(id: string) {
-    await getDb().delete(destinations).where(eq(destinations.id, id));
-  },
-};
+// All five taxonomy tables share one slug namespace: every entry gets a
+// public landing page at /nepal/:slug (see routes/nepal.$slug.tsx), so a
+// slug used by one table can't collide with another's.
+const SLUG_TABLES = [destinations, activities, packageTypes, services, pricingCategories] as const;
 
-export const activitiesApi = {
-  list: () => getDb().select().from(activities).orderBy(desc(activities.createdAt)),
-  async create(input: { name: string; description?: string }) {
-    await getDb()
-      .insert(activities)
-      .values({ id: crypto.randomUUID(), ...input, createdAt: new Date() });
-  },
-  async update(id: string, input: { name: string; description?: string }) {
-    await getDb().update(activities).set(input).where(eq(activities.id, id));
-  },
-  async remove(id: string) {
-    await getDb().delete(activities).where(eq(activities.id, id));
-  },
-};
+async function isSlugTaken(slug: string, skip?: { table: (typeof SLUG_TABLES)[number]; id: string }) {
+  for (const table of SLUG_TABLES) {
+    const rows = await getDb().select({ id: table.id }).from(table).where(eq(table.slug, slug));
+    const match = rows.find((r) => !(skip && skip.table === table && r.id === skip.id));
+    if (match) return true;
+  }
+  return false;
+}
 
-export const packageTypesApi = {
-  list: () => getDb().select().from(packageTypes).orderBy(desc(packageTypes.createdAt)),
-  async create(input: { name: string; description?: string }) {
-    await getDb()
-      .insert(packageTypes)
-      .values({ id: crypto.randomUUID(), ...input, createdAt: new Date() });
-  },
-  async update(id: string, input: { name: string; description?: string }) {
-    await getDb().update(packageTypes).set(input).where(eq(packageTypes.id, id));
-  },
-  async remove(id: string) {
-    await getDb().delete(packageTypes).where(eq(packageTypes.id, id));
-  },
-};
+async function resolveSlug(
+  desired: string | undefined,
+  name: string,
+  skip?: { table: (typeof SLUG_TABLES)[number]; id: string },
+) {
+  const base = slugify(desired || name) || "item";
+  let candidate = base;
+  let n = 2;
+  while (await isSlugTaken(candidate, skip)) {
+    candidate = `${base}-${n}`;
+    n++;
+  }
+  return candidate;
+}
 
-export const servicesApi = {
-  list: () => getDb().select().from(services).orderBy(desc(services.createdAt)),
-  async create(input: { name: string; description?: string }) {
-    await getDb()
-      .insert(services)
-      .values({ id: crypto.randomUUID(), ...input, createdAt: new Date() });
-  },
-  async update(id: string, input: { name: string; description?: string }) {
-    await getDb().update(services).set(input).where(eq(services.id, id));
-  },
-  async remove(id: string) {
-    await getDb().delete(services).where(eq(services.id, id));
-  },
-};
+type TaxonomyInput = { name: string; description?: string; slug?: string; title?: string };
 
-export const pricingCategoriesApi = {
-  list: () =>
-    getDb().select().from(pricingCategories).orderBy(desc(pricingCategories.createdAt)),
-  async create(input: { name: string; description?: string }) {
-    await getDb()
-      .insert(pricingCategories)
-      .values({ id: crypto.randomUUID(), ...input, createdAt: new Date() });
-  },
-  async update(id: string, input: { name: string; description?: string }) {
-    await getDb().update(pricingCategories).set(input).where(eq(pricingCategories.id, id));
-  },
-  async remove(id: string) {
-    await getDb().delete(pricingCategories).where(eq(pricingCategories.id, id));
-  },
-};
+function makeApi(table: (typeof SLUG_TABLES)[number]) {
+  return {
+    list: () => getDb().select().from(table).orderBy(desc(table.createdAt)),
+    async create(input: TaxonomyInput) {
+      const slug = await resolveSlug(input.slug, input.name);
+      await getDb()
+        .insert(table)
+        .values({
+          id: crypto.randomUUID(),
+          name: input.name,
+          description: input.description,
+          slug,
+          title: input.title || `${input.name} in Nepal`,
+          createdAt: new Date(),
+        });
+    },
+    async update(id: string, input: TaxonomyInput) {
+      const slug = await resolveSlug(input.slug, input.name, { table, id });
+      await getDb()
+        .update(table)
+        .set({
+          name: input.name,
+          description: input.description,
+          slug,
+          title: input.title || `${input.name} in Nepal`,
+        })
+        .where(eq(table.id, id));
+    },
+    async remove(id: string) {
+      await getDb().delete(table).where(eq(table.id, id));
+    },
+  };
+}
+
+export const destinationsApi = makeApi(destinations);
+export const activitiesApi = makeApi(activities);
+export const packageTypesApi = makeApi(packageTypes);
+export const servicesApi = makeApi(services);
+export const pricingCategoriesApi = makeApi(pricingCategories);
+
+// Looks up a slug across every taxonomy table for the public /nepal/:slug
+// page. Returns the owning table's kind plus the matched row, or null.
+export async function findTaxonomyBySlug(slug: string) {
+  const kinds = [
+    { kind: "destination" as const, table: destinations },
+    { kind: "activity" as const, table: activities },
+    { kind: "package_type" as const, table: packageTypes },
+    { kind: "service" as const, table: services },
+    { kind: "pricing_category" as const, table: pricingCategories },
+  ];
+  for (const { kind, table } of kinds) {
+    const rows = await getDb().select().from(table).where(eq(table.slug, slug)).limit(1);
+    if (rows[0]) return { kind, entry: rows[0] };
+  }
+  return null;
+}

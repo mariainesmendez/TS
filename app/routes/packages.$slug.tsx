@@ -469,7 +469,8 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
         ))}
       </div>
 
-      <div className="sticky top-16 z-10 mt-6 flex gap-6 overflow-x-auto border-b bg-white/95 backdrop-blur dark:bg-gray-950/95">
+      {/* Section nav bar hidden for now — was: sticky top-16 z-10 flex */}
+      <div className="hidden mt-6 gap-6 overflow-x-auto border-b bg-white/95 backdrop-blur dark:bg-gray-950/95">
         {visibleSections.map((s) => (
           <a
             key={s.id}

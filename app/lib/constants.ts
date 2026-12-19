@@ -10,6 +10,7 @@ export const CATEGORIES = [
   { value: "vehicles", label: "Vehicles", icon: "Car" },
   { value: "guide_porter", label: "Guide & Porter Hiring", icon: "Users" },
   { value: "spa_massages", label: "Wellness Spa & Massages", icon: "Spa" },
+  { value: "activities", label: "Activities", icon: "Sparkles" },
 ] as const;
 
 const TREK_REGIONS = [
@@ -23,6 +24,27 @@ const TREK_REGIONS = [
 
 const DAY_TRIP_CITIES = ["Kathmandu", "Pokhara", "Chitwan", "Lumbini", "Others"] as const;
 
+const ACTIVITY_TYPES = [
+  "Paragliding",
+  "Rafting",
+  "Bungee Jumping",
+  "Jungle Safaris",
+  "Kayaking",
+  "Cooking Class",
+  "Horseback Riding",
+  "Cable Car",
+  "Wall Climbing",
+  "Zipline",
+  "ATV Tour",
+  "Sky Cycling",
+  "Canyoning",
+  "Ultralight Flight",
+  "Archery",
+  "Camping Tour",
+  "Water Park",
+  "Skating",
+] as const;
+
 export const SUBCATEGORIES: Record<string, readonly string[]> = {
   trekking: TREK_REGIONS,
   peak_climbing: TREK_REGIONS,
@@ -31,6 +53,7 @@ export const SUBCATEGORIES: Record<string, readonly string[]> = {
   hiking: DAY_TRIP_CITIES,
   vehicles: ["Buses", "Car Rental", "Airport Transfers"],
   spa_massages: DAY_TRIP_CITIES,
+  activities: ACTIVITY_TYPES,
 };
 
 export const HELI_TOUR_LOCATIONS = [

@@ -376,7 +376,15 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
         {vendor ? <span>Operated by {vendor.businessName}</span> : null}
       </div>
 
-      {heroImage ? (
+      {heroImage && allPhotos.length === 1 ? (
+        <div className="relative mt-4 w-full overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
+          <img
+            src={heroImage}
+            alt={pkg.title}
+            className="mx-auto max-h-[420px] w-full object-contain"
+          />
+        </div>
+      ) : heroImage ? (
         <Dialog>
           <div className="relative mt-4 grid grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl sm:h-[420px]">
             <img

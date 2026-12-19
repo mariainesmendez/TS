@@ -26,6 +26,7 @@ import {
   HomeIcon,
   PlaneIcon,
   GridIcon,
+  SparklesIcon,
 } from "~/components/icons";
 import {
   Dialog,
@@ -92,6 +93,7 @@ const CATEGORY_ICONS = {
   Car: CarIcon,
   Users: UsersIcon,
   Spa: SpaIcon,
+  Sparkles: SparklesIcon,
 } as const;
 
 const CATEGORY_ICON_STYLE = {
@@ -109,6 +111,7 @@ const CATEGORY_STYLES: Record<string, { bg: string; fg: string }> = {
   vehicles: CATEGORY_ICON_STYLE,
   guide_porter: CATEGORY_ICON_STYLE,
   spa_massages: CATEGORY_ICON_STYLE,
+  activities: CATEGORY_ICON_STYLE,
 };
 
 const QUICK_CATEGORIES = CATEGORIES.map((c) => ({

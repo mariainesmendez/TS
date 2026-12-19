@@ -63,7 +63,7 @@ const DESTINATIONS = [
 export function SiteFooter() {
   return (
     <footer className="relative" style={{ backgroundColor: "#1A2B49" }}>
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 text-sm sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 text-sm sm:grid-cols-4">
         <div>
           <h3 className="text-base font-medium text-white">Explore</h3>
           <ul className="mt-4 space-y-2.5 text-[#C3CBDA]">
@@ -108,7 +108,8 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <div className="border-t border-white/10 pt-6 sm:border-t-0 sm:pt-0">
+        {/* Mobile apps section removed for now */}
+        <div className="hidden border-t border-white/10 pt-6 sm:border-t-0 sm:pt-0">
           <h3 className="text-base font-medium text-white">Mobile</h3>
           <p className="mt-4 text-[#C3CBDA]">Coming soon</p>
           <div className="mt-3 flex flex-col gap-2.5">

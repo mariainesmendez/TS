@@ -5,7 +5,7 @@ import { listPackages, countPackages, getPackagesByIds } from "~/lib/packages.se
 import { getSession } from "~/lib/session.server";
 import { listWishlistedPackageIds } from "~/lib/wishlist.server";
 import { parseRecentlyViewed } from "~/lib/recently-viewed.server";
-import { REGION_HIGHLIGHTS, CATEGORIES } from "~/lib/constants";
+import { REGION_HIGHLIGHTS, CATEGORIES, ACTIVITY_TYPES } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
 import { formatPrice, useCurrency } from "~/lib/currency";
 import { Button } from "~/components/ui/button";
@@ -32,6 +32,24 @@ import {
   StarIcon,
   AppleIcon,
   GooglePlayIcon,
+  ParaglidingIcon,
+  RaftingIcon,
+  BungeeIcon,
+  BinocularsIcon,
+  KayakIcon,
+  ChefHatIcon,
+  HorseshoeIcon,
+  CableCarIcon,
+  BrickWallIcon,
+  ZiplineIcon,
+  AtvIcon,
+  BikeIcon,
+  DropletsIcon,
+  PlaneTakeoffIcon,
+  TargetIcon,
+  TentIcon,
+  WavesIcon,
+  SkateIcon,
 } from "~/components/icons";
 import {
   Dialog,
@@ -168,6 +186,35 @@ const FLIGHTS_TILE = {
   ...CATEGORY_ICON_STYLE,
   href: "/flights",
 };
+
+const ACTIVITY_ICONS: Record<(typeof ACTIVITY_TYPES)[number], typeof SparklesIcon> = {
+  Paragliding: ParaglidingIcon,
+  Rafting: RaftingIcon,
+  "Bungee Jumping": BungeeIcon,
+  "Jungle Safaris": BinocularsIcon,
+  Kayaking: KayakIcon,
+  "Cooking Class": ChefHatIcon,
+  "Horseback Riding": HorseshoeIcon,
+  "Cable Car": CableCarIcon,
+  "Wall Climbing": BrickWallIcon,
+  Zipline: ZiplineIcon,
+  "ATV Tour": AtvIcon,
+  "Sky Cycling": BikeIcon,
+  Canyoning: DropletsIcon,
+  "Ultralight Flight": PlaneTakeoffIcon,
+  Archery: TargetIcon,
+  "Camping Tour": TentIcon,
+  "Water Park": WavesIcon,
+  Skating: SkateIcon,
+};
+
+const ACTIVITY_TILES = ACTIVITY_TYPES.map((name) => ({
+  value: `activity-${name}`,
+  label: name,
+  icon: ACTIVITY_ICONS[name],
+  ...CATEGORY_ICON_STYLE,
+  href: `/search?category=activities&subcategory=${encodeURIComponent(name)}`,
+}));
 
 const EXPLORE_LINKS = [
   { label: "Trekking in Nepal", href: "/search?category=trekking" },
@@ -325,12 +372,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <span className="text-xs font-medium leading-tight sm:text-sm">All</span>
             </button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
             <DialogHeader>
               <DialogTitle>All categories</DialogTitle>
             </DialogHeader>
-            <div className="grid grid-cols-3 gap-3 pt-2">
-              {[...QUICK_CATEGORIES, HOTELS_TILE, FLIGHTS_TILE].map((c) => (
+            <div className="grid grid-cols-3 gap-3 pt-2 sm:grid-cols-5 lg:grid-cols-6">
+              {[...QUICK_CATEGORIES, HOTELS_TILE, FLIGHTS_TILE, ...ACTIVITY_TILES].map((c) => (
                 <Link
                   key={c.value}
                   to={c.href}

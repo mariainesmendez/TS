@@ -24,7 +24,7 @@ const TREK_REGIONS = [
 
 const DAY_TRIP_CITIES = ["Kathmandu", "Pokhara", "Chitwan", "Lumbini", "Others"] as const;
 
-const ACTIVITY_TYPES = [
+export const ACTIVITY_TYPES = [
   "Paragliding",
   "Rafting",
   "Bungee Jumping",

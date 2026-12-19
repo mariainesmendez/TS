@@ -660,3 +660,211 @@ export function GooglePlayIcon(props: IconProps) {
     </svg>
   );
 }
+
+// ---- Activity icons (one per Activities subcategory) ----
+
+export function ParaglidingIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M2 9c2.5-4 6-6 10-6s7.5 2 10 6" />
+      <path d="M2 9h20" />
+      <path d="M2 9l10 8 10-8" />
+      <path d="M12 9v8" />
+      <circle cx="12" cy="19.5" r="1.5" />
+    </>,
+    props,
+  );
+}
+
+export function RaftingIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M3 13h18l-2 4H5z" />
+      <path d="M16 3l-5 10" />
+      <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2c1.3 0 1.9.5 2.5 1" />
+    </>,
+    props,
+  );
+}
+
+export function BungeeIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M3 3h18" />
+      <path d="M12 3v3l-3 2 6 2-3 2v2" />
+      <path d="M12 14v4" />
+      <path d="M9 15l3 2 3-2" />
+      <circle cx="12" cy="20.5" r="1.5" />
+    </>,
+    props,
+  );
+}
+
+export function BinocularsIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M10 10h4" />
+      <path d="M19 7V4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3" />
+      <path d="M20 21a2 2 0 0 0 2-2v-3.851c0-1.39-2-2.962-2-4.829V8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2z" />
+      <path d="M22 16H2" />
+      <path d="M4 21a2 2 0 0 1-2-2v-3.851c0-1.39 2-2.962 2-4.829V8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2z" />
+      <path d="M9 7V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v3" />
+    </>,
+    props,
+  );
+}
+
+export function KayakIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M2 15c3-2 17-2 20 0-3 2-17 2-20 0z" />
+      <path d="M6 21L18 5" />
+      <path d="M16.5 3.5l3 2.5" />
+      <path d="M4.5 19.5l3 2.5" />
+    </>,
+    props,
+  );
+}
+
+export function ChefHatIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" />
+      <path d="M6 17h12" />
+    </>,
+    props,
+  );
+}
+
+export function HorseshoeIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M6 21 4.5 12a7.5 7.5 0 0 1 15 0L18 21h-3l1-8.5a4 4 0 0 0-8 0L9 21z" />
+    </>,
+    props,
+  );
+}
+
+export function CableCarIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="m2 9 20-5" />
+      <path d="M12 12V6.5" />
+      <rect x="4" y="12" width="16" height="10" rx="3" />
+      <path d="M9 12v5" />
+      <path d="M15 12v5" />
+      <path d="M4 17h16" />
+    </>,
+    props,
+  );
+}
+
+export function BrickWallIcon(props: IconProps) {
+  return base(
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18" />
+      <path d="M3 15h18" />
+      <path d="M8 3v6" />
+      <path d="M16 3v6" />
+      <path d="M12 9v6" />
+      <path d="M8 15v6" />
+      <path d="M16 15v6" />
+    </>,
+    props,
+  );
+}
+
+export function ZiplineIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M2 4l20 8" />
+      <path d="M13 8.4V11" />
+      <circle cx="13" cy="12.5" r="1.5" />
+      <path d="M13 14v4" />
+      <path d="M10.5 15.5h5" />
+      <path d="M13 18l-2 3" />
+      <path d="M13 18l2 3" />
+    </>,
+    props,
+  );
+}
+
+export function AtvIcon(props: IconProps) {
+  return base(
+    <>
+      <circle cx="6" cy="17" r="3" />
+      <circle cx="18" cy="17" r="3" />
+      <path d="M9 17h6" />
+      <path d="M3.5 14.5 5 10h10l3.5 4.5" />
+      <path d="M14 10l1.5-4H19" />
+    </>,
+    props,
+  );
+}
+
+export function DropletsIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" />
+      <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" />
+    </>,
+    props,
+  );
+}
+
+export function PlaneTakeoffIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M2 22h20" />
+      <path d="M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z" />
+    </>,
+    props,
+  );
+}
+
+export function TargetIcon(props: IconProps) {
+  return base(
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="6" />
+      <circle cx="12" cy="12" r="2" />
+    </>,
+    props,
+  );
+}
+
+export function TentIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M3.5 21 14 3" />
+      <path d="M20.5 21 10 3" />
+      <path d="M15.5 21 12 15l-3.5 6" />
+      <path d="M2 21h20" />
+    </>,
+    props,
+  );
+}
+
+export function WavesIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+      <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+      <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+    </>,
+    props,
+  );
+}
+
+export function SkateIcon(props: IconProps) {
+  return base(
+    <>
+      <path d="M6 3h6v7h4a4 4 0 0 1 4 4v2H6z" />
+      <path d="M3 20h18" />
+      <path d="M9 16v4" />
+      <path d="M17 16v4" />
+    </>,
+    props,
+  );
+}

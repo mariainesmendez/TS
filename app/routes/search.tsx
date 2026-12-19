@@ -3,7 +3,7 @@ import type { Route } from "./+types/search";
 import { listPackages } from "~/lib/packages.server";
 import { getSession } from "~/lib/session.server";
 import { listWishlistedPackageIds } from "~/lib/wishlist.server";
-import { CATEGORIES, SUBCATEGORIES } from "~/lib/constants";
+import { ACTIVITY_TYPES, CATEGORIES, SUBCATEGORIES } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -95,7 +95,7 @@ export default function Search({ loaderData }: Route.ComponentProps) {
             All
           </Link>
           {CATEGORIES.map((c) => {
-            const active = category === c.value;
+            const active = category === c.value && !(c.value === "activities" && subcategory);
             return (
               <Link
                 key={c.value}
@@ -108,6 +108,23 @@ export default function Search({ loaderData }: Route.ComponentProps) {
                 )}
               >
                 {c.label}
+              </Link>
+            );
+          })}
+          {ACTIVITY_TYPES.map((a) => {
+            const active = category === "activities" && subcategory === a;
+            return (
+              <Link
+                key={a}
+                to={`/search?category=activities&subcategory=${encodeURIComponent(a)}`}
+                className={cn(
+                  "shrink-0 rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+                  active
+                    ? "border-orange-600 bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400"
+                    : "text-gray-700 dark:text-gray-300",
+                )}
+              >
+                {a}
               </Link>
             );
           })}
@@ -141,8 +158,11 @@ export default function Search({ loaderData }: Route.ComponentProps) {
                   </Link>
                 </li>
                 {CATEGORIES.map((c) => {
-                  const active = category === c.value;
-                  const subs = SUBCATEGORIES[c.value];
+                  const isActivities = c.value === "activities";
+                  // Activity types get their own top-level entries (below), so the
+                  // Activities entry itself is only active for "all activities".
+                  const active = category === c.value && !(isActivities && subcategory);
+                  const subs = isActivities ? undefined : SUBCATEGORIES[c.value];
                   return (
                     <li key={c.value}>
                       <Link
@@ -175,6 +195,24 @@ export default function Search({ loaderData }: Route.ComponentProps) {
                           ))}
                         </ul>
                       ) : null}
+                    </li>
+                  );
+                })}
+                {ACTIVITY_TYPES.map((a) => {
+                  const active = category === "activities" && subcategory === a;
+                  return (
+                    <li key={a}>
+                      <Link
+                        to={`/search?category=activities&subcategory=${encodeURIComponent(a)}`}
+                        className={cn(
+                          "block rounded-md px-2.5 py-2 text-sm transition-colors",
+                          active
+                            ? "bg-orange-50 font-medium text-orange-700 dark:bg-orange-950/40 dark:text-orange-400"
+                            : "text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800",
+                        )}
+                      >
+                        {a}
+                      </Link>
                     </li>
                   );
                 })}

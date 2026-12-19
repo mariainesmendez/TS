@@ -6,6 +6,8 @@ import {
   TiktokIcon,
   PhoneIcon,
   MailIcon,
+  AppleIcon,
+  GooglePlayIcon,
 } from "~/components/icons";
 import { CATEGORIES } from "~/lib/constants";
 
@@ -61,7 +63,7 @@ const DESTINATIONS = [
 export function SiteFooter() {
   return (
     <footer className="relative" style={{ backgroundColor: "#1A2B49" }}>
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 text-sm sm:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 text-sm sm:grid-cols-3 lg:grid-cols-5">
         <div>
           <h3 className="text-base font-medium text-white">Explore</h3>
           <ul className="mt-4 space-y-2.5 text-[#C3CBDA]">
@@ -104,6 +106,27 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
+        </div>
+
+        <div>
+          <h3 className="text-base font-medium text-white">Mobile</h3>
+          <p className="mt-4 text-[#C3CBDA]">Coming soon</p>
+          <div className="mt-3 flex flex-col gap-2.5">
+            <div className="flex items-center gap-2.5 rounded-lg bg-black px-3 py-2">
+              <GooglePlayIcon className="h-6 w-6 shrink-0 text-white" />
+              <div className="leading-tight">
+                <p className="text-[9px] text-gray-300">GET IT ON</p>
+                <p className="text-sm font-semibold text-white">Google Play</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5 rounded-lg bg-black px-3 py-2">
+              <AppleIcon className="h-6 w-6 shrink-0 text-white" />
+              <div className="leading-tight">
+                <p className="text-[9px] text-gray-300">Download on the</p>
+                <p className="text-sm font-semibold text-white">App Store</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div>

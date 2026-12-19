@@ -18,7 +18,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.tripshor.app"
+      "package": "com.tripshor.app",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -39,7 +42,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Tripshor uses your photos so you can add cover images to the trips you list."
+          "photosPermission": "Tripshor uses your photos so you can add cover images to the trips you list.",
+          "microphonePermission": false
         }
       ],
       "expo-font"
@@ -47,6 +51,12 @@
     "scheme": "tripshor",
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "2ea1e3b0-a334-420b-a0ac-9aebaf41a916"
+      }
+    },
+    "owner": "tripshor"
   }
 }

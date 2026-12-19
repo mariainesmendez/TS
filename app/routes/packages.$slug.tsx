@@ -19,6 +19,7 @@ import { r2PublicUrl } from "~/lib/images.server";
 import { getDb } from "~/db/client";
 import { bookings } from "~/db/schema";
 import { getSession } from "~/lib/session.server";
+import { recordRecentlyViewedCookie } from "~/lib/recently-viewed.server";
 import { sendInquiryNotification } from "~/lib/email.server";
 import { buildMeta, jsonLdMeta, SITE_URL } from "~/lib/seo";
 import {
@@ -136,15 +137,18 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       : Promise.resolve(null),
     listApprovedComments("package", result.package.id),
   ]);
-  return {
-    ...result,
-    package: { ...result.package, coverImageUrl: r2PublicUrl(result.package.coverImageKey) },
-    gallery: result.gallery.map((g) => ({ ...g, url: r2PublicUrl(g.objectKey) })),
-    user: session?.user ?? null,
-    reviews,
-    reviewableBooking,
-    comments,
-  };
+  return data(
+    {
+      ...result,
+      package: { ...result.package, coverImageUrl: r2PublicUrl(result.package.coverImageKey) },
+      gallery: result.gallery.map((g) => ({ ...g, url: r2PublicUrl(g.objectKey) })),
+      user: session?.user ?? null,
+      reviews,
+      reviewableBooking,
+      comments,
+    },
+    { headers: { "Set-Cookie": recordRecentlyViewedCookie(request, result.package.id) } },
+  );
 }
 
 export async function action({ request, params }: Route.ActionArgs) {

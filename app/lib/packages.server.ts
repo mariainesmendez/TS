@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, like, or } from "drizzle-orm";
+import { and, asc, desc, eq, like, or, sql, inArray } from "drizzle-orm";
 import { getDb } from "~/db/client";
 import { packages, vendors, packageOptions, availability, packageImages } from "~/db/schema";
 import { withCoverImageUrl } from "~/lib/images.server";
@@ -9,8 +9,7 @@ export type PackageFilters = {
   subcategory?: string;
 };
 
-export async function listPackages(filters: PackageFilters = {}) {
-  const db = getDb();
+function packageFilterConditions(filters: PackageFilters) {
   const conditions = [eq(packages.status, "published")];
   if (filters.destination) {
     conditions.push(eq(packages.destination, filters.destination));
@@ -21,14 +20,43 @@ export async function listPackages(filters: PackageFilters = {}) {
   if (filters.subcategory) {
     conditions.push(eq(packages.subcategory, filters.subcategory));
   }
+  return conditions;
+}
 
+export async function listPackages(filters: PackageFilters = {}) {
+  const db = getDb();
   const rows = await db
     .select()
     .from(packages)
-    .where(and(...conditions))
+    .where(and(...packageFilterConditions(filters)))
     .orderBy(desc(packages.createdAt))
     .limit(24);
   return withCoverImageUrl(rows);
+}
+
+// Used for homepage region tiles ("42 packages") — a real count, not capped
+// at listPackages' 24-row display limit.
+export async function countPackages(filters: PackageFilters = {}) {
+  const db = getDb();
+  const [row] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(packages)
+    .where(and(...packageFilterConditions(filters)));
+  return row?.count ?? 0;
+}
+
+// Preserves the order of `ids` (most-recently-viewed first) — see the
+// "recently viewed" cookie set in packages.$slug.tsx.
+export async function getPackagesByIds(ids: string[]) {
+  if (ids.length === 0) return [];
+  const db = getDb();
+  const rows = await db
+    .select()
+    .from(packages)
+    .where(and(eq(packages.status, "published"), inArray(packages.id, ids)));
+  const withImages = await withCoverImageUrl(rows);
+  const byId = new Map(withImages.map((p) => [p.id, p]));
+  return ids.map((id) => byId.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
 }
 
 // Loose keyword match used by the taxonomy landing pages (/nepal/:slug) —

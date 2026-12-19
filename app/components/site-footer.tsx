@@ -115,6 +115,16 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/trip-planner" className="hover:text-white hover:underline">
+                AI Trip Planner
+              </Link>
+            </li>
+            <li>
+              <Link to="/flights" className="hover:text-white hover:underline">
+                Flights
+              </Link>
+            </li>
+            <li>
               <Link to="/vendor" className="hover:text-white hover:underline">
                 Become a vendor
               </Link>

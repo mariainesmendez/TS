@@ -301,25 +301,11 @@ export function SiteHeader({ currency = DEFAULT_CURRENCY }: { currency?: Currenc
             />
           </button>
           <Link
-            to="/flights"
-            onMouseEnter={() => setActiveMenu(null)}
-            className="text-sm font-medium text-gray-700 hover:text-orange-600 dark:text-gray-300"
-          >
-            Flights
-          </Link>
-          <Link
             to="/community"
             onMouseEnter={() => setActiveMenu(null)}
             className="text-sm font-medium text-gray-700 hover:text-orange-600 dark:text-gray-300"
           >
             Community
-          </Link>
-          <Link
-            to="/trip-planner"
-            onMouseEnter={() => setActiveMenu(null)}
-            className="text-sm font-medium text-gray-700 hover:text-orange-600 dark:text-gray-300"
-          >
-            AI Trip Planner
           </Link>
           <Link
             to="/about"
@@ -393,27 +379,11 @@ export function SiteHeader({ currency = DEFAULT_CURRENCY }: { currency?: Currenc
               />
 
               <Link
-                to="/flights"
+                to="/community"
                 onClick={() => setMobileOpen(false)}
                 className="mt-4 rounded-md px-2 py-2 font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
               >
-                Flights
-              </Link>
-
-              <Link
-                to="/community"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-md px-2 py-2 font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
-              >
                 Community
-              </Link>
-
-              <Link
-                to="/trip-planner"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-md px-2 py-2 font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
-              >
-                AI Trip Planner
               </Link>
 
               <Link

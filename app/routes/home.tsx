@@ -1,11 +1,13 @@
 import { useRef } from "react";
 import { Link, Form } from "react-router";
 import type { Route } from "./+types/home";
-import { listPackages } from "~/lib/packages.server";
+import { listPackages, countPackages, getPackagesByIds } from "~/lib/packages.server";
 import { getSession } from "~/lib/session.server";
 import { listWishlistedPackageIds } from "~/lib/wishlist.server";
+import { parseRecentlyViewed } from "~/lib/recently-viewed.server";
 import { REGION_HIGHLIGHTS, CATEGORIES } from "~/lib/constants";
 import { PackageCard } from "~/components/package-card";
+import { formatPrice, useCurrency } from "~/lib/currency";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {
@@ -27,6 +29,7 @@ import {
   PlaneIcon,
   GridIcon,
   SparklesIcon,
+  StarIcon,
   AppleIcon,
   GooglePlayIcon,
 } from "~/components/icons";
@@ -77,12 +80,26 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const featured = await listPackages({ category: "trekking" });
   const session = await getSession(request);
-  const wishlistedIds = session?.user
-    ? await listWishlistedPackageIds(session.user.id)
-    : new Set<string>();
-  return { featured, wishlistedIds: [...wishlistedIds] };
+  const recentlyViewedIds = parseRecentlyViewed(request);
+
+  const [featured, wishlistedIds, regionCounts, recentlyViewed] = await Promise.all([
+    listPackages({ category: "trekking" }),
+    session?.user ? listWishlistedPackageIds(session.user.id) : Promise.resolve(new Set<string>()),
+    Promise.all(
+      REGION_HIGHLIGHTS.map((r) =>
+        countPackages({ subcategory: new URLSearchParams(r.query).get("subcategory") ?? undefined }),
+      ),
+    ),
+    getPackagesByIds(recentlyViewedIds),
+  ]);
+
+  return {
+    featured,
+    wishlistedIds: [...wishlistedIds],
+    regionCounts,
+    recentlyViewed,
+  };
 }
 
 const CATEGORY_ICONS = {
@@ -191,9 +208,10 @@ const WHY_TRIPSHOR = [
 ];
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { featured, wishlistedIds } = loaderData;
+  const { featured, wishlistedIds, regionCounts, recentlyViewed } = loaderData;
   const wishlistedSet = new Set(wishlistedIds);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const currency = useCurrency();
 
   function scrollCarousel(dir: 1 | -1) {
     carouselRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
@@ -333,14 +351,57 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </Dialog>
       </nav>
 
+      {recentlyViewed.length > 0 ? (
+        <section className="mx-auto max-w-6xl px-4 py-10">
+          <h2 className="mb-5 text-xl font-semibold sm:text-2xl">
+            Continue planning your trip
+          </h2>
+          <div className="flex gap-4 overflow-x-auto scroll-smooth pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {recentlyViewed.map((pkg) => (
+              <Link
+                key={pkg.id}
+                to={`/packages/${pkg.slug}`}
+                className="flex w-80 flex-none gap-3 rounded-xl border p-3 transition-shadow hover:shadow-md sm:w-96"
+              >
+                <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
+                  {pkg.coverImageUrl ? (
+                    <img src={pkg.coverImageUrl} alt={pkg.title} className="h-full w-full object-cover" loading="lazy" />
+                  ) : null}
+                </div>
+                <div className="min-w-0 flex-1">
+                  {pkg.duration ? (
+                    <p className="text-[11px] font-semibold tracking-wide text-gray-500 uppercase">{pkg.duration}</p>
+                  ) : null}
+                  <p className="mt-0.5 line-clamp-2 text-sm font-semibold text-gray-900 dark:text-gray-50">{pkg.title}</p>
+                  <p className="mt-0.5 text-xs text-gray-500">{pkg.destination}</p>
+                  <div className="mt-1.5 flex items-center justify-between">
+                    {pkg.ratingCount > 0 ? (
+                      <span className="flex items-center gap-1 text-xs font-medium text-gray-700 dark:text-gray-300">
+                        <StarIcon className="h-3.5 w-3.5 fill-orange-500 text-orange-500" />
+                        {(pkg.ratingAvg / 100).toFixed(1)} ({pkg.ratingCount})
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="text-sm font-semibold text-gray-900 dark:text-gray-50">
+                      From {formatPrice(pkg.basePriceCents, currency)}
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="mb-5 text-xl font-semibold sm:text-2xl">
           Where to next?
         </h2>
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
-          {REGION_HIGHLIGHTS.map((r) => (
+          {REGION_HIGHLIGHTS.map((r, i) => (
             <Link key={r.name} to={`/search?${r.query}`} className="group block">
-              <div className="aspect-[4/3] overflow-hidden rounded-xl">
+              <div className="aspect-[4/3] overflow-hidden rounded-lg">
                 <img
                   src={r.image}
                   alt={r.name}
@@ -348,11 +409,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
-              <h3 className="mt-3 text-sm font-semibold text-gray-900 group-hover:text-orange-600 dark:text-gray-50 sm:text-base">
+              <h3 className="mt-3 text-sm font-bold text-gray-900 dark:text-gray-50 sm:text-base">
                 {r.name}
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-                {r.tagline}
+                {regionCounts[i]} {regionCounts[i] === 1 ? "package" : "packages"}
               </p>
             </Link>
           ))}

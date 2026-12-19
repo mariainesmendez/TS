@@ -26,11 +26,15 @@ import {
   ClockIcon,
   ShieldCheckIcon,
   CalendarCheckIcon,
+  CalendarIcon,
   HeadsetIcon,
   CheckIcon,
   XCircleIcon,
   TicketIcon,
   GridIcon,
+  MountainIcon,
+  UsersIcon,
+  MessageSquareIcon,
 } from "~/components/icons";
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -286,6 +290,18 @@ const SECTIONS = [
 ] as const;
 
 type OverviewFact = { label: string; value: string };
+
+function overviewFactIcon(label: string) {
+  const l = label.toLowerCase();
+  if (/grade|difficulty|level|intensity/.test(l)) return MountainIcon;
+  if (/age|weight/.test(l)) return UsersIcon;
+  if (/season|weather|time of year/.test(l)) return CalendarIcon;
+  if (/start|pickup|meeting|point|location/.test(l)) return MapPinIcon;
+  if (/duration|length|hours|days/.test(l)) return ClockIcon;
+  if (/group|size|capacity|people|traveler/.test(l)) return UsersIcon;
+  if (/language/.test(l)) return MessageSquareIcon;
+  return GridIcon;
+}
 type Faq = { question: string; answer: string };
 type ExtraService = { name: string; price?: string; suffix?: string };
 
@@ -492,13 +508,21 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
             ) : null}
 
             {overviewFacts.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {overviewFacts.map((f, i) => (
-                  <div key={i} className="rounded-xl bg-gray-50 px-3 py-2.5 dark:bg-gray-900/40">
-                    <p className="text-xs text-gray-500">{f.label}</p>
-                    <p className="text-sm font-semibold">{f.value}</p>
-                  </div>
-                ))}
+              <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                {overviewFacts.map((f, i) => {
+                  const Icon = overviewFactIcon(f.label);
+                  return (
+                    <div key={i} className="flex items-start gap-3">
+                      <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-900/20">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="font-semibold text-gray-900 dark:text-gray-50">{f.label}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{f.value}</p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             ) : null}
           </div>

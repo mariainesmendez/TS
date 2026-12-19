@@ -27,6 +27,8 @@ import {
   PlaneIcon,
   GridIcon,
   SparklesIcon,
+  AppleIcon,
+  GooglePlayIcon,
 } from "~/components/icons";
 import {
   Dialog,
@@ -395,6 +397,41 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <div className="rounded-2xl border bg-gray-50 px-6 py-10 text-center dark:bg-gray-900/40 sm:px-12">
+          <h2 className="text-xl font-semibold sm:text-2xl">Mobile</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-gray-600 dark:text-gray-400">
+            The Tripshor app is on its way — book treks, tours and transport from your phone soon.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+            <div className="relative">
+              <span className="absolute -top-2.5 -right-2.5 rounded-full bg-orange-600 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white shadow">
+                Coming Soon
+              </span>
+              <div className="flex items-center gap-2.5 rounded-xl border bg-white px-4 py-2.5 opacity-70 dark:bg-gray-950">
+                <AppleIcon className="h-7 w-7" />
+                <div className="text-left leading-tight">
+                  <p className="text-[10px] text-gray-500">Download on the</p>
+                  <p className="text-sm font-semibold">App Store</p>
+                </div>
+              </div>
+            </div>
+            <div className="relative">
+              <span className="absolute -top-2.5 -right-2.5 rounded-full bg-orange-600 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white shadow">
+                Coming Soon
+              </span>
+              <div className="flex items-center gap-2.5 rounded-xl border bg-white px-4 py-2.5 opacity-70 dark:bg-gray-950">
+                <GooglePlayIcon className="h-7 w-7" />
+                <div className="text-left leading-tight">
+                  <p className="text-[10px] text-gray-500">Get it on</p>
+                  <p className="text-sm font-semibold">Google Play</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="border-t bg-gray-50 px-4 py-12 dark:bg-gray-900/40">

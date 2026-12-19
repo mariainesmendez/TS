@@ -721,7 +721,11 @@ export default function PackageDetail({ loaderData, actionData }: Route.Componen
                 </Link>{" "}
                 to post a review.
               </p>
-            ) : null}
+            ) : (
+              <p className="text-sm text-gray-500">
+                Complete a booking for this experience to leave a verified review.
+              </p>
+            )}
           </div>
         </div>
 
